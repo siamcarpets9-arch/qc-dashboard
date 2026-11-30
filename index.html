@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -2075,6 +2077,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <p class="text-xs text-slate-500 mt-0.5">บัญชีรับเข้า/เบิกออก + ยอดคงเหลือ — ตั้งจุดสั่งซื้อขั้นต่ำเพื่อเตือนเมื่อใกล้หมด</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
+                        <span data-sl-status="stock" class="text-[10px] text-slate-400"></span>
+                        <button type="button" onclick="slSyncManual('stock')" class="bg-white border border-sky-300 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5" title="ซิงก์ Stock + ใบเบิกแผนก กับ Google Sheet ให้ทุกเครื่องเห็นตรงกัน"><i class="fa-solid fa-cloud-arrow-up"></i> ซิงก์ Google Sheet</button>
                         <button type="button" onclick="stkExport()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> ส่งออก Excel</button>
                         <button type="button" onclick="stkBackup()" class="bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5" title="ดาวน์โหลดข้อมูล Stock ทั้งหมดเป็นไฟล์ JSON เก็บสำรอง/ย้ายเครื่อง"><i class="fa-solid fa-floppy-disk"></i> สำรองข้อมูล</button>
                         <label class="bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5 cursor-pointer" title="กู้คืนข้อมูล Stock จากไฟล์สำรอง (แทนที่ข้อมูลปัจจุบัน)"><i class="fa-solid fa-rotate-left"></i> กู้คืน<input type="file" accept=".json" class="hidden" onchange="stkRestore(this)"></label>
@@ -2335,7 +2339,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <input type="text" id="finLogStaffNewNickname" placeholder="ชื่อเล่น" class="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
                         <button type="button" onclick="finLogAddStaff()" class="shrink-0 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-user-plus mr-1"></i>เพิ่ม</button>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><button type="button" onclick="slSyncManual('finStaff')" class="shrink-0 bg-white border border-sky-300 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5" title="ซิงก์รายชื่อกับ Google Sheet ให้ทุกเครื่องเห็นตรงกัน"><i class="fa-solid fa-cloud-arrow-up"></i> ซิงก์ Google Sheet</button><span data-sl-status="finStaff" class="text-[10px] text-slate-400"></span><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
                 </div>
 
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
@@ -2384,7 +2388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="text" id="finishingStaffNewNickname" placeholder="ชื่อเล่น" class="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <button type="button" onclick="addFinishingStaffMember()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-user-plus mr-1"></i>เพิ่ม</button>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><button type="button" onclick="slSyncManual('finStaff')" class="shrink-0 bg-white border border-sky-300 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5" title="ซิงก์รายชื่อกับ Google Sheet ให้ทุกเครื่องเห็นตรงกัน"><i class="fa-solid fa-cloud-arrow-up"></i> ซิงก์ Google Sheet</button><span data-sl-status="finStaff" class="text-[10px] text-slate-400"></span><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
                     </div>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div class="p-4 bg-indigo-50/50 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -4586,7 +4590,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-160';
+        const APP_BUILD = 'QCDashboard-161';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -4737,6 +4741,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // above, minus the Google Sheet sync (local-only, see the declaration comment).
         function saveFinishingStaffToLocal() {
             localStorage.setItem('qc_finishing_staff_v1', JSON.stringify(finishingStaffList));
+            try { slNoteChange('finStaff'); } catch (e) { /* sync layer not ready */ }
         }
 
         // NEW (2026-09-16): persists surplusYarnLedger locally — same convention as saveWeavingStaffToLocal()
@@ -4778,6 +4783,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             try { finLogInit(); } catch (e) { console.error('finLogInit failed:', e); }
             try { packReset(false); packPopulateMoOptions(); } catch (e) { console.error('pack init failed:', e); }
             try { stkRender(); } catch (e) { console.error('stock init failed:', e); }
+            try { slInit(); } catch (e) { console.error('shared sync init failed:', e); }
             try { spsInit(); } catch (e) { console.error('surplus slip init failed:', e); }   // 2026-11-27: Stock สินค้าและวัตถุดิบ
 
             // NEW (2026-10-02): saveQCItem()/confirmDeleteItem() both mutate qcData then call initApp()
@@ -23764,6 +23770,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function saveGasConfig() {
             gasWebAppUrl = document.getElementById('gasUrlInput').value.trim();
             localStorage.setItem('qc_gas_url', gasWebAppUrl);
+            try { setTimeout(() => slSyncAll(true), 1500); } catch (e) { /* ignore */ }
             try { localStorage.setItem('qc_app_public_url', (document.getElementById('appPublicUrlInput').value || '').trim().replace(/[?#].*$/, '')); } catch (e) { /* ไม่เป็นไร */ }
 
             // NEW (2026-09-11): Supabase URL/anon key — see initSupabase()/"Supabase — Login + สิทธิ์"
@@ -27636,7 +27643,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         let stkUi = { section: 'raw', itemEditId: null, moveItemId: null };
 
         function stkSeed() {
-            const mk = (cat, name, unit, slipKey) => ({ id: 'stk_' + Math.random().toString(36).slice(2, 9), section: 'raw', category: cat, name, unit, minQty: 0, slipKey: slipKey || '', note: '' });
+            const mk = (cat, name, unit, slipKey) => ({ id: 'stk_s' + slHashStr(cat + '|' + name), section: 'raw', category: cat, name, unit, minQty: 0, slipKey: slipKey || '', note: '' });
             const items = [mk('ไหมดิบ', 'ไหมดิบ', 'กก.'), mk('ผ้าใบ', 'ผ้าใบ', 'ม้วน')];
             ((productionSettings.finishing || {}).glueTypes || []).forEach(g => items.push(mk('กาว', `กาว ${g.label}`, 'กก.')));
             items.push(mk('ผ้าตาข่าย', 'ผ้าตาข่าย', 'ม้วน'));
@@ -27650,7 +27657,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             stockData = stkSeed();
             return stockData;
         }
-        function stkPersist() { try { localStorage.setItem(STK_KEY, JSON.stringify(stkEnsure())); } catch (e) { console.warn('stock save failed', e); } }
+        function stkPersist() { try { localStorage.setItem(STK_KEY, JSON.stringify(stkEnsure())); } catch (e) { console.warn('stock save failed', e); } try { slNoteChange('stock'); } catch (e) { /* sync layer not ready */ } }
         function stkFmt(n) { return (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }); }
         function stkId(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
         function stkTodayKey() { return packTodayKey(); }
@@ -28101,6 +28108,199 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             document.body.classList.add('print-single-mode');
             showToast('กำลังเปิดหน้าต่างพิมพ์ใบเบิก... เลือก "Save as PDF" เพื่อบันทึกเป็นไฟล์ได้', 'fa-print', 'text-emerald-400');
             setTimeout(() => window.print(), 150);
+        }
+
+        // =========================================================================================
+        // NEW (2026-12-01): ซิงก์ "รายการกลาง" ที่เดิมเก็บในเบราว์เซอร์เครื่องเดียว → ผ่าน Google Sheet ให้ทุกเครื่องเห็นตรงกัน
+        //   - finStaff = รายชื่อพนักงานตกแต่ง/ทากาว (finishingStaffList)
+        //   - stock    = Stock (รายการ/รับ-เบิก) + ใบเบิกแผนก (stockData.items/moves/slips)
+        // กลไก: เก็บเป็น JSON ในชีต "SharedLists" (Apps Script: ?action=getSharedList&key=… / POST ?type=sharedList) แล้ว "รวมข้อมูล" ฝั่งเว็บ
+        //   • ทุกระเบียนมี id + _u (เวลาแก้ล่าสุด) — ระเบียนเดียวกัน ใครแก้ทีหลังชนะ; ระเบียนที่เพิ่มคนละเครื่องรวมกันหมด
+        //   • ลบ = บันทึก tombstone (del[id]=เวลา) ส่งต่อให้ทุกเครื่อง; _u/tombstone ตรวจจับเองตอน persist (เทียบ snapshot) ไม่ต้องแก้จุดบันทึกเดิม
+        //   • POST ใช้ no-cors (อ่านผลไม่ได้) → หลังส่งจะดึงซ้ำเพื่อตรวจ/ซ่อม (ไม่เกิน 2 รอบ) ; แพตช์ Apps Script ยังไม่ลง → แสดงสถานะเตือน ใช้ข้อมูลในเครื่องต่อได้
+        // =========================================================================================
+        const SL_META_KEY = 'qc_shared_meta_v1';
+        let slMeta = null, slApplying = false, slLastAll = 0;
+        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null } };
+        function slHashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+        function slStable(v) {
+            if (Array.isArray(v)) return '[' + v.map(slStable).join(',') + ']';
+            if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + slStable(v[k])).join(',') + '}';
+            return JSON.stringify(v === undefined ? null : v);
+        }
+        function slRecHash(r) { const o = {}; Object.keys(r).forEach(k => { if (k !== '_u') o[k] = r[k]; }); return slHashStr(slStable(o)); }
+        function slMetaLoad() {
+            if (slMeta) return slMeta;
+            try { slMeta = JSON.parse(localStorage.getItem(SL_META_KEY) || '{}') || {}; } catch (e) { slMeta = {}; }
+            return slMeta;
+        }
+        function slMetaSave() { try { localStorage.setItem(SL_META_KEY, JSON.stringify(slMeta || {})); } catch (e) { /* storage blocked */ } }
+        function slMetaFor(key) { const m = slMetaLoad(); if (!m[key]) m[key] = { init: false, snap: {}, del: {}, last: '' }; return m[key]; }
+        function slNewId() { return 'sl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+        // ติดตามการเปลี่ยนแปลงในเครื่อง: ระเบียนใหม่/แก้ → _u=ตอนนี้, ระเบียนหาย → tombstone
+        function slStamp(key) {
+            const L = SL_LISTS[key], cols = L.cols(), m = slMetaFor(key), now = Date.now();
+            const first = !m.init;
+            Object.keys(cols).forEach(c => {
+                const arr = cols[c]; const snap = (m.snap[c] = m.snap[c] || {}); const del = (m.del[c] = m.del[c] || {}); const seen = new Set();
+                arr.forEach(r => {
+                    if (!r || typeof r !== 'object') return;
+                    if (!r.id) r.id = slNewId();
+                    seen.add(r.id);
+                    const h = slRecHash(r);
+                    if (snap[r.id] !== h) { r._u = (first && !r._u) ? 1 : (first ? r._u : now); snap[r.id] = h; if (del[r.id] && del[r.id] < r._u) delete del[r.id]; }
+                    else if (!r._u) r._u = 1;
+                });
+                Object.keys(snap).forEach(id => { if (!seen.has(id)) { del[id] = now; delete snap[id]; } });
+            });
+            m.init = true; slMetaSave();
+        }
+        function slResnap(key) {
+            const L = SL_LISTS[key], cols = L.cols(), m = slMetaFor(key);
+            Object.keys(cols).forEach(c => { const snap = (m.snap[c] = {}); cols[c].forEach(r => { if (r && r.id) snap[r.id] = slRecHash(r); }); });
+            m.init = true; slMetaSave();
+        }
+        // รวมข้อมูล: union ตาม id, _u ใหม่กว่าชนะ, tombstone ใหม่กว่าระเบียนจึงลบ
+        function slMerge(localCols, localDel, remote) {
+            const rCols = (remote && remote.cols) || {}, rDel = (remote && remote.del) || {};
+            const outCols = {}, outDel = {}, cutoff = Date.now() - 120 * 86400000;
+            Object.keys(localCols).forEach(c => {
+                const map = new Map();
+                (rCols[c] || []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+                localCols[c].forEach(r => {
+                    if (!r || !r.id) return; const o = map.get(r.id);
+                    if (!o) { map.set(r.id, r); return; }
+                    const lu = Number(r._u) || 0, ou = Number(o._u) || 0;
+                    if (lu > ou || (lu === ou && slStable(r) > slStable(o))) map.set(r.id, r);   // เวลาเท่ากัน → เลือกแบบตายตัว (ทุกเครื่องได้ผลเหมือนกัน ไม่สลับไปมา)
+                });
+                const dl = {}; const a = (localDel[c] || {}), b = (rDel[c] || {});
+                Object.keys(a).concat(Object.keys(b)).forEach(id => { const t = Math.max(Number(a[id]) || 0, Number(b[id]) || 0); if (t > cutoff) dl[id] = t; });
+                outCols[c] = Array.from(map.values()).filter(r => !(dl[r.id] && dl[r.id] >= (Number(r._u) || 0)));
+                outDel[c] = dl;
+            });
+            return { cols: outCols, del: outDel };
+        }
+        // ตัดรายการซ้ำที่เกิดจากแต่ละเครื่องสร้างเองคนละ id (นำเข้า Excel เหมือนกัน / seed Stock)
+        function slDedupeStaff(cols) {
+            const keep = new Map();
+            cols.staff.slice().sort((a, b) => (Number(b._u) || 0) - (Number(a._u) || 0) || String(a.id).localeCompare(String(b.id))).forEach(r => {
+                const k = r.empNo ? 'e:' + String(r.empNo).trim() : 'n:' + finStaffNormName(r.name).toLowerCase();
+                if (!keep.has(k)) keep.set(k, r);
+            });
+            const ids = new Set(Array.from(keep.values()).map(r => r.id));
+            cols.staff = cols.staff.filter(r => ids.has(r.id));
+        }
+        function slDedupeStock(cols) {
+            const keep = new Map(), remap = new Map();
+            cols.items.slice().sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach(it => {
+                const k = (it.section || '') + '|' + String(it.name || '').trim().toLowerCase();
+                if (!keep.has(k)) keep.set(k, it); else remap.set(it.id, keep.get(k).id);
+            });
+            if (!remap.size) return;
+            cols.items = cols.items.filter(it => !remap.has(it.id));
+            const now = Date.now();
+            cols.moves.forEach(mv => { if (remap.has(mv.itemId)) { mv.itemId = remap.get(mv.itemId); mv._u = now; } });
+            cols.slips.forEach(sl => { let ch = false; (sl.lines || []).forEach(l => { if (remap.has(l.itemId)) { l.itemId = remap.get(l.itemId); ch = true; } }); if (ch) sl._u = now; });
+        }
+        const SL_LISTS = {
+            finStaff: {
+                label: 'รายชื่อพนักงานตกแต่ง/ทากาว',
+                cols: () => ({ staff: finishingStaffList }),
+                set: c => { finishingStaffList = c.staff; },
+                save: () => localStorage.setItem('qc_finishing_staff_v1', JSON.stringify(finishingStaffList)),
+                rerender: () => { renderFinishingStaffManagerHtml(); try { renderFinishingEfficiencyTable(); } catch (e) { /* ตารางอาจยังไม่พร้อม */ } },
+                count: c => c.staff.length + ' คน',
+                dedupe: slDedupeStaff
+            },
+            stock: {
+                label: 'Stock และใบเบิกแผนก',
+                cols: () => { const d = stkEnsure(); return { items: d.items, moves: d.moves, slips: d.slips }; },
+                set: c => { const d = stkEnsure(); d.items = c.items; d.moves = c.moves; d.slips = c.slips; stkNormalize(d); },
+                save: () => localStorage.setItem(STK_KEY, JSON.stringify(stkEnsure())),
+                rerender: () => { stkRender(); },
+                count: c => c.items.length + ' รายการ, ใบเบิก ' + c.slips.length + ' ใบ',
+                dedupe: slDedupeStock
+            }
+        };
+        function slStatus(key, text, cls) {
+            document.querySelectorAll(`[data-sl-status="${key}"]`).forEach(el => { el.textContent = text; el.className = 'text-[10px] ' + (cls || 'text-slate-400'); });
+        }
+        function slTimeLabel() { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
+        async function slFetch(key) {
+            const url = gasWebAppUrl.includes('?') ? gasWebAppUrl + '&action=getSharedList&key=' + encodeURIComponent(key) : gasWebAppUrl + '?action=getSharedList&key=' + encodeURIComponent(key);
+            const res = await fetch(url); const text = await res.text();
+            if (/^\s*<(!doctype|html)/i.test(text)) return { ok: false, reason: 'html' };
+            let j; try { j = JSON.parse(text); } catch (e) { return { ok: false, reason: 'json' }; }
+            if (!j || j.result !== 'success' || j.key !== key) return { ok: false, reason: 'noendpoint' };
+            let remote = null;
+            if (j.value) { try { remote = JSON.parse(j.value); } catch (e) { return { ok: false, reason: 'corrupt' }; } }
+            return { ok: true, remote };
+        }
+        async function slPush(key, payload) {
+            const url = gasWebAppUrl.includes('?') ? gasWebAppUrl + '&type=sharedList' : gasWebAppUrl + '?type=sharedList';
+            await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key, value: JSON.stringify(payload) }) });
+        }
+        async function slSync(key, opts) {
+            opts = opts || {}; const st = SL_STATE[key], L = SL_LISTS[key];
+            if (!gasWebAppUrl || !L) return { skipped: true };
+            if (st.busy) { st.again = true; return { skipped: true }; }
+            st.busy = true;
+            try {
+                slStamp(key);
+                if (!opts.quiet) slStatus(key, 'กำลังซิงก์…', 'text-sky-600');
+                const r = await slFetch(key);
+                if (!r.ok) {
+                    const msg = r.reason === 'noendpoint' ? 'ยังซิงก์ไม่ได้ — ต้องวางแพตช์ Apps Script (SharedLists) แล้ว Deploy ใหม่' : 'ซิงก์ไม่สำเร็จ (ติดต่อ Google Sheet ไม่ได้)';
+                    slStatus(key, msg, 'text-amber-600'); if (opts.manual) showToast(msg, 'fa-triangle-exclamation', 'text-amber-400');
+                    return { ok: false, reason: r.reason };
+                }
+                const m = slMetaFor(key), localCols = L.cols();
+                const merged = slMerge(localCols, m.del, r.remote);
+                L.dedupe(merged.cols);
+                const before = slStable(localCols), after = slStable(merged.cols);
+                if (before !== after) {
+                    slApplying = true;
+                    try { L.set(merged.cols); L.save(); } finally { slApplying = false; }
+                    slMeta[key].del = merged.del; slResnap(key);
+                    try { L.rerender(); } catch (e) { console.error('shared rerender', e); }
+                } else { m.del = merged.del; }
+                const remoteCanon = r.remote ? slStable({ cols: r.remote.cols || {}, del: r.remote.del || {} }) : '';
+                const payload = { v: 1, cols: merged.cols, del: merged.del, savedAt: new Date().toISOString() };
+                const mineCanon = slStable({ cols: merged.cols, del: merged.del });
+                let pushed = false;
+                if (mineCanon !== remoteCanon) { await slPush(key, payload); pushed = true; }
+                slMetaSave();
+                slStatus(key, `ซิงก์แล้ว ${slTimeLabel()} • ${L.count(merged.cols)}`, 'text-emerald-600');
+                if (opts.manual) showToast(`ซิงก์${L.label}กับ Google Sheet แล้ว (${L.count(merged.cols)})`, 'fa-cloud-arrow-up', 'text-emerald-400');
+                if (pushed && st.verify < 2) { st.verify++; clearTimeout(st.timer); st.timer = setTimeout(() => slSync(key, { quiet: true }), 3000); } else if (!pushed) st.verify = 0;
+                return { ok: true, pushed };
+            } catch (e) {
+                console.error('shared sync error', e);
+                slStatus(key, 'ซิงก์ไม่สำเร็จ (ออฟไลน์?)', 'text-amber-600');
+                return { ok: false };
+            } finally {
+                st.busy = false;
+                if (st.again) { st.again = false; setTimeout(() => slSync(key, { quiet: true }), 500); }
+            }
+        }
+        function slNoteChange(key) {
+            if (slApplying || !SL_LISTS[key]) return;
+            if (!gasWebAppUrl) return;
+            const st = SL_STATE[key]; st.verify = 0;
+            clearTimeout(st.timer); st.timer = setTimeout(() => slSync(key, { quiet: true }), 1500);
+        }
+        function slSyncManual(key) { if (!gasWebAppUrl) { showToast('ยังไม่ได้ตั้งค่า Google Sheet URL (ปุ่ม "ตั้งค่าลิงก์")', 'fa-triangle-exclamation', 'text-amber-400'); return; } SL_STATE[key].verify = 0; return slSync(key, { manual: true }); }
+        function slSyncAll(force) {
+            if (!gasWebAppUrl) return Promise.resolve();
+            const now = Date.now(); if (!force && now - slLastAll < 15000) return Promise.resolve(); slLastAll = now;
+            return Promise.all(Object.keys(SL_LISTS).map(k => slSync(k, { quiet: true })));
+        }
+        function slInit() {
+            Object.keys(SL_LISTS).forEach(k => { slStatus(k, gasWebAppUrl ? '' : 'ยังไม่ได้ตั้งค่า Google Sheet — ข้อมูลอยู่เฉพาะเครื่องนี้', 'text-slate-400'); });
+            setTimeout(() => slSyncAll(true), 2500);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') slSyncAll(false); });
+            setInterval(() => { if (document.visibilityState === 'visible') slSyncAll(false); }, 120000);
         }
 
         // ---- การเบิกใช้กาว (glue usage) -----------------------------------------------------------------
