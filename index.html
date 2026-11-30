@@ -2191,10 +2191,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="text" id="finLogMoSo" list="finLogMoSoOptions" oninput="finLogHandleMoChange()" placeholder="พิมพ์/เลือกเลขที่ M/O" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
                             <datalist id="finLogMoSoOptions"></datalist>
                             <p id="finLogMoSoNotFound" class="hidden text-[10px] text-amber-600 mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>ไม่พบ M/O นี้ในระบบ — ต้องเปิด M/O ไว้ในระบบก่อน</p>
+                            <div id="finLogDesignPreview" class="hidden mt-1.5"></div>
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">ชิ้นที่</label>
-                            <input type="text" id="finLogPieceNo" placeholder="เช่น 1/3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                            <input type="text" id="finLogPieceNo" oninput="finLogUpdateDesignPreview()" placeholder="เช่น 1/3" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -4517,7 +4518,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-158';
+        const APP_BUILD = 'QCDashboard-159';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -19343,6 +19344,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             ${carry}
                             ${warn ? `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${warn.level === 'overdue' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'}">${escapeHtml(warn.level === 'overdue' ? 'เลยกำหนด' : 'ใกล้กำหนด')}</span>` : ''}
                         </div>
+                        ${stage === 'finishing' ? (() => { const th = finDesignThumbHtml(order, 'w-14 h-14'); return th ? `<div class="absolute bottom-2 right-2">${th}</div>` : ''; })() : ''}
                     </div>`;
             }).join('');
             return `
@@ -26644,7 +26646,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 return `
                     <tr class="hover:bg-slate-50/80">
                         <td class="px-2 py-1.5">${dt(orderIndex, itemIndex, 'date', item.date)}</td>
-                        <td class="px-2 py-1.5 font-semibold ${moSoTextColorClass(order)} whitespace-nowrap">${escapeHtml(order.moSo)}${order.currentStage === 'finishing' ? `<div class="mt-0.5 font-normal">${renderQcBadge(order.moSo, 'finishing')}</div>` : ''}</td>
+                        <td class="px-2 py-1.5 font-semibold ${moSoTextColorClass(order)} whitespace-nowrap"><div class="flex items-center gap-1.5">${finDesignThumbHtml(order, 'w-9 h-9', item.pieceNo)}<div>${escapeHtml(order.moSo)}${order.currentStage === 'finishing' ? `<div class="mt-0.5 font-normal">${renderQcBadge(order.moSo, 'finishing')}</div>` : ''}</div></div></td>
                         <td class="px-2 py-1.5">${t(orderIndex, itemIndex, 'grade', item.grade, 'w-10')}</td>
                         <td class="px-2 py-1.5">${employeesCellHtml(orderIndex, itemIndex, item)}</td>
                         <td class="px-2 py-1.5 text-right text-slate-500">${(Number(order.totalSqm) || 0).toLocaleString('th-TH')}</td>
@@ -26780,7 +26782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const moSo = moInput ? moInput.value.trim() : '';
             const found = findOrderByMoSoKey(moSo);
             const nf = document.getElementById('finLogMoSoNotFound');
-            if (!found) { if (nf) nf.classList.toggle('hidden', !moSo); finLogPreview(); return; }
+            if (!found) { if (nf) nf.classList.toggle('hidden', !moSo); finLogUpdateDesignPreview(); finLogPreview(); return; }
             if (nf) nf.classList.add('hidden');
             const { order } = found;
             const key = normalizeMoSoKey(order.moSo);
@@ -26792,6 +26794,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const date = (document.getElementById('finLogDate') || {}).value || '';
             set('finLogRemainingBefore', finLogRemainingBefore(order, date) || '');
             if (changed) { const g = finLogAutoGrade(order); if (g) set('finLogGrade', g); }
+            finLogUpdateDesignPreview();
             finLogPreview();
         }
 
@@ -27000,7 +27003,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const pct = item.gradePercent !== undefined && item.gradePercent !== null ? item.gradePercent : ((eff !== null && tgt) ? Math.round(eff / tgt * 1000) / 10 : null);
                 return `<tr class="hover:bg-slate-50/80" data-fin-log-row>
                     <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(item.date || '-')}</td>
-                    <td class="px-2 py-1.5 font-semibold ${moSoTextColorClass(order)} whitespace-nowrap">${escapeHtml(order.moSo)}</td>
+                    <td class="px-2 py-1.5 font-semibold ${moSoTextColorClass(order)} whitespace-nowrap"><div class="flex items-center gap-1.5">${finDesignThumbHtml(order, 'w-9 h-9', item.pieceNo)}<span>${escapeHtml(order.moSo)}</span></div></td>
                     <td class="px-2 py-1.5">${escapeHtml(item.pieceNo || '-')}</td>
                     <td class="px-2 py-1.5">${escapeHtml(item.grade || '-')}</td>
                     <td class="px-2 py-1.5 whitespace-nowrap">${shiftTxt(item.regular)}</td>
@@ -27058,6 +27061,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             deptWsUi.finishing = '';
             renderProductionBoard();
         }
+        // NEW (2026-12-01): รูปแบบดีไซน์ในแผนกตกแต่ง/ทากาว — บอร์ดงานแต่ง, บันทึกการแต่งรายวัน, ตารางประสิทธิภาพ
+        // ใช้รูปเดียวกับที่แผนกออกแบบอัปโหลด (order.designImageUrl; ชิ้นที่ 2+ ใช้ order.pieceDesignImages ถ้ามี)
+        // กดที่รูปเพื่อดูขยาย (openDesignImageZoom). pieceNo อาจเป็น "2/3" → ใช้เลขหน้า
+        function finDesignUrl(order, pieceNo) {
+            if (!order) return '';
+            const m = String(pieceNo == null ? '' : pieceNo).match(/^\s*(\d+)/);
+            const n = m ? parseInt(m[1], 10) : 1;
+            return orderPieceImageUrl(order, n) || order.designImageUrl || '';
+        }
+        function finDesignThumbHtml(order, sizeCls, pieceNo) {
+            const url = finDesignUrl(order, pieceNo);
+            if (!url) return '';
+            return `<img src="${escapeHtml(url)}" data-fin-design="1" data-url="${escapeHtml(url)}" onclick="event.stopPropagation(); finDesignZoom(this)" title="กดดูรูปแบบดีไซน์" class="${sizeCls} object-cover rounded-lg border border-slate-200 shrink-0 cursor-zoom-in bg-white" alt="รูปดีไซน์" loading="lazy">`;
+        }
+        function finDesignZoom(el) { const u = el && el.getAttribute('data-url'); if (u) openDesignImageZoom(u); }
+        function finLogUpdateDesignPreview() {
+            const box = document.getElementById('finLogDesignPreview'); if (!box) return;
+            const found = findOrderByMoSoKey(((document.getElementById('finLogMoSo') || {}).value || '').trim());
+            const piece = (document.getElementById('finLogPieceNo') || {}).value || '';
+            const url = found ? finDesignUrl(found.order, piece) : '';
+            if (!url) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="flex items-center gap-2">${finDesignThumbHtml(found.order, 'w-24 h-24', piece)}<span class="text-[10px] text-slate-400 leading-snug"><i class="fa-solid fa-image mr-1"></i>รูปแบบดีไซน์<br>กดที่รูปเพื่อขยาย</span></div>`;
+        }
         function renderFinishingCardHtml(order, orderIndex) {
             const st = finishingOrderStats(order);
             const last = st.last || {};
@@ -27072,7 +27099,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button onclick="openOrderDetailModal(${orderIndex}, 'finishing')" class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition inline-flex items-center justify-center" title="ดู/แก้ไขรายละเอียด"><i class="fa-solid fa-pen-to-square text-[10px]"></i></button>
                     </div>
                     <div class="flex items-start gap-2">
-                        ${order.designImageUrl ? `<img src="${escapeHtml(order.designImageUrl)}" class="w-10 h-10 object-cover rounded-lg border border-slate-200 shrink-0" alt="รูปดีไซน์" loading="lazy">` : ''}
+                        ${finDesignThumbHtml(order, 'w-16 h-16', (last && last.pieceNo) || '')}
                         <div class="min-w-0">
                             <p class="font-bold ${moSoTextColorClass(order)} text-xs font-mono truncate">${orderTypeBadgeHtml(order.orderType)}${marketBadgeHtml(order.market)}${escapeHtml(order.moSo)}</p>
                             ${order.customerName ? `<p class="text-[10px] text-slate-500 truncate">${escapeHtml(order.customerName)}</p>` : ''}
@@ -27099,6 +27126,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const warn = renderDeadlineWarningBadge(order);
             return `
                 <div data-fin-wait="${escapeHtml(order.moSo)}" class="bg-white rounded-lg border border-slate-200 px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
+                    ${finDesignThumbHtml(order, 'w-12 h-12')}
                     <div class="min-w-0 flex-grow">
                         <p class="font-bold ${moSoTextColorClass(order)} font-mono truncate">${orderTypeBadgeHtml(order.orderType)}${marketBadgeHtml(order.market)}${escapeHtml(order.moSo)}</p>
                         <p class="text-[10px] text-slate-400 truncate">${escapeHtml(order.customerName || '-')} • กำหนดเสร็จ: ${escapeHtml(order.dueDate || '-')}${Number(order.totalSqm) > 0 ? ` • ${order.totalSqm} ตร.ม.` : ''}</p>
