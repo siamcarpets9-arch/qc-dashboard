@@ -486,85 +486,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <span id="toast-msg" class="text-sm font-medium">บันทึกข้อมูลสำเร็จ</span>
         </div>
 
-        <!-- Mascot: "น้องไหม" (Nong Mai) — a rolled-carpet superhero, redesigned to be a distinctive,
-             "เท่ห์" (cool), unmistakably Siam Carpets character (nobody mistakes this for a plain
-             ball anymore): a standing carpet roll with a cape, sneakers, cool shades, and an "SC"
-             belt-buckle badge. Sits quietly in the corner and cheers when data updates happen.
-             Lives at this top level (sibling of every tab's view container, not nested inside one)
-             so it stays visible on EVERY tab, not just "ภาพรวมการผลิต" — switchView()'s hidden-class
-             toggle only ever targets the tab containers listed in its own `tabs` map, so a fixed
-             element living outside all of them is never touched by it. -->
-        <div id="mascotWidget" class="fixed bottom-4 left-4 z-40 flex flex-col items-start pointer-events-none select-none no-print" aria-hidden="true">
-            <div id="mascotBubble" class="mascot-bubble mb-1 max-w-[190px] bg-white border border-amber-200 shadow-md rounded-2xl rounded-bl-sm px-3 py-2 text-[11px] leading-snug text-amber-900 font-medium">
-                <span id="mascotBubbleText">ยินดีต้อนรับค่ะ! น้องไหมคอยดูอยู่นะ 🧶</span>
-            </div>
-            <!-- NEW (2026-09-16): clickable + a small alert badge once updateMascotProblemState() finds
-                 something to flag (open issues, overdue/at-risk M/O, S/O) — see openMascotProblemsModal().
-                 mascotWidget's pointer-events-none (above) is what actually gates the click; this onclick
-                 simply does nothing while that's set, so it's always safe to leave here. -->
-            <div id="mascotCharacter" onclick="openMascotProblemsModal()" class="relative mascot-idle w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
-                <span id="mascotProblemBadge" class="hidden mascot-problem-badge-pulse absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white z-10">0</span>
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-                    <!-- ground shadow -->
-                    <ellipse cx="50" cy="94" rx="22" ry="3.6" fill="#000" opacity="0.12"/>
-                    <!-- cape: dramatic two-tone flowing fabric behind the body -->
-                    <path d="M40 40 C20 46, 10 66, 16 86 C22 78, 28 68, 38 62 Z" fill="#7c2d12"/>
-                    <path d="M60 40 C80 46, 90 66, 84 86 C78 78, 72 68, 62 62 Z" fill="#991b1b"/>
-                    <!-- legs + sneakers -->
-                    <rect x="40" y="80" width="7" height="9" rx="3" fill="#450a0a"/>
-                    <rect x="53" y="80" width="7" height="9" rx="3" fill="#450a0a"/>
-                    <ellipse cx="43" cy="90.5" rx="6.5" ry="3.2" fill="#fefce8"/>
-                    <ellipse cx="56" cy="90.5" rx="6.5" ry="3.2" fill="#fefce8"/>
-                    <rect x="38" y="89" width="10" height="1.6" fill="#dc2626"/>
-                    <rect x="51" y="89" width="10" height="1.6" fill="#dc2626"/>
-                    <!-- body: rolled-carpet cylinder, tall & narrow so it reads as a roll, not a ball -->
-                    <rect x="35" y="28" width="30" height="55" rx="14" fill="#b91c1c"/>
-                    <!-- carpet fringe along the bottom hem -->
-                    <g stroke="#fde68a" stroke-width="1.5" stroke-linecap="round">
-                        <line x1="37" y1="81" x2="37" y2="86"/>
-                        <line x1="41" y1="82" x2="41" y2="87.5"/>
-                        <line x1="45" y1="82.5" x2="45" y2="88"/>
-                        <line x1="55" y1="82.5" x2="55" y2="88"/>
-                        <line x1="59" y1="82" x2="59" y2="87.5"/>
-                        <line x1="63" y1="81" x2="63" y2="86"/>
-                    </g>
-                    <!-- gold "belt" band, with the SC badge sitting on it like a belt buckle -->
-                    <rect x="35" y="70" width="30" height="4.5" fill="#eab308"/>
-                    <rect x="35" y="70" width="30" height="1.4" fill="#fde68a"/>
-                    <circle cx="50" cy="72.2" r="5.4" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/>
-                    <text x="50" y="74.6" font-family="Arial, sans-serif" font-size="5.6" font-weight="900" fill="#78350f" text-anchor="middle">SC</text>
-                    <!-- rolled top end, drawn as an ellipse (3D disc) so it reads as the open end of a rolled rug -->
-                    <ellipse cx="50" cy="28" rx="15" ry="9" fill="#78350f"/>
-                    <ellipse cx="50" cy="27.3" rx="12" ry="7.2" fill="#eab308"/>
-                    <ellipse cx="50" cy="26.7" rx="8.6" ry="5.2" fill="#b91c1c"/>
-                    <ellipse cx="50" cy="26.1" rx="5.2" ry="3.1" fill="#fde68a"/>
-                    <!-- arms: clearly attached at the shoulder, one raised in a confident fist-pump, one on the hip -->
-                    <path d="M36 46 C24 44, 16 34, 17 22" stroke="#991b1b" stroke-width="7" fill="none" stroke-linecap="round"/>
-                    <circle cx="17" cy="21" r="5.6" fill="#fde68a"/>
-                    <path d="M64 46 C74 50, 78 58, 74 66" stroke="#991b1b" stroke-width="7" fill="none" stroke-linecap="round"/>
-                    <circle cx="73" cy="67" r="5.6" fill="#fde68a"/>
-                    <!-- eyes (blink target) — kept as real, visible eyes so the existing blink animation
-                         still works; the shades below sit lower on the "nose" so the eyes peek out above -->
-                    <g id="mascotEyes">
-                        <ellipse cx="43" cy="45" rx="3.2" ry="4" fill="#2d1a09"/>
-                        <ellipse cx="57" cy="45" rx="3.2" ry="4" fill="#2d1a09"/>
-                        <circle cx="44.1" cy="43.5" r="0.9" fill="#fff"/>
-                        <circle cx="58.1" cy="43.5" r="0.9" fill="#fff"/>
-                    </g>
-                    <!-- cool shades, pushed down the nose -->
-                    <g>
-                        <rect x="36.5" y="47.5" width="11" height="6.4" rx="3.2" fill="#111827" opacity="0.94"/>
-                        <rect x="52.5" y="47.5" width="11" height="6.4" rx="3.2" fill="#111827" opacity="0.94"/>
-                        <rect x="47.5" y="49.5" width="5" height="1.8" fill="#111827"/>
-                        <rect x="38.5" y="49" width="3.6" height="1.8" rx="0.9" fill="#93c5fd" opacity="0.85"/>
-                        <rect x="54.5" y="49" width="3.6" height="1.8" rx="0.9" fill="#93c5fd" opacity="0.85"/>
-                    </g>
-                    <!-- smile -->
-                    <path d="M44 58 Q50 62.5 56 58" stroke="#2d1a09" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                </svg>
-            </div>
-        </div>
-
         <!-- Print-only header: shows only on the printed page, not on screen -->
         <div class="print-only-header">
             <h1>รายงานรายการตรวจสอบคุณภาพ (QC Check Sheet Report)</h1>
@@ -4596,7 +4517,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-157';
+        const APP_BUILD = 'QCDashboard-158';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
