@@ -2345,6 +2345,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <input type="text" id="finLogStaffNewNickname" placeholder="ชื่อเล่น" class="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
                         <button type="button" onclick="finLogAddStaff()" class="shrink-0 bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-user-plus mr-1"></i>เพิ่ม</button>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
                 </div>
 
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
@@ -2393,6 +2394,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="text" id="finishingStaffNewNickname" placeholder="ชื่อเล่น" class="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <button type="button" onclick="addFinishingStaffMember()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-user-plus mr-1"></i>เพิ่ม</button>
                         </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1"><button type="button" onclick="finStaffImportPick()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>นำเข้ารายชื่อจาก Excel</button><span class="text-[10px] text-slate-400">ไฟล์ .xlsx คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — ชื่อซ้ำจะอัปเดต ไม่เพิ่มซ้ำ · ใช้รายชื่อชุดเดียวกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง"</span></div>
                     </div>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div class="p-4 bg-indigo-50/50 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -3843,6 +3845,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     </div>
 
     <!-- Printable single-record QC sheet (hidden on screen, shown only during single-record print) -->
+    <input type="file" id="finStaffImportFile" accept=".xlsx,.xls" class="hidden" onchange="finStaffImportHandle(this)">
     <!-- 2026-11-27: กรอกข้อมูลก่อนพิมพ์ ใบส่งจ้างย้อมภายนอก -->
     <div id="dyeExtModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
@@ -4593,7 +4596,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-156';
+        const APP_BUILD = 'QCDashboard-157';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -26467,7 +26470,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!wrap) return;
             wrap.innerHTML = finishingStaffList.map(s => `
                 <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 bg-slate-50 border border-slate-200 rounded-full text-[11px]">
-                    ${escapeHtml(finishingStaffDisplayName(s))}
+                    ${escapeHtml(finishingStaffDisplayName(s))}${s.dept === 'ทากาว' ? ' <span class="text-[9px] text-sky-600 font-semibold">ทากาว</span>' : ''}
                     <button type="button" onclick="deleteFinishingStaffMember('${escapeHtml(s.id)}')" title="ลบพนักงานคนนี้" class="text-rose-400 hover:text-rose-600 px-1"><i class="fa-solid fa-xmark"></i></button>
                 </span>
             `).join('') || `<p class="text-[10px] text-slate-400">ยังไม่มีรายชื่อพนักงาน — เพิ่มได้ด้านล่าง</p>`;
@@ -26490,6 +26493,65 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (nameInput) nameInput.value = '';
             if (nicknameInput) nicknameInput.value = '';
             showToast(`เพิ่ม "${name}" เข้ารายชื่อพนักงานตกแต่งแล้ว`, 'fa-user-plus', 'text-emerald-400');
+        }
+
+        // ===== 2026-11-30: นำเข้ารายชื่อพนักงานตกแต่ง/ทากาว จาก Excel =====
+        // รายชื่อชุดเดียว (finishingStaffList) ใช้ร่วมกันทั้ง "บันทึกการแต่งรายวัน" และ "แผนกทากาวตกแต่ง (KPI)" — นำเข้าครั้งเดียวขึ้นทั้งสองที่
+        // คอลัมน์: รหัส | ชื่อ-สกุล | ชื่อเล่น | แผนก (ตกแต่ง/ทากาว) — มีหรือไม่มีแถวหัวตารางก็ได้; ชื่อ/รหัสซ้ำ = อัปเดต ไม่เพิ่มซ้ำ
+        function finStaffNormName(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/\s*-\s*$/, '').trim(); }
+        function finStaffNormDept(v) { const t = String(v || '').trim(); if (!t) return ''; if (/กาว|latex/i.test(t)) return 'ทากาว'; if (/แต่ง|finish/i.test(t)) return 'ตกแต่ง'; return t; }
+        function finStaffParseRows(aoa) {
+            const rows = (aoa || []).map(r => (Array.isArray(r) ? r : []).map(c => String(c == null ? '' : c).trim())).filter(r => r.some(c => c));
+            if (!rows.length) return [];
+            let map = null, start = 0;
+            const head = rows[0];
+            if (head.some(c => /รหัส|ชื่อ|แผนก|ฝ่าย|name|code|dept|nick/i.test(c))) {
+                const find = re => head.findIndex(c => re.test(c));
+                const nick = find(/เล่น|nick/i);
+                const name = head.findIndex((c, i) => i !== nick && /ชื่อ|name/i.test(c));
+                map = { code: find(/รหัส|code|\bid\b/i), name, nick, dept: find(/แผนก|ฝ่าย|dept/i) };
+                if (map.name < 0) map = null; else start = 1;
+            }
+            if (!map) map = /^\d{3,}$/.test(rows[0][0] || '') ? { code: 0, name: 1, nick: 2, dept: 3 } : { code: -1, name: 0, nick: 1, dept: 2 };
+            const get = (r, i) => i >= 0 ? (r[i] || '') : '';
+            return rows.slice(start).map(r => ({ empNo: get(r, map.code), name: finStaffNormName(get(r, map.name)), nickname: finStaffNormName(get(r, map.nick)), dept: finStaffNormDept(get(r, map.dept)) })).filter(x => x.name);
+        }
+        function finStaffMerge(parsed) {
+            const key = n => finStaffNormName(n).replace(/\s+/g, '').toLowerCase();
+            let added = 0, updated = 0;
+            parsed.forEach(x => {
+                const ex = finishingStaffList.find(s => (x.empNo && s.empNo && String(s.empNo) === String(x.empNo)) || key(s.name) === key(x.name));
+                if (ex) {
+                    let ch = false;
+                    if (x.empNo && ex.empNo !== x.empNo) { ex.empNo = x.empNo; ch = true; }
+                    if (x.nickname && ex.nickname !== x.nickname) { ex.nickname = x.nickname; ch = true; }
+                    if (x.dept && ex.dept !== x.dept) { ex.dept = x.dept; ch = true; }
+                    if (ch) updated++;
+                } else {
+                    finishingStaffList.push({ id: 'fs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: x.name, nickname: x.nickname, empNo: x.empNo, dept: x.dept });
+                    added++;
+                }
+            });
+            return { added, updated, total: parsed.length };
+        }
+        function finStaffImportPick() { const el = document.getElementById('finStaffImportFile'); if (el) { el.value = ''; el.click(); } }
+        function finStaffImportHandle(input) {
+            const file = input && input.files && input.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                    let parsed = [];
+                    for (const sn of wb.SheetNames) { parsed = finStaffParseRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false })); if (parsed.length) break; }
+                    if (!parsed.length) { showToast('ไม่พบรายชื่อในไฟล์ — ต้องมีคอลัมน์ชื่อ-สกุล', 'fa-circle-exclamation', 'text-amber-400'); return; }
+                    const r = finStaffMerge(parsed);
+                    saveFinishingStaffToLocal();
+                    renderFinishingStaffManagerHtml();
+                    try { renderFinishingEfficiencyTable(); } catch (e) { /* ตารางอาจยังไม่พร้อม */ }
+                    showToast(`นำเข้ารายชื่อพนักงานตกแต่ง/ทากาว ${r.total} คน (เพิ่มใหม่ ${r.added}, อัปเดต ${r.updated}, เหมือนเดิม ${r.total - r.added - r.updated})`, 'fa-file-excel', 'text-emerald-400');
+                } catch (e) { console.error(e); showToast('อ่านไฟล์ Excel ไม่สำเร็จ', 'fa-circle-exclamation', 'text-rose-400'); }
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function deleteFinishingStaffMember(id) {
@@ -26747,14 +26809,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     const nm = finishingStaffDisplayName(s);
                     return `<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px] cursor-pointer">
                         <input type="checkbox" value="${escapeHtml(s.id)}" data-name="${escapeHtml(nm)}" ${prev[shift].has(nm) ? 'checked' : ''} class="finishing-log-emp-${shift} rounded" onchange="finLogPreview()">
-                        ${escapeHtml(nm)}
+                        ${escapeHtml(nm)}${s.dept === 'ทากาว' ? ' <span class="text-[9px] text-sky-600 font-semibold">ทากาว</span>' : ''}
                     </label>`;
                 }).join('') || '<p class="text-[10px] text-slate-400">ยังไม่มีรายชื่อพนักงาน — เพิ่มได้ที่ "จัดการรายชื่อพนักงานแต่ง" ด้านล่าง</p>';
             });
             const mgr = document.getElementById('finLogStaffManagerList');
             if (mgr) mgr.innerHTML = finishingStaffList.map(s => `
                 <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 bg-slate-50 border border-slate-200 rounded-full text-[11px]">
-                    ${escapeHtml(finishingStaffDisplayName(s))}
+                    ${escapeHtml(finishingStaffDisplayName(s))}${s.dept === 'ทากาว' ? ' <span class="text-[9px] text-sky-600 font-semibold">ทากาว</span>' : ''}
                     <button type="button" onclick="deleteFinishingStaffMember('${escapeHtml(s.id)}')" title="ลบพนักงานคนนี้" class="text-rose-400 hover:text-rose-600 px-1"><i class="fa-solid fa-xmark"></i></button>
                 </span>`).join('') || '<p class="text-[10px] text-slate-400">ยังไม่มีรายชื่อพนักงาน — เพิ่มได้ด้านล่าง</p>';
         }
