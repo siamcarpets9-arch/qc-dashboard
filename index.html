@@ -2084,6 +2084,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <div class="inline-flex rounded-lg overflow-hidden border border-slate-300" data-stk-sections>
                         <button type="button" id="stkSecBtn-raw" onclick="stkSetSection('raw')" class="px-3.5 py-2 text-xs font-semibold bg-teal-600 text-white"><i class="fa-solid fa-boxes-stacked mr-1"></i>วัตถุดิบ</button>
                         <button type="button" id="stkSecBtn-product" onclick="stkSetSection('product')" class="px-3.5 py-2 text-xs font-semibold bg-white text-slate-600 hover:bg-slate-50"><i class="fa-solid fa-box mr-1"></i>สินค้า</button>
+                        <button type="button" id="stkSecBtn-slips" onclick="stkSetSection('slips')" class="px-3.5 py-2 text-xs font-semibold bg-white text-slate-600 hover:bg-slate-50"><i class="fa-solid fa-file-invoice mr-1"></i>ใบเบิกแผนก</button>
                     </div>
                     <div id="stkSummary" class="flex flex-wrap items-center gap-2 text-[11px]"></div>
                 </div>
@@ -2105,6 +2106,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="number" min="0" step="any" id="stkItemOpen" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></div>
                         <div id="stkItemSlipWrap" class="col-span-2"><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">ผูกกับใบเบิกวัสดุหีบห่อ (ตัดยอดอัตโนมัติ)</label>
                             <select id="stkItemSlip" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></select></div>
+                        <div class="col-span-2 sm:col-span-4"><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">แผนกที่เบิกรายการนี้ (ผูกกับใบเบิกของแผนก)</label>
+                            <div id="stkItemDepts" class="flex flex-wrap gap-2"></div></div>
                         <div class="col-span-2 sm:col-span-4"><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">หมายเหตุ</label>
                             <input type="text" id="stkItemNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></div>
                     </div>
@@ -2139,16 +2142,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div id="stkBalWrap" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div class="p-3 bg-teal-50/50 border-b border-slate-100 flex flex-wrap items-center gap-2">
                         <h3 class="font-bold text-teal-900 text-sm mr-auto" id="stkTableTitle">ยอดคงเหลือ</h3>
                         <select id="stkCatFilter" onchange="stkRender()" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"></select>
+                        <select id="stkDeptFilter" onchange="stkRender()" title="กรองตามแผนกที่เบิกรายการนี้" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"><option value="">ทุกแผนก</option><option value="dyeing">ย้อม / กรอ</option><option value="weaving">ทอ</option><option value="finishing">ทากาว / ตกแต่ง</option><option value="shipping">ส่งออก / คลังสินค้า</option></select>
                         <input type="text" id="stkSearch" oninput="stkRender()" placeholder="ค้นหารายการ..." class="text-xs px-3 py-1.5 bg-white border border-slate-200 rounded-lg">
                         <button type="button" onclick="stkOpenItem(null)" class="bg-teal-600 hover:bg-teal-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-plus-circle"></i> เพิ่มรายการ</button>
                     </div>
                     <div class="overflow-x-auto"><table class="w-full text-xs">
                         <thead class="bg-slate-50 text-slate-500"><tr>
-                            <th class="px-2 py-2 text-left">หมวด</th><th class="px-2 py-2 text-left">รายการ</th><th class="px-2 py-2 text-left">หน่วย</th>
+                            <th class="px-2 py-2 text-left">หมวด</th><th class="px-2 py-2 text-left">รายการ</th><th class="px-2 py-2 text-left">แผนกที่เบิก</th><th class="px-2 py-2 text-left">หน่วย</th>
                             <th class="px-2 py-2 text-right">รับเข้ารวม</th><th class="px-2 py-2 text-right">เบิกออกรวม</th><th class="px-2 py-2 text-right">คงเหลือ</th>
                             <th class="px-2 py-2 text-right">จุดสั่งซื้อ</th><th class="px-2 py-2 text-center">สถานะ</th><th class="px-2 py-2 text-center">จัดการ</th>
                         </tr></thead>
@@ -2156,7 +2160,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </table></div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div id="stkHistWrap" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                     <div class="p-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-2">
                         <h3 class="font-bold text-slate-800 text-sm mr-auto"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-slate-500"></i>ประวัติความเคลื่อนไหว</h3>
                         <select id="stkHistItem" onchange="stkRender()" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"></select>
@@ -2169,6 +2173,70 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         </tr></thead>
                         <tbody id="stkHistBody" class="divide-y divide-slate-100"></tbody>
                     </table></div>
+                </div>
+                <div id="stkSlipsWrap" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-teal-100 p-4 space-y-3">
+                        <div>
+                            <h3 class="font-bold text-teal-900 text-sm"><i class="fa-solid fa-file-invoice mr-1.5 text-teal-600"></i>ใบเบิกวัสดุ / สินค้า ของแต่ละแผนก</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5">เลือกแผนกที่จะเบิก → เลือกรายการวัตถุดิบ / วัสดุหีบห่อ / สินค้าจาก Stock → กรอกจำนวน: ยอดคงเหลือใน Stock ถูกตัดให้อัตโนมัติ (แก้/ลบใบเบิก ยอดปรับตามเอง) และพิมพ์ใบเบิกได้</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2" data-rq-new-buttons>
+                            <button type="button" onclick="rqOpenForm('dyeing')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ย้อม / กรอ</button>
+                            <button type="button" onclick="rqOpenForm('weaving')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ทอ</button>
+                            <button type="button" onclick="rqOpenForm('finishing')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ทากาว / ตกแต่ง</button>
+                            <button type="button" onclick="rqOpenForm('shipping')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ส่งออก / คลังสินค้า</button>
+                        </div>
+                    </div>
+
+                    <div id="rqFormCard" class="hidden bg-white rounded-2xl shadow-sm border border-indigo-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm" id="rqFormTitle">ใบเบิกใหม่</h3>
+                            <p class="text-[11px] text-slate-500">เลขที่ใบเบิก: <b id="rqSlipNoPreview" class="text-indigo-700">-</b></p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">แผนกที่เบิก</label>
+                                <select id="rqDept" onchange="rqDeptChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"><option value="dyeing">ย้อม / กรอ</option><option value="weaving">ทอ</option><option value="finishing">ทากาว / ตกแต่ง</option><option value="shipping">ส่งออก / คลังสินค้า</option></select></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">วันที่เบิก</label>
+                                <input type="date" id="rqDate" onchange="rqUpdateSlipNo()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">ใช้กับ M/O, S/O</label>
+                                <input type="text" id="rqMoSo" list="stkMoRefOptions" oninput="rqMoInfo()" placeholder="(ถ้ามี)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">ผู้เบิก</label>
+                                <input type="text" id="rqRequester" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">หมายเหตุ</label>
+                                <input type="text" id="rqNote" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
+                        </div>
+                        <p id="rqMoInfo" class="text-[11px] text-slate-500 -mt-1"></p>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <p class="text-[11px] font-semibold text-slate-600 uppercase">รายการที่เบิก</p>
+                                <label class="text-[11px] text-slate-500 flex items-center gap-1 cursor-pointer"><input type="checkbox" id="rqShowAll" onchange="rqDeptChanged()" class="rounded"> แสดงทุกรายการใน Stock (ไม่เฉพาะที่ผูกกับแผนกนี้)</label>
+                            </div>
+                            <div id="rqLines" class="space-y-1.5"></div>
+                            <button type="button" onclick="rqAddLine()" class="mt-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-plus-circle mr-1"></i>เพิ่มรายการ</button>
+                            <p id="rqPackNote" class="hidden text-[10px] text-slate-400 mt-1">วัสดุหีบห่อ 5 รายการ (พลาสติกสีฟ้า/ใส, ไฟเบอร์กล๊าส) ใช้ใบเบิกวัสดุหีบห่อเดิมในแท็บ KPI แผนกตกแต่ง และตัดยอด Stock ให้อยู่แล้ว — ไม่ต้องเบิกซ้ำที่นี่</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="rqSaveBtn" onclick="rqSave(false)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกใบเบิก</button>
+                            <button type="button" onclick="rqSave(true)" class="bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-xs font-semibold px-4 py-2 rounded-xl transition"><i class="fa-solid fa-print mr-1"></i>บันทึกและพิมพ์</button>
+                            <button type="button" onclick="rqCloseForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-4 py-2 rounded-xl transition">ยกเลิก</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm mr-auto"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-slate-500"></i>ประวัติใบเบิกทุกแผนก</h3>
+                            <select id="rqHistDept" onchange="rqRenderHistory()" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"><option value="">ทุกแผนก</option><option value="dyeing">ย้อม / กรอ</option><option value="weaving">ทอ</option><option value="finishing">ทากาว / ตกแต่ง</option><option value="shipping">ส่งออก / คลังสินค้า</option></select>
+                            <input type="month" id="rqHistMonth" onchange="rqRenderHistory()" title="เว้นว่าง = ทุกเดือน" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg">
+                            <input type="text" id="rqHistSearch" oninput="rqRenderHistory()" placeholder="ค้นหาเลขที่/M/O/รายการ..." class="text-xs px-3 py-1.5 bg-white border border-slate-200 rounded-lg">
+                        </div>
+                        <div class="overflow-x-auto"><table class="w-full text-xs">
+                            <thead class="bg-slate-50 text-slate-500"><tr>
+                                <th class="px-2 py-2 text-left">เลขที่ใบเบิก</th><th class="px-2 py-2 text-left">วันที่</th><th class="px-2 py-2 text-left">แผนก</th><th class="px-2 py-2 text-left">M/O, S/O</th>
+                                <th class="px-2 py-2 text-left">รายการที่เบิก</th><th class="px-2 py-2 text-left">ผู้เบิก</th><th class="px-2 py-2 text-left">หมายเหตุ</th><th class="px-2 py-2 text-center">จัดการ</th>
+                            </tr></thead>
+                            <tbody id="rqHistBody" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                    </div>
                 </div>
             </div>
 
@@ -4518,7 +4586,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-159';
+        const APP_BUILD = 'QCDashboard-160';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -19295,7 +19363,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <h2 class="text-2xl font-bold text-slate-900">${cfg.title}</h2>
                         <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(cfg.sub)}</p>
                     </div>
-                    ${extraRight || ''}
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${rqHeaderButtonHtml(stage)}
+                        ${extraRight || ''}
+                    </div>
                 </div>`;
         }
         function weavingViewToggleHtml() {
@@ -27534,6 +27605,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         //    แบบคำนวณสด (ไม่เขียนซ้ำ) → แก้/ลบใบเบิก ยอด Stock ปรับตามเอง
         // เก็บใน localStorage (qc_stock_v1) เหมือนรายการกลางอื่น (Surplus/รายชื่อพนักงาน) — มีปุ่มสำรอง/กู้คืนไฟล์ JSON
         // =========================================================================================
+        // ---- NEW (2026-12-01): ใบเบิกของแต่ละแผนก (ย้อม/กรอ, ทอ, ทากาว/ตกแต่ง, ส่งออก/คลังสินค้า) ผูกกับ Stock ----
+        // stockData.slips = [{id, slipNo, dept, date, moSo, requester, note, lines:[{itemId, qty}]}] — ตัดยอด Stock แบบคำนวณสด
+        // (ไม่เขียนซ้ำใน moves) เหมือนใบเบิกวัสดุหีบห่อ; item.depts = แผนกที่เบิกรายการนี้ (กรองรายการในฟอร์มใบเบิก)
+        const RQ_DEPTS = {
+            dyeing: { label: 'ย้อม / กรอ', prefix: 'DY', cls: 'bg-sky-100 text-sky-700 border-sky-200' },
+            weaving: { label: 'ทอ', prefix: 'WV', cls: 'bg-teal-100 text-teal-700 border-teal-200' },
+            finishing: { label: 'ทากาว / ตกแต่ง', prefix: 'FN', cls: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200' },
+            shipping: { label: 'ส่งออก / คลังสินค้า', prefix: 'SH', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+        };
+        const RQ_DEPT_KEYS = Object.keys(RQ_DEPTS);
+        function rqDefaultDepts(it) {
+            if (!it) return [];
+            if (it.section === 'product') return ['shipping'];
+            const c = String(it.category || '');
+            if (c === 'ไหมดิบ') return ['dyeing', 'weaving'];
+            if (c === 'ผ้าใบ') return ['weaving'];
+            if (['กาว', 'ผ้าตาข่าย', 'ยางกันลื่น', 'วัสดุหีบห่อ'].includes(c)) return ['finishing'];
+            return [];
+        }
+        function stkNormalize(d) {
+            d.items.forEach(i => { if (!Array.isArray(i.depts)) i.depts = rqDefaultDepts(i); });
+            if (!Array.isArray(d.slips)) d.slips = [];
+            d.slips = d.slips.filter(x => x && x.id && RQ_DEPTS[x.dept] && Array.isArray(x.lines));
+            return d;
+        }
         const STK_KEY = 'qc_stock_v1';
         const STK_CATS_RAW = ['ไหมดิบ', 'ผ้าใบ', 'กาว', 'ผ้าตาข่าย', 'วัสดุหีบห่อ', 'ยางกันลื่น', 'อื่นๆ'];
         let stockData = null;
@@ -27546,11 +27642,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             items.push(mk('ผ้าตาข่าย', 'ผ้าตาข่าย', 'ม้วน'));
             PACK_MATERIALS.forEach(m => items.push(mk('วัสดุหีบห่อ', m.size === '-' ? m.label : `${m.label} ${m.size}`, 'ม้วน', m.key)));
             items.push(mk('ยางกันลื่น', 'ยางกันลื่น', 'ม้วน'));
-            return { items, moves: [] };
+            return stkNormalize({ items, moves: [], slips: [] });
         }
         function stkEnsure() {
             if (stockData) return stockData;
-            try { const raw = localStorage.getItem(STK_KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.items) && Array.isArray(d.moves)) { stockData = d; return d; } } } catch (e) { /* storage blocked/corrupt */ }
+            try { const raw = localStorage.getItem(STK_KEY); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.items) && Array.isArray(d.moves)) { stockData = stkNormalize(d); return stockData; } } } catch (e) { /* storage blocked/corrupt */ }
             stockData = stkSeed();
             return stockData;
         }
@@ -27563,19 +27659,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function stkSlipMoves() {
             const d = stkEnsure(); const out = [];
             const byKey = new Map(); d.items.forEach(it => { if (it.slipKey) { if (!byKey.has(it.slipKey)) byKey.set(it.slipKey, []); byKey.get(it.slipKey).push(it); } });
-            if (!byKey.size) return out;
-            productionOrders.forEach(order => ((order.finishing || {}).packagingLog || []).forEach(slip => {
+            if (byKey.size) productionOrders.forEach(order => ((order.finishing || {}).packagingLog || []).forEach(slip => {
                 if (!slip) return;
-                byKey.forEach((items, key) => { const q = Number(slip[key]) || 0; if (q > 0) items.forEach(it => out.push({ id: `slip:${slip.id}:${it.id}`, itemId: it.id, date: slip.date || '', type: 'out', qty: q, ref: order.moSo, doc: slip.slipNo || '', party: slip.requester || '', note: slip.note || '', derived: true })); });
+                byKey.forEach((items, key) => { const q = Number(slip[key]) || 0; if (q > 0) items.forEach(it => out.push({ id: `slip:${slip.id}:${it.id}`, itemId: it.id, date: slip.date || '', type: 'out', qty: q, ref: order.moSo, doc: slip.slipNo || '', party: slip.requester || '', note: slip.note || '', dept: 'finishing', derived: true })); });
             }));
+            const ids = new Set(d.items.map(i => i.id));
+            (d.slips || []).forEach(sl => (sl.lines || []).forEach(l => { const q = Number(l.qty) || 0; if (q > 0 && ids.has(l.itemId)) out.push({ id: `rq:${sl.id}:${l.itemId}`, itemId: l.itemId, date: sl.date || '', type: 'out', qty: q, ref: sl.moSo || '', doc: sl.slipNo || '', party: sl.requester || '', note: sl.note || '', dept: sl.dept, derived: true }); }));
             return out;
         }
         function stkAllMoves() { return stkEnsure().moves.concat(stkSlipMoves()); }
         function stkBalances() {
-            const m = new Map(); stkEnsure().items.forEach(it => m.set(it.id, { inQty: 0, outQty: 0, adjQty: 0, slipQty: 0, balance: 0 }));
+            const m = new Map(); stkEnsure().items.forEach(it => m.set(it.id, { inQty: 0, outQty: 0, adjQty: 0, slipQty: 0, balance: 0, byDept: {} }));
             stkAllMoves().forEach(mv => {
                 const b = m.get(mv.itemId); if (!b) return; const q = Number(mv.qty) || 0;
-                if (mv.type === 'in') b.inQty += q; else if (mv.type === 'out') { b.outQty += q; if (mv.derived) b.slipQty += q; } else b.adjQty += q;
+                if (mv.type === 'in') b.inQty += q; else if (mv.type === 'out') { b.outQty += q; if (mv.derived) { b.slipQty += q; if (mv.dept) b.byDept[mv.dept] = (b.byDept[mv.dept] || 0) + q; } } else b.adjQty += q;
             });
             m.forEach(b => { b.balance = Math.round((b.inQty + b.adjQty - b.outQty) * 1000) / 1000; });
             return m;
@@ -27596,10 +27693,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         function stkSetSection(sec) {
-            stkUi.section = sec === 'product' ? 'product' : 'raw';
+            stkUi.section = sec === 'product' ? 'product' : (sec === 'slips' ? 'slips' : 'raw');
             const on = 'px-3.5 py-2 text-xs font-semibold bg-teal-600 text-white', off = 'px-3.5 py-2 text-xs font-semibold bg-white text-slate-600 hover:bg-slate-50';
-            ['raw', 'product'].forEach(k => { const b = document.getElementById('stkSecBtn-' + k); if (b) b.className = stkUi.section === k ? on : off; });
+            ['raw', 'product', 'slips'].forEach(k => { const b = document.getElementById('stkSecBtn-' + k); if (b) b.className = stkUi.section === k ? on : off; });
+            const isSlips = stkUi.section === 'slips';
+            [['stkBalWrap', isSlips], ['stkHistWrap', isSlips], ['stkSummary', isSlips], ['stkSlipsWrap', !isSlips]].forEach(([id, hide]) => { const e = document.getElementById(id); if (e) e.classList.toggle('hidden', hide); });
             const cf = document.getElementById('stkCatFilter'); if (cf) cf.value = '';
+            const df = document.getElementById('stkDeptFilter'); if (df) df.value = '';
             const hi = document.getElementById('stkHistItem'); if (hi) hi.value = '';
             stkCloseForms(); stkRender();
         }
@@ -27607,11 +27707,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ['stkItemCard', 'stkMoveCard'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hidden'); });
             stkUi.itemEditId = null; stkUi.moveItemId = null;
         }
-        function stkItemsOfSection() { return stkEnsure().items.filter(i => i.section === stkUi.section); }
+        function stkItemsOfSection() { return stkEnsure().items.filter(i => i.section === stkUi.section); }   // section 'slips' → ไม่มีรายการ (แสดงแผงใบเบิกแทน)
 
         function stkRender() {
             const root = document.getElementById('stockContainer'); if (!root) return;
             const d = stkEnsure(), bals = stkBalances(), sec = stkUi.section;
+            if (sec === 'slips') { const mo0 = document.getElementById('stkMoRefOptions'); if (mo0) mo0.innerHTML = productionOrders.map(o => `<option value="${escapeHtml(o.moSo)}">`).join(''); rqRender(); stkUpdateBadge(); return; }
             const items = stkItemsOfSection();
             // ตัวกรองหมวด + datalist
             const cats = Array.from(new Set((sec === 'raw' ? STK_CATS_RAW : []).concat(items.map(i => i.category).filter(Boolean))));
@@ -27620,7 +27721,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const dl = document.getElementById('stkCatOptions'); if (dl) dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
             const mo = document.getElementById('stkMoRefOptions'); if (mo) mo.innerHTML = productionOrders.map(o => `<option value="${escapeHtml(o.moSo)}">`).join('');
             const cat = cf ? cf.value : '', q = ((document.getElementById('stkSearch') || {}).value || '').trim().toLowerCase();
-            let rows = items.filter(i => (!cat || i.category === cat) && (!q || [i.name, i.category, i.note].some(x => String(x || '').toLowerCase().includes(q))));
+            const deptSel = (document.getElementById('stkDeptFilter') || {}).value || '';
+            let rows = items.filter(i => (!cat || i.category === cat) && (!deptSel || (i.depts || []).includes(deptSel)) && (!q || [i.name, i.category, i.note].some(x => String(x || '').toLowerCase().includes(q))));
             rows.sort((a, b) => String(a.category).localeCompare(String(b.category)) || String(a.name).localeCompare(String(b.name)));
             // สรุป
             let low = 0, empty = 0; items.forEach(i => { const s = stkStatus(i, bals.get(i.id).balance, bals.get(i.id)); if (s.key === 'low') low++; else if (s.key === 'out' && Number(i.minQty) > 0) empty++; });
@@ -27633,6 +27735,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 return `<tr class="hover:bg-slate-50/80" data-stk-row="${escapeHtml(i.name)}" data-status="${st.key}">
                     <td class="px-2 py-1.5 text-slate-500">${escapeHtml(i.category || '-')}</td>
                     <td class="px-2 py-1.5 font-semibold text-slate-800">${escapeHtml(i.name)}${i.slipKey ? ' <span class="text-[9px] font-normal text-indigo-600 bg-indigo-50 border border-indigo-100 rounded px-1" title="ตัดยอดอัตโนมัติจากใบเบิกวัสดุหีบห่อ">ผูกใบเบิก</span>' : ''}</td>
+                    <td class="px-2 py-1.5">${(i.depts || []).length ? (i.depts || []).filter(k => RQ_DEPTS[k]).map(k => `<span class="inline-block mr-0.5 mb-0.5 px-1.5 py-0.5 rounded border text-[9px] font-semibold ${RQ_DEPTS[k].cls}" title="${b.byDept[k] ? 'เบิกแล้ว ' + stkFmt(b.byDept[k]) + ' ' + escapeHtml(i.unit || '') : 'ยังไม่เคยเบิก'}">${escapeHtml(RQ_DEPTS[k].label)}</span>`).join('') : '<span class="text-slate-300">-</span>'}</td>
                     <td class="px-2 py-1.5">${escapeHtml(i.unit || '')}</td>
                     <td class="px-2 py-1.5 text-right">${stkFmt(b.inQty)}</td>
                     <td class="px-2 py-1.5 text-right">${stkFmt(b.outQty)}${b.slipQty ? `<div class="text-[9px] text-indigo-500">(จากใบเบิก ${stkFmt(b.slipQty)})</div>` : ''}</td>
@@ -27647,7 +27750,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button type="button" onclick="stkOpenItem('${eid}')" class="text-indigo-500 hover:text-indigo-700 px-1" title="แก้ไขรายการ"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
                         <button type="button" onclick="stkDeleteItem('${eid}')" class="text-rose-400 hover:text-rose-600 px-1" title="ลบรายการ"><i class="fa-solid fa-trash text-xs"></i></button>
                     </td></tr>`;
-            }).join('') : `<tr><td colspan="9" class="px-2 py-8 text-center text-slate-400">${items.length ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มีรายการ — กด "เพิ่มรายการ"'}</td></tr>`;
+            }).join('') : `<tr><td colspan="10" class="px-2 py-8 text-center text-slate-400">${items.length ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มีรายการ — กด "เพิ่มรายการ"'}</td></tr>`;
             // ประวัติ
             const hi = document.getElementById('stkHistItem');
             if (hi) { const cur = hi.value; hi.innerHTML = '<option value="">ทุกรายการ</option>' + items.slice().sort((a, b) => String(a.name).localeCompare(String(b.name))).map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join(''); hi.value = items.some(i => i.id === cur) ? cur : ''; }
@@ -27663,7 +27766,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <td class="px-2 py-1.5 font-semibold">${escapeHtml(it.name)}</td>
                     <td class="px-2 py-1.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${t[1]}">${t[0]}</span></td>
                     <td class="px-2 py-1.5 text-right font-semibold ${m.type === 'in' || (m.type === 'adjust' && m.qty > 0) ? 'text-emerald-700' : 'text-rose-600'}">${m.type === 'in' ? '+' : (m.type === 'out' ? '−' : (m.qty > 0 ? '+' : ''))}${stkFmt(m.type === 'adjust' ? m.qty : Math.abs(m.qty))} ${escapeHtml(it.unit || '')}</td>
-                    <td class="px-2 py-1.5">${escapeHtml(m.ref || '-')}${m.doc ? ` <span class="text-[10px] text-indigo-600">ใบเบิก ${escapeHtml(m.doc)}</span>` : ''}</td>
+                    <td class="px-2 py-1.5">${escapeHtml(m.ref || '-')}${m.doc ? ` <span class="text-[10px] text-indigo-600">ใบเบิก ${escapeHtml(m.doc)}${m.dept && RQ_DEPTS[m.dept] ? ' · ' + escapeHtml(RQ_DEPTS[m.dept].label) : ''}</span>` : ''}</td>
                     <td class="px-2 py-1.5">${escapeHtml(m.party || '-')}</td><td class="px-2 py-1.5 text-[11px]">${escapeHtml(m.note || '')}</td>
                     <td class="px-2 py-1.5 text-center">${m.derived ? '<span class="text-[10px] text-slate-300" title="รายการอัตโนมัติจากใบเบิก — แก้ที่ใบเบิก">อัตโนมัติ</span>' : `<button type="button" onclick="stkDeleteMove('${escapeHtml(m.id)}')" class="text-rose-400 hover:text-rose-600 px-1" title="ลบรายการ"><i class="fa-solid fa-trash text-xs"></i></button>`}</td></tr>`;
             }).join('') : '<tr><td colspan="8" class="px-2 py-6 text-center text-slate-400">ไม่มีความเคลื่อนไหว</td></tr>';
@@ -27681,6 +27784,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const sl = document.getElementById('stkItemSlip');
             if (sl) { sl.innerHTML = '<option value="">— ไม่ผูก —</option>' + PACK_MATERIALS.map(m => `<option value="${m.key}">${escapeHtml(m.label + (m.size !== '-' ? ' ' + m.size : ''))}</option>`).join(''); sl.value = it ? (it.slipKey || '') : ''; }
             const sw = document.getElementById('stkItemSlipWrap'); if (sw) sw.classList.toggle('hidden', stkUi.section !== 'raw');
+            const curDepts = it ? (it.depts || []) : rqDefaultDepts({ section: stkUi.section, category: '' });
+            const dw = document.getElementById('stkItemDepts');
+            if (dw) dw.innerHTML = RQ_DEPT_KEYS.map(k => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] cursor-pointer ${RQ_DEPTS[k].cls}"><input type="checkbox" class="stk-item-dept rounded" value="${k}" ${curDepts.includes(k) ? 'checked' : ''}> ${escapeHtml(RQ_DEPTS[k].label)}</label>`).join('');
             const ow = document.getElementById('stkItemOpenWrap'); if (ow) ow.classList.toggle('hidden', !!it);
             const t = document.getElementById('stkItemTitle'); if (t) t.textContent = it ? `แก้ไขรายการ — ${it.name}` : (stkUi.section === 'raw' ? 'เพิ่มรายการวัตถุดิบ' : 'เพิ่มรายการสินค้า');
             const c = document.getElementById('stkItemCard'); if (c) { c.classList.remove('hidden'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -27691,7 +27797,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!name) { showToast('กรุณากรอกชื่อรายการ', 'fa-circle-exclamation', 'text-amber-400'); return; }
             if (!unit) { showToast('กรุณาระบุหน่วย (เช่น กก., ม้วน)', 'fa-circle-exclamation', 'text-amber-400'); return; }
             const d = stkEnsure();
-            const data = { name, unit, category: v('stkItemCat') || (stkUi.section === 'raw' ? 'อื่นๆ' : 'สินค้า'), minQty: Math.max(0, Number(v('stkItemMin')) || 0), note: v('stkItemNote'), slipKey: stkUi.section === 'raw' ? v('stkItemSlip') : '' };
+            const data = { name, unit, category: v('stkItemCat') || (stkUi.section === 'raw' ? 'อื่นๆ' : 'สินค้า'), minQty: Math.max(0, Number(v('stkItemMin')) || 0), note: v('stkItemNote'), slipKey: stkUi.section === 'raw' ? v('stkItemSlip') : '', depts: Array.from(document.querySelectorAll('.stk-item-dept:checked')).map(e => e.value) };
+            if (!stkUi.itemEditId && !data.depts.length) data.depts = rqDefaultDepts({ section: stkUi.section, category: data.category });
             const dup = d.items.find(i => i.section === stkUi.section && i.id !== stkUi.itemEditId && i.name.trim().toLowerCase() === name.toLowerCase());
             if (dup) { showToast(`มีรายการ "${name}" อยู่แล้ว`, 'fa-circle-exclamation', 'text-amber-400'); return; }
             if (stkUi.itemEditId) { Object.assign(d.items.find(i => i.id === stkUi.itemEditId), data); }
@@ -27706,8 +27813,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function stkDeleteItem(itemId) {
             const d = stkEnsure(), it = d.items.find(i => i.id === itemId); if (!it) return;
             const n = d.moves.filter(m => m.itemId === itemId).length;
-            if (!window.confirm(`ลบรายการ "${it.name}" ${n ? `และประวัติรับ/เบิก ${n} รายการ ` : ''}ถาวรหรือไม่?`)) return;
+            const nl = (d.slips || []).reduce((a, sl) => a + sl.lines.filter(l => l.itemId === itemId).length, 0);
+            if (!window.confirm(`ลบรายการ "${it.name}" ${n ? `และประวัติรับ/เบิก ${n} รายการ ` : ''}${nl ? `และรายการในใบเบิกแผนก ${nl} บรรทัด ` : ''}ถาวรหรือไม่?`)) return;
             d.items = d.items.filter(i => i.id !== itemId); d.moves = d.moves.filter(m => m.itemId !== itemId);
+            (d.slips || []).forEach(sl => { sl.lines = sl.lines.filter(l => l.itemId !== itemId); }); d.slips = (d.slips || []).filter(sl => sl.lines.length);
             stkPersist(); stkCloseForms(); stkRender();
             showToast('ลบรายการแล้ว', 'fa-circle-xmark', 'text-rose-400');
         }
@@ -27763,6 +27872,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a1), 'ยอดคงเหลือ');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a2), 'ความเคลื่อนไหว');
+            const a3 = [['เลขที่ใบเบิก', 'วันที่', 'แผนก', 'M/O, S/O', 'รายการ', 'หน่วย', 'จำนวน', 'ผู้เบิก', 'หมายเหตุ']];
+            (d.slips || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slipNo).localeCompare(String(b.slipNo))).forEach(sl => sl.lines.forEach(l => { const i = byId.get(l.itemId); if (i) a3.push([sl.slipNo, sl.date, RQ_DEPTS[sl.dept].label, sl.moSo || '', i.name, i.unit, Number(l.qty) || 0, sl.requester || '', sl.note || '']); }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a3), 'ใบเบิกแผนก');
             XLSX.writeFile(wb, 'Stock สินค้าและวัตถุดิบ.xlsx');
         }
         function stkBackup() {
@@ -27774,7 +27886,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function stkRestoreData(obj) {
             const d = obj && obj.data ? obj.data : obj;
             if (!d || !Array.isArray(d.items) || !Array.isArray(d.moves)) return false;
-            stockData = { items: d.items.filter(i => i && i.id && i.name), moves: d.moves.filter(m => m && m.id && m.itemId) };
+            stockData = stkNormalize({ items: d.items.filter(i => i && i.id && i.name), moves: d.moves.filter(m => m && m.id && m.itemId), slips: Array.isArray(d.slips) ? d.slips : [] });
             stkPersist(); stkCloseForms(); stkRender(); return true;
         }
         function stkRestore(input) {
@@ -27788,6 +27900,207 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 if (stkRestoreData(obj)) showToast('กู้คืนข้อมูล Stock แล้ว', 'fa-rotate-left', 'text-emerald-400');
             };
             r.readAsText(f);
+        }
+
+        // =========================================================================================
+        // NEW (2026-12-01): ใบเบิกของแต่ละแผนก (ย้อม/กรอ · ทอ · ทากาว/ตกแต่ง · ส่งออก/คลังสินค้า) — ผูกกับรายการใน Stock
+        // (วัตถุดิบ / วัสดุหีบห่อ / สินค้า) ตัดยอดคงเหลืออัตโนมัติ (คำนวณสดจาก stockData.slips — ดู stkSlipMoves)
+        // เก็บใน localStorage พร้อม Stock (qc_stock_v1) → ไม่ต้องแก้ Apps Script; ใบเบิกวัสดุหีบห่อเดิม (order.finishing.packagingLog)
+        // ยังใช้ตามเดิมและแสดงรวมในประวัติ (แผนกทากาว/ตกแต่ง)
+        // =========================================================================================
+        let rqUi = { editId: null };
+        function rqDeptBadge(k) { const c = RQ_DEPTS[k]; return c ? `<span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-semibold ${c.cls}">${escapeHtml(c.label)}</span>` : ''; }
+        function rqHeaderButtonHtml(stage) {
+            const dept = stage === 'weaving' ? 'weaving' : (stage === 'finishing' ? 'finishing' : (stage === 'ready_to_ship' ? 'shipping' : ''));
+            if (!dept) return '';
+            return `<button type="button" data-rq-header-btn="${dept}" onclick="rqOpenForDept('${dept}')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-white text-teal-700 border-teal-300 hover:bg-teal-50" title="เปิดใบเบิกวัสดุ/สินค้าของแผนกนี้ (ตัดยอด Stock)"><i class="fa-solid fa-file-invoice mr-1"></i>ใบเบิกวัสดุ</button>`;
+        }
+        function rqOpenForDept(dept) {
+            setBoardDepartmentTab('stock'); stkSetSection('slips'); rqOpenForm(dept);
+        }
+        function rqTodayKey() { return stkTodayKey(); }
+        function rqNextSlipNo(dept, date) {
+            const m = String(date || rqTodayKey()).match(/^(\d{4})-(\d{2})/);
+            const prefix = RQ_DEPTS[dept].prefix + (m ? m[1].slice(2) + m[2] : '') + '-';
+            let max = 0;
+            (stkEnsure().slips || []).forEach(sl => { if (sl.id !== rqUi.editId && String(sl.slipNo || '').startsWith(prefix)) max = Math.max(max, parseInt(String(sl.slipNo).slice(prefix.length), 10) || 0); });
+            return prefix + String(max + 1).padStart(3, '0');
+        }
+        function rqUpdateSlipNo() {
+            const el = document.getElementById('rqSlipNoPreview'); if (!el) return;
+            if (rqUi.editId) { const sl = stkEnsure().slips.find(x => x.id === rqUi.editId); el.textContent = sl ? sl.slipNo : '-'; return; }
+            el.textContent = rqNextSlipNo((document.getElementById('rqDept') || {}).value || 'dyeing', (document.getElementById('rqDate') || {}).value);
+        }
+        function rqMoInfo() {
+            const el = document.getElementById('rqMoInfo'); if (!el) return;
+            const v = ((document.getElementById('rqMoSo') || {}).value || '').trim();
+            if (!v) { el.textContent = ''; return; }
+            const f = findOrderByMoSoKey(v);
+            el.innerHTML = f ? escapeHtml([f.order.customerName, f.order.quality, Number(f.order.totalSqm) > 0 ? `${f.order.totalSqm} ตร.ม.` : '', f.order.dueDate ? `กำหนดส่ง ${f.order.dueDate}` : ''].filter(Boolean).join(' • ')) : '<span class="text-amber-600"><i class="fa-solid fa-circle-exclamation mr-1"></i>ไม่พบ M/O, S/O นี้ในระบบ (บันทึกเป็นข้อความอ้างอิงได้)</span>';
+        }
+        // รายการ Stock ที่เลือกได้ในใบเบิกของแผนก (ไม่รวมรายการที่ผูก slipKey — ตัดยอดจากใบเบิกวัสดุหีบห่อเดิมอยู่แล้ว)
+        function rqItemsForDept(dept, showAll, keepIds) {
+            const keep = new Set(keepIds || []);
+            return stkEnsure().items.filter(i => keep.has(i.id) || (!i.slipKey && (showAll || (i.depts || []).includes(dept))))
+                .sort((a, b) => String(a.category).localeCompare(String(b.category), 'th') || String(a.name).localeCompare(String(b.name), 'th'));
+        }
+        function rqCollectLines() {
+            return Array.from(document.querySelectorAll('#rqLines [data-rq-line]')).map(r => ({ itemId: r.querySelector('.rq-line-item').value, qty: r.querySelector('.rq-line-qty').value }));
+        }
+        function rqRenderLines(lines) {
+            const box = document.getElementById('rqLines'); if (!box) return;
+            const dept = (document.getElementById('rqDept') || {}).value || 'dyeing';
+            const showAll = !!(document.getElementById('rqShowAll') || {}).checked;
+            const items = rqItemsForDept(dept, showAll, lines.map(l => l.itemId).filter(Boolean));
+            const groups = new Map(); items.forEach(i => { const c = i.category || 'อื่นๆ'; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(i); });
+            const optHtml = sel => '<option value="">— เลือกรายการจาก Stock —</option>' + Array.from(groups.entries()).map(([c, arr]) => `<optgroup label="${escapeHtml(c)}">${arr.map(i => `<option value="${escapeHtml(i.id)}" ${i.id === sel ? 'selected' : ''}>${escapeHtml(i.name)} (${escapeHtml(i.unit)})</option>`).join('')}</optgroup>`).join('');
+            box.innerHTML = lines.map(l => `<div data-rq-line class="grid grid-cols-12 gap-2 items-center">
+                <select class="rq-line-item col-span-12 sm:col-span-6 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" onchange="rqLineChanged(this)">${optHtml(l.itemId)}</select>
+                <input type="number" min="0" step="any" class="rq-line-qty col-span-5 sm:col-span-2 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" placeholder="จำนวน" value="${escapeHtml(String(l.qty == null ? '' : l.qty))}" oninput="rqLineChanged(this)">
+                <span class="col-span-6 sm:col-span-3 text-[10px] text-slate-500" data-rq-hint></span>
+                <button type="button" onclick="rqRemoveLine(this)" class="col-span-1 text-rose-400 hover:text-rose-600" title="ลบบรรทัด"><i class="fa-solid fa-xmark"></i></button>
+            </div>`).join('');
+            box.querySelectorAll('[data-rq-line]').forEach(r => rqLineChanged(r.querySelector('.rq-line-item')));
+            const pn = document.getElementById('rqPackNote'); if (pn) pn.classList.toggle('hidden', dept !== 'finishing');
+        }
+        // ยอดคงเหลือที่ใช้เป็นฐานในฟอร์ม = ยอดปัจจุบัน + จำนวนเดิมของใบเบิกที่กำลังแก้ (ไม่หักซ้ำ)
+        function rqBalanceFor(itemId) {
+            const b = stkBalances().get(itemId); if (!b) return 0;
+            let bal = b.balance;
+            if (rqUi.editId) { const sl = stkEnsure().slips.find(x => x.id === rqUi.editId); if (sl) sl.lines.forEach(l => { if (l.itemId === itemId) bal += Number(l.qty) || 0; }); }
+            return bal;
+        }
+        function rqLineChanged(el) {
+            const row = el && el.closest('[data-rq-line]'); if (!row) return;
+            const id = row.querySelector('.rq-line-item').value, hint = row.querySelector('[data-rq-hint]');
+            const it = stkEnsure().items.find(i => i.id === id);
+            if (!it) { hint.textContent = ''; return; }
+            const bal = rqBalanceFor(id), q = Number(row.querySelector('.rq-line-qty').value) || 0;
+            hint.innerHTML = `คงเหลือ <b class="${q > bal ? 'text-rose-600' : 'text-slate-700'}">${stkFmt(bal)}</b> ${escapeHtml(it.unit)}${q > bal ? ' <span class="text-rose-600">เกินยอด</span>' : ''}`;
+        }
+        function rqAddLine() { const l = rqCollectLines(); l.push({ itemId: '', qty: '' }); rqRenderLines(l); }
+        function rqRemoveLine(btn) {
+            const rows = Array.from(document.querySelectorAll('#rqLines [data-rq-line]')); const idx = rows.indexOf(btn.closest('[data-rq-line]'));
+            const l = rqCollectLines(); if (idx >= 0) l.splice(idx, 1); if (!l.length) l.push({ itemId: '', qty: '' }); rqRenderLines(l);
+        }
+        function rqDeptChanged() { rqRenderLines(rqCollectLines()); rqUpdateSlipNo(); }
+        function rqOpenForm(dept, editId) {
+            const card = document.getElementById('rqFormCard'); if (!card) return;
+            const sl = editId ? stkEnsure().slips.find(x => x.id === editId) : null;
+            rqUi.editId = sl ? sl.id : null;
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v == null ? '' : v; };
+            set('rqDept', sl ? sl.dept : (RQ_DEPTS[dept] ? dept : 'dyeing')); set('rqDate', sl ? sl.date : rqTodayKey());
+            set('rqMoSo', sl ? sl.moSo : ''); set('rqRequester', sl ? sl.requester : ''); set('rqNote', sl ? sl.note : '');
+            const sa = document.getElementById('rqShowAll'); if (sa) sa.checked = false;
+            rqRenderLines(sl ? sl.lines.map(l => ({ itemId: l.itemId, qty: l.qty })) : [{ itemId: '', qty: '' }]);
+            const t = document.getElementById('rqFormTitle'); if (t) t.textContent = sl ? `แก้ไขใบเบิก ${sl.slipNo}` : `ใบเบิกใหม่ — ${RQ_DEPTS[(document.getElementById('rqDept') || {}).value].label}`;
+            const b = document.getElementById('rqSaveBtn'); if (b) b.innerHTML = sl ? '<i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกการแก้ไข' : '<i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกใบเบิก';
+            rqUpdateSlipNo(); rqMoInfo();
+            card.classList.remove('hidden'); card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function rqCloseForm() { rqUi.editId = null; const c = document.getElementById('rqFormCard'); if (c) c.classList.add('hidden'); }
+        function rqSave(thenPrint) {
+            const v = id => ((document.getElementById(id) || {}).value || '').trim();
+            const date = v('rqDate'), dept = v('rqDept');
+            if (!RQ_DEPTS[dept]) { showToast('กรุณาเลือกแผนก', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            if (!date) { showToast('กรุณาระบุวันที่เบิก', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            const merged = new Map();
+            rqCollectLines().forEach(l => { const q = Number(l.qty) || 0; if (l.itemId && q > 0) merged.set(l.itemId, (merged.get(l.itemId) || 0) + q); });
+            if (!merged.size) { showToast('กรุณาเลือกรายการและกรอกจำนวนที่เบิกอย่างน้อย 1 รายการ', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            const d = stkEnsure(), over = [];
+            merged.forEach((q, id) => { const it = d.items.find(i => i.id === id), bal = rqBalanceFor(id); if (it && q > bal) over.push(`${it.name} (เบิก ${stkFmt(q)} / คงเหลือ ${stkFmt(bal)} ${it.unit})`); });
+            if (over.length && !window.confirm(`เบิกเกินยอดคงเหลือใน Stock:\n${over.join('\n')}\nบันทึกต่อหรือไม่?`)) return;
+            const lines = Array.from(merged.entries()).map(([itemId, qty]) => ({ itemId, qty: Math.round(qty * 1000) / 1000 }));
+            let slip;
+            if (rqUi.editId) {
+                slip = d.slips.find(x => x.id === rqUi.editId);
+                if (slip) { if (slip.dept !== dept) { slip.dept = dept; slip.slipNo = rqNextSlipNo(dept, date); } Object.assign(slip, { date, moSo: v('rqMoSo'), requester: v('rqRequester'), note: v('rqNote'), lines }); }
+            }
+            if (!slip) { slip = { id: stkId('rq'), slipNo: rqNextSlipNo(dept, date), dept, date, moSo: v('rqMoSo'), requester: v('rqRequester'), note: v('rqNote'), lines }; d.slips.push(slip); }
+            stkPersist(); rqCloseForm(); stkRender();
+            showToast(`บันทึกใบเบิก ${slip.slipNo} แล้ว (ตัดยอด Stock ${lines.length} รายการ)`, 'fa-floppy-disk', 'text-emerald-400');
+            if (thenPrint) rqPrint(slip.id);
+        }
+        function rqEdit(id) { const sl = stkEnsure().slips.find(x => x.id === id); if (sl) rqOpenForm(sl.dept, id); }
+        function rqDelete(id) {
+            const d = stkEnsure(), sl = d.slips.find(x => x.id === id); if (!sl) return;
+            if (!window.confirm(`ลบใบเบิก ${sl.slipNo} ถาวรหรือไม่? (ยอด Stock จะคืนกลับ)`)) return;
+            d.slips = d.slips.filter(x => x.id !== id); stkPersist(); stkRender();
+            showToast('ลบใบเบิกแล้ว', 'fa-circle-xmark', 'text-rose-400');
+        }
+        function rqLinesText(sl) {
+            const byId = new Map(stkEnsure().items.map(i => [i.id, i]));
+            return sl.lines.map(l => { const it = byId.get(l.itemId); return it ? `${it.name} × ${stkFmt(l.qty)} ${it.unit}` : ''; }).filter(Boolean);
+        }
+        function rqRender() { rqRenderHistory(); const c = document.getElementById('rqFormCard'); if (c && !c.classList.contains('hidden')) rqLines_refresh(); }
+        function rqLines_refresh() { const l = rqCollectLines(); if (l.length) rqRenderLines(l); }
+        function rqRenderHistory() {
+            const body = document.getElementById('rqHistBody'); if (!body) return;
+            const d = stkEnsure();
+            const fd = (document.getElementById('rqHistDept') || {}).value || '', fm = (document.getElementById('rqHistMonth') || {}).value || '';
+            const q = ((document.getElementById('rqHistSearch') || {}).value || '').trim().toLowerCase();
+            const rows = d.slips.map(sl => ({ kind: 'rq', id: sl.id, slipNo: sl.slipNo, date: sl.date, dept: sl.dept, moSo: sl.moSo, requester: sl.requester, note: sl.note, lines: rqLinesText(sl) }));
+            packFlatRows().forEach(r => {
+                const lines = PACK_MATERIALS.map(m => ({ m, n: Number(r.slip[m.key]) || 0 })).filter(x => x.n > 0).map(x => `${x.m.short} × ${x.n} ม้วน`);
+                rows.push({ kind: 'pack', orderIndex: r.orderIndex, slipIndex: r.slipIndex, slipNo: r.slip.slipNo, date: r.slip.date, dept: 'finishing', moSo: r.order.moSo, requester: r.slip.requester, note: r.slip.note, lines });
+            });
+            let list = rows.filter(r => (!fd || r.dept === fd) && (!fm || String(r.date || '').startsWith(fm)) && (!q || [r.slipNo, r.moSo, r.requester, r.note].concat(r.lines).some(x => String(x || '').toLowerCase().includes(q))));
+            list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : String(b.slipNo).localeCompare(String(a.slipNo))));
+            body.innerHTML = list.length ? list.map(r => `<tr class="hover:bg-slate-50/80" data-rq-row="${escapeHtml(r.slipNo || '')}" data-rq-kind="${r.kind}">
+                <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.slipNo || '-')}${r.kind === 'pack' ? ' <span class="text-[9px] font-normal text-slate-400">(วัสดุหีบห่อ)</span>' : ''}</td>
+                <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(r.date || '-')}</td>
+                <td class="px-2 py-1.5">${rqDeptBadge(r.dept)}</td>
+                <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(r.moSo || '-')}</td>
+                <td class="px-2 py-1.5">${r.lines.length ? r.lines.map(escapeHtml).join('<br>') : '-'}</td>
+                <td class="px-2 py-1.5">${escapeHtml(r.requester || '-')}</td>
+                <td class="px-2 py-1.5 text-[11px]">${escapeHtml(r.note || '')}</td>
+                <td class="px-2 py-1.5 text-center whitespace-nowrap">${r.kind === 'rq'
+                    ? `<button type="button" onclick="rqPrint('${escapeHtml(r.id)}')" title="พิมพ์ใบเบิก" class="text-slate-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-print text-xs"></i></button>
+                       <button type="button" onclick="rqEdit('${escapeHtml(r.id)}')" title="แก้ไข" class="text-indigo-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                       <button type="button" onclick="rqDelete('${escapeHtml(r.id)}')" title="ลบ" class="text-rose-400 hover:text-rose-600 px-1"><i class="fa-solid fa-trash text-xs"></i></button>`
+                    : `<button type="button" onclick="printPackagingSlip(${r.orderIndex}, ${r.slipIndex})" title="พิมพ์ใบเบิก" class="text-slate-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-print text-xs"></i></button><span class="text-[10px] text-slate-300" title="แก้/ลบที่ KPI แผนกตกแต่ง → รายการใช้วัสดุหีบห่อ">แก้ที่ KPI ตกแต่ง</span>`}</td></tr>`).join('')
+                : '<tr><td colspan="8" class="px-2 py-8 text-center text-slate-400">ยังไม่มีใบเบิก — กดปุ่มด้านบนเพื่อเปิดใบเบิกของแผนก</td></tr>';
+        }
+        function rqBuildPrintHtml(sl) {
+            const byId = new Map(stkEnsure().items.map(i => [i.id, i]));
+            const f = sl.moSo ? findOrderByMoSoKey(sl.moSo) : null;
+            const MIN = 10;
+            const rows = sl.lines.map((l, i) => { const it = byId.get(l.itemId) || { name: '(รายการถูกลบ)', unit: '', category: '' }; return `<tr><td class="c">${i + 1}</td><td>${escapeHtml(it.name)}${it.category ? `<div style="font-size:10px;color:#555">${escapeHtml(it.category)}</div>` : ''}</td><td class="c">${escapeHtml(it.unit)}</td><td class="r">${stkFmt(l.qty)}</td><td></td></tr>`; });
+            while (rows.length < MIN) rows.push('<tr><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td></tr>');
+            return `<style>
+                .rq-wrap{font-family:'Prompt',sans-serif;color:#000;padding:2mm 3mm;}
+                .rq-title{position:relative;text-align:center;font-size:18px;font-weight:600;padding:1mm 0 1mm;}
+                .rq-title .rq-no{position:absolute;right:0;top:3mm;font-size:12px;font-weight:400;}
+                .rq-sub{text-align:center;font-size:13px;margin-bottom:4mm;}
+                .rq-info{display:flex;justify-content:space-between;gap:6mm;font-size:12px;margin:0 0 3mm;}
+                .rq-info > div{flex:1;line-height:1.9;}
+                .rq-dots{display:inline-block;min-width:38mm;border-bottom:1px dotted #000;padding:0 1mm;font-weight:600;}
+                .rq-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;border:1px solid #000;}
+                .rq-table th,.rq-table td{border:1px solid #000;padding:1.5mm 2mm;overflow-wrap:anywhere;height:8.5mm;}
+                .rq-table th{font-weight:600;text-align:center;background:#f3f3f3;}
+                .rq-table td.c{text-align:center;} .rq-table td.r{text-align:right;}
+                .rq-sign{display:flex;justify-content:space-between;margin-top:14mm;font-size:12px;text-align:center;}
+                .rq-sign > div{width:30%;} .rq-sign .ln{border-bottom:1px dotted #000;height:10mm;margin-bottom:1.5mm;}
+            </style>
+            <div class="rq-wrap">
+                <div class="rq-title">ใบเบิกวัสดุ / สินค้า<span class="rq-no">เลขที่ ${escapeHtml(sl.slipNo)}</span></div>
+                <div class="rq-sub">แผนก ${escapeHtml(RQ_DEPTS[sl.dept].label)}</div>
+                <div class="rq-info">
+                    <div>วันที่เบิก <span class="rq-dots">${escapeHtml(sl.date || '')}</span><br>M/O, S/O <span class="rq-dots">${escapeHtml(sl.moSo || '')}</span></div>
+                    <div>ลูกค้า <span class="rq-dots">${escapeHtml(f ? (f.order.customerName || '') : '')}</span><br>ผู้เบิก <span class="rq-dots">${escapeHtml(sl.requester || '')}</span></div>
+                </div>
+                <table class="rq-table"><colgroup><col style="width:9%"><col style="width:46%"><col style="width:12%"><col style="width:15%"><col style="width:18%"></colgroup>
+                    <thead><tr><th>ลำดับ</th><th>รายการ</th><th>หน่วย</th><th>จำนวน</th><th>หมายเหตุ</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+                ${sl.note ? `<div style="font-size:12px;margin-top:3mm">หมายเหตุ: ${escapeHtml(sl.note)}</div>` : ''}
+                <div class="rq-sign"><div><div class="ln"></div>ผู้เบิก</div><div><div class="ln"></div>ผู้อนุมัติ</div><div><div class="ln"></div>ผู้จ่าย</div></div>
+            </div>`;
+        }
+        function rqPrint(id) {
+            const sl = stkEnsure().slips.find(x => x.id === id); if (!sl) return;
+            document.getElementById('printArea').innerHTML = rqBuildPrintHtml(sl);
+            document.body.classList.add('print-single-mode');
+            showToast('กำลังเปิดหน้าต่างพิมพ์ใบเบิก... เลือก "Save as PDF" เพื่อบันทึกเป็นไฟล์ได้', 'fa-print', 'text-emerald-400');
+            setTimeout(() => window.print(), 150);
         }
 
         // ---- การเบิกใช้กาว (glue usage) -----------------------------------------------------------------
