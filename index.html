@@ -4609,7 +4609,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-162';
+        const APP_BUILD = 'QCDashboard-163';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -27580,7 +27580,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ---- พิมพ์ตามแบบฟอร์ม (FM-WI-PL-002/03_Rev.00): 2 ชุด/แผ่น A4 -----------------------------------
         function spsCopyHtml(slip, pageBreak) {
             const s = slip || { slipNo: '', date: '', mo: '', so: '', requester: '', rows: [] };
-            const n = Math.max(SPS_MIN_ROWS, s.rows.length), rh = n > SPS_MIN_ROWS ? 10 : 13;
+            const n = Math.max(SPS_MIN_ROWS, s.rows.length);
+            // 2026-12-01: "ให้แถวกว้างกว่านี้ ใช้แบบฟอร์มให้เต็มพื้นที่ A4" — 2 ชุด/แผ่น (6 แถว) สูงแถวละ 14.5 มม. ให้เต็มหน้า (พื้นที่พิมพ์ 273 มม. เหลือเผื่อ ~6 มม.);
+            // แถวเกิน 6 = 1 ชุด/แผ่น ความสูงแถวปรับตามจำนวนให้เต็มแผ่น (9–22 มม.)
+            const rh = n > SPS_MIN_ROWS ? Math.max(9, Math.min(22, Math.floor(2250 / n) / 10)) : 14.5;
             const body = Array.from({ length: n }, (_, i) => { const r = s.rows[i] || {};
                 return `<tr style="height:${rh}mm;"><td class="c">${escapeHtml(r.colorNo || '')}</td><td class="c">${escapeHtml(r.code || '')}</td><td>${escapeHtml(r.location || '')}</td><td class="r">${r.weight ? escapeHtml(spsFmtKg(r.weight)) : ''}</td><td class="r">${r.lumps ? escapeHtml(spsFmtKg(r.lumps)) : ''}</td><td>${escapeHtml(r.sample || '')}</td></tr>`; }).join('');
             const dots = (v, w) => `<span class="dots" style="min-width:${w}mm;">${escapeHtml(v || '')}</span>`;
