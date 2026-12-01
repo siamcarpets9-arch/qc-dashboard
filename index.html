@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -1978,6 +1976,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 </label>
                             </div>
                         </div>
+                        <!-- NEW (2026-12-01): ใบเบิกไหมอัตโนมัติจากช่อง "นน.โอนจากใบเบิก (Kg.)" → ตัด Stock ไหมดิบ (ดู dyeAutoSlips) -->
+                        <div id="dyeAutoSlipBanner" class="px-4 py-2 border-b border-slate-100 bg-sky-50/50 flex flex-wrap items-center gap-2 text-[11px]">
+                            <i class="fa-solid fa-file-invoice text-sky-600"></i>
+                            <span class="font-semibold text-sky-900">ใบเบิกไหมอัตโนมัติ (จากช่อง "นน.โอนจากใบเบิก")</span>
+                            <span data-dye-auto-status class="text-slate-500"></span>
+                            <button type="button" onclick="dyeAutoOpenSlips()" class="ml-auto px-2.5 py-1 rounded-lg border border-sky-300 bg-white text-sky-700 font-semibold hover:bg-sky-50" title="เปิดใบเบิกไหม / ตั้งวันเริ่มตัดสต๊อก ในแท็บ Stock"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>ดูใบเบิกไหม / ตั้งค่า</button>
+                        </div>
                         <!-- NEW (2026-10-21): "ในบันทึกสั่งย้อม ย้อมภายในบริษัท ให้ทำรายการเหมือนกับไหมจ้างย้อม" — ใบสั่งย้อมจากแผนกวางแผน เทียบกับที่ย้อม/โอนจริง (เฉพาะแท็บ "ย้อมภายในบริษัท") — renderDyeInternalPlanSection() -->
                         <div id="dyeingInternalPlanSection" class="hidden border-b border-slate-100">
                             <div class="px-4 py-2.5 flex flex-wrap items-center gap-2">
@@ -2190,6 +2195,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <button type="button" onclick="rqOpenForm('finishing')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ทากาว / ตกแต่ง</button>
                             <button type="button" onclick="rqOpenForm('shipping')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"><i class="fa-solid fa-plus mr-1"></i>ใบเบิก ส่งออก / คลังสินค้า</button>
                         </div>
+                    </div>
+
+                    <!-- NEW (2026-12-01): ใบเบิกไหมอัตโนมัติจากรายงานการผลิตแผนกย้อม ช่อง "นน.โอนจากใบเบิก (Kg.)" — วันละ 1 ใบ ตัด Stock ไหมดิบแยกตามชนิดไหม -->
+                    <div id="dyeAutoSlipCard" class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4 space-y-2">
+                        <h3 class="font-bold text-sky-900 text-sm"><i class="fa-solid fa-droplet mr-1.5 text-sky-600"></i>ใบเบิกไหมอัตโนมัติ — จากรายงานการผลิตแผนกย้อม</h3>
+                        <p class="text-[11px] text-slate-500">ทุกแถวในรายงานย้อม (บันทึกสั่งย้อม / ย้อมเพิ่ม / ไหมจ้างย้อม) ที่มี "นน.โอนจากใบเบิก (Kg.)" จะรวมเป็น <b>ใบเบิกไหมวันละ 1 ใบ</b> (เลขที่ DYปปดดวว) ตามวันที่รับ order สั่งย้อม และตัด Stock "ไหมดิบ" แยกตามชนิดไหมให้เอง (สร้างรายการชนิดไหมใน Stock ให้ครั้งแรก) — แก้/ลบตัวเลขในรายงานย้อม ใบเบิกและยอดคงเหลือปรับตามเอง · ไม่นับแถวประเภทไหม Surplus / ย้อมทับ</p>
+                        <div class="flex flex-wrap items-end gap-2">
+                            <label class="text-[11px] text-slate-600 flex flex-col gap-0.5">ตัดสต๊อกตั้งแต่วันที่
+                                <input type="date" id="dyeAutoFrom" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"></label>
+                            <button type="button" onclick="dyeAutoSaveFrom()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกวันเริ่มตัด</button>
+                            <button type="button" onclick="if(window.confirm('ปิดการออกใบเบิกไหมอัตโนมัติ? (ใบเบิกอัตโนมัติจะหายไปและยอด Stock ไหมดิบคืนกลับ — เปิดใหม่ได้โดยตั้งวันเริ่มตัดอีกครั้ง)'))dyeAutoSetFrom('')" class="bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold px-3 py-2 rounded-xl transition">ปิดการตัดอัตโนมัติ</button>
+                        </div>
+                        <p id="dyeAutoStatus" class="text-[11px]"></p>
+                        <p class="text-[10px] text-slate-400">แนะนำ: ตั้งวันเริ่มตัดเป็นวันที่นับยอดไหมดิบยกมาใน Stock (ปุ่ม "+ รับ" / "ปรับ" ในรายการไหมดิบแต่ละชนิด) — แถวรายงานก่อนวันนั้นจะไม่ถูกตัด</p>
                     </div>
 
                     <div id="rqFormCard" class="hidden bg-white rounded-2xl shadow-sm border border-indigo-200 p-4 space-y-3">
@@ -4590,7 +4609,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-161';
+        const APP_BUILD = 'QCDashboard-162';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -25812,6 +25831,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // 2026-10-21: แท็บ "บันทึกสั่งย้อม" แสดงเฉพาะย้อมภายในบริษัท — ไหมจ้างย้อมอยู่แท็บ "ไหมจ้างย้อม" ของตัวเอง (ยกเลิกส่วนที่ 2 ที่เพิ่มใน -84)
             try { renderDyeExternalPlanSection(); } catch (e) { console.error('renderDyeExternalPlanSection failed:', e); }
             try { renderDyeInternalPlanSection(); } catch (e) { console.error('renderDyeInternalPlanSection failed:', e); }
+            try { dyeAutoRenderPanels(); } catch (e) { console.error('dyeAutoRenderPanels failed:', e); }
             { const dupBtn = document.getElementById('dyeingKpiDedupeBtn');
               if (dupBtn) { const nDup = findDuplicateDyeLogRows().length; dupBtn.classList.toggle('hidden', nDup === 0); dupBtn.classList.toggle('flex', nDup > 0); const lb = dupBtn.querySelector('[data-dedupe-label]'); if (lb) lb.textContent = `ลบรายการซ้ำ ${nDup} แถว`; } }
 
@@ -27635,7 +27655,93 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             d.items.forEach(i => { if (!Array.isArray(i.depts)) i.depts = rqDefaultDepts(i); });
             if (!Array.isArray(d.slips)) d.slips = [];
             d.slips = d.slips.filter(x => x && x.id && RQ_DEPTS[x.dept] && Array.isArray(x.lines));
+            if (!Array.isArray(d.cfg)) d.cfg = [];   // 2026-12-01: ค่าตั้ง (เช่น วันเริ่มตัดสต๊อกไหมอัตโนมัติ) — เป็นระเบียนมี id เพื่อซิงก์ข้ามเครื่องเหมือน items/moves/slips
+            d.cfg = d.cfg.filter(x => x && x.id);
             return d;
+        }
+
+        // =========================================================================================
+        // NEW (2026-12-01): ใบเบิกไหมอัตโนมัติจาก "รายงานการผลิตแผนกย้อม" ช่อง "นน.โอนจากใบเบิก (Kg.)" (dyeing.dyeOrderLog[].requisitionKg)
+        //   - ทุกแถวที่มี นน.โอนจากใบเบิก (บันทึกสั่งย้อม / ย้อมเพิ่ม / ไหมจ้างย้อม = ไหมของเราที่ส่งไป) รวมเป็น "ใบเบิกไหม" วันละ 1 ใบ
+        //     (เลขที่ DYyymmdd, แผนกย้อม/กรอ, วันที่ = วันที่รับ order สั่งย้อม → วันที่ย้อมเสร็จจริง) — ไม่นับแถวประเภทไหม Surplus / ย้อมทับ
+        //   - ตัด Stock "ไหมดิบ" แยกรายการตามชนิดไหม (กลุ่มชื่อเดียวกับสต๊อกไหมเดิม yarnGroupParts) แบบ "คำนวณสด" ไม่เขียนซ้ำใน moves
+        //     → แก้/ลบตัวเลขในรายงานย้อม ใบเบิกและยอด Stock ปรับตามเอง ไม่นับซ้ำ; รายการ Stock ชนิดไหมสร้างให้เองครั้งแรกที่ใช้ (id คงที่ ซิงก์ข้ามเครื่องได้)
+        //   - ตัดเฉพาะแถวตั้งแต่ "วันเริ่มตัด" (stockData.cfg id=cfg_dyeCutFrom, ผู้ใช้ตั้งเอง) — ยังไม่ตั้ง = ยังไม่ตัด (กันยอดติดลบจากรายงานเก่า)
+        // =========================================================================================
+        const DYE_AUTO_CFG_ID = 'cfg_dyeCutFrom';
+        function dyeCutFrom() { const c = ((stockData && stockData.cfg) || stkEnsure().cfg || []).find(x => x && x.id === DYE_AUTO_CFG_ID); return c ? (normalizeDateString(c.value) || '') : ''; }
+        function dyeAutoItemId(label) { return 'stk_s' + slHashStr('ไหมดิบ|' + (label || 'ไหมดิบ')); }
+        function dyeAutoFindItem(label) {
+            const d = stkEnsure(), name = String(label || 'ไหมดิบ').trim().toLowerCase(), id = dyeAutoItemId(label);
+            return d.items.find(i => i.id === id) || d.items.find(i => i.section === 'raw' && i.category === 'ไหมดิบ' && String(i.name || '').trim().toLowerCase() === name) || null;
+        }
+        // แถวรายงานย้อมที่ต้องเบิกไหม: { rows (ตั้งแต่วันเริ่มตัด), total/totalKg (ทุกแถวที่มียอดและมีวันที่), before (ก่อนวันเริ่มตัด), undated }
+        function dyeAutoRows() {
+            const from = dyeCutFrom(), res = { from, rows: [], total: 0, totalKg: 0, before: 0, undated: 0 };
+            (productionOrders || []).forEach(o => {
+                const log = Array.isArray((o.dyeing || {}).dyeOrderLog) ? o.dyeing.dyeOrderLog : [];
+                log.forEach(item => {
+                    if (!item) return;
+                    const kg = Number(item.requisitionKg) || 0;
+                    if (!(kg > 0) || isNonRawYarnSource(item.yarnSource)) return;
+                    const date = normalizeDateString(item.orderDate || item.actualDate);
+                    if (!date) { res.undated++; return; }
+                    res.total++; res.totalKg += kg;
+                    if (!from) return;
+                    if (date < from) { res.before++; return; }
+                    res.rows.push({ date, moSo: o.moSo || '', colorCode: String(item.colorCode || '').trim(), label: yarnGroupParts(item.yarnType || o.yarnType).label || '', kg: Math.round(kg * 1000) / 1000, ext: isOutsourcedDyeRow(item) });
+                });
+            });
+            res.rows.sort((a, b) => a.date.localeCompare(b.date) || compareMoSoRun(a.moSo, b.moSo) || a.colorCode.localeCompare(b.colorCode));
+            return res;
+        }
+        // ใบเบิกไหมอัตโนมัติ (วันละ 1 ใบ) — สร้างรายการ Stock ชนิดไหมที่ยังไม่มีให้เองก่อน (เกิดครั้งเดียวต่อชนิด)
+        function dyeAutoSlips() {
+            const info = dyeAutoRows(); if (!info.rows.length) return [];
+            const d = stkEnsure(); let added = 0;
+            new Set(info.rows.map(r => r.label)).forEach(label => {
+                if (dyeAutoFindItem(label)) return;
+                d.items.push({ id: dyeAutoItemId(label), section: 'raw', category: 'ไหมดิบ', name: label || 'ไหมดิบ', unit: 'กก.', minQty: 0, slipKey: '', note: 'สร้างอัตโนมัติจากรายงานการผลิตแผนกย้อม', depts: ['dyeing', 'weaving'] });
+                added++;
+            });
+            if (added) stkPersist();
+            const byDate = new Map();
+            info.rows.forEach(r => { const it = dyeAutoFindItem(r.label); if (!it) return; if (!byDate.has(r.date)) byDate.set(r.date, []); byDate.get(r.date).push({ itemId: it.id, qty: r.kg, moSo: r.moSo, colorCode: r.colorCode, yarn: r.label, ext: r.ext }); });
+            return Array.from(byDate.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([date, lines]) => ({
+                id: 'dyeauto:' + date, auto: true, dept: 'dyeing', date, slipNo: 'DY' + date.slice(2, 4) + date.slice(5, 7) + date.slice(8, 10),
+                moSo: Array.from(new Set(lines.map(l => l.moSo).filter(Boolean))).join(', '), requester: '', note: 'ออกอัตโนมัติจากรายงานการผลิตแผนกย้อม (นน.โอนจากใบเบิก)', lines
+            }));
+        }
+        function dyeAutoStatusHtml() {
+            const info = dyeAutoRows(), f = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const undated = info.undated ? ` · มี ${info.undated} แถวที่ยังไม่มีวันที่ (ใส่ "วันที่รับ order สั่งย้อม" ก่อนจึงจะนับ)` : '';
+            if (!info.from) return `<span class="text-amber-700" data-dye-auto-state="off">ยังไม่ได้ตั้ง "วันเริ่มตัดสต๊อก" — ยังไม่ออกใบเบิก/ไม่ตัด Stock${info.total ? ` (รายงานย้อมมี ${info.total} แถว รวม ${f(info.totalKg)} กก. ที่รอเบิก)` : ''}${undated}</span>`;
+            const slips = new Set(info.rows.map(r => r.date)).size, kg = info.rows.reduce((s, r) => s + r.kg, 0);
+            return `<span class="text-emerald-700" data-dye-auto-state="on">ตัดตั้งแต่ ${escapeHtml(info.from)} — ใบเบิกไหม ${slips} ใบ · ${info.rows.length} แถว · ${f(kg)} กก.${info.before ? ` · ข้าม ${info.before} แถวก่อนวันเริ่ม` : ''}${undated}</span>`;
+        }
+        function dyeAutoRenderPanels() {
+            const s = dyeAutoStatusHtml();
+            const el = document.getElementById('dyeAutoStatus'); if (el) el.innerHTML = s;
+            const bn = document.getElementById('dyeAutoSlipBanner'); if (bn) { const st = bn.querySelector('[data-dye-auto-status]'); if (st) st.innerHTML = s; }
+            const inp = document.getElementById('dyeAutoFrom'); if (inp && document.activeElement !== inp) inp.value = dyeCutFrom() || stkTodayKey();
+        }
+        function dyeAutoSetFrom(v) {
+            const d = stkEnsure(), val = normalizeDateString(v) || '';
+            const c = d.cfg.find(x => x.id === DYE_AUTO_CFG_ID);
+            if (c) c.value = val; else d.cfg.push({ id: DYE_AUTO_CFG_ID, value: val });
+            stkPersist(); dyeAutoRenderPanels(); stkRender();
+            try { renderDyeOrderLogTable(); } catch (e) { /* ตารางย้อมยังไม่พร้อม */ }
+            showToast(val ? `ตั้งวันเริ่มตัดสต๊อกไหมอัตโนมัติ ${val} แล้ว` : 'ปิดการออกใบเบิกไหมอัตโนมัติแล้ว', 'fa-file-invoice', 'text-emerald-400');
+        }
+        function dyeAutoSaveFrom() {
+            const v = ((document.getElementById('dyeAutoFrom') || {}).value || '').trim();
+            if (!v) { showToast('กรุณาเลือกวันเริ่มตัดสต๊อก', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            dyeAutoSetFrom(v);
+        }
+        function dyeAutoOpenSlips() {
+            setBoardDepartmentTab('stock'); stkSetSection('slips');
+            const hd = document.getElementById('rqHistDept'); if (hd) hd.value = 'dyeing';
+            rqRenderHistory(); const c = document.getElementById('dyeAutoSlipCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         const STK_KEY = 'qc_stock_v1';
         const STK_CATS_RAW = ['ไหมดิบ', 'ผ้าใบ', 'กาว', 'ผ้าตาข่าย', 'วัสดุหีบห่อ', 'ยางกันลื่น', 'อื่นๆ'];
@@ -27664,6 +27770,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         // การเบิกอัตโนมัติจากใบเบิกวัสดุหีบห่อ (คำนวณสด)
         function stkSlipMoves() {
+            const autoSlips = dyeAutoSlips();   // 2026-12-01: ใบเบิกไหมอัตโนมัติจากรายงานย้อม (สร้างรายการ Stock ชนิดไหมให้ก่อน)
             const d = stkEnsure(); const out = [];
             const byKey = new Map(); d.items.forEach(it => { if (it.slipKey) { if (!byKey.has(it.slipKey)) byKey.set(it.slipKey, []); byKey.get(it.slipKey).push(it); } });
             if (byKey.size) productionOrders.forEach(order => ((order.finishing || {}).packagingLog || []).forEach(slip => {
@@ -27672,6 +27779,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }));
             const ids = new Set(d.items.map(i => i.id));
             (d.slips || []).forEach(sl => (sl.lines || []).forEach(l => { const q = Number(l.qty) || 0; if (q > 0 && ids.has(l.itemId)) out.push({ id: `rq:${sl.id}:${l.itemId}`, itemId: l.itemId, date: sl.date || '', type: 'out', qty: q, ref: sl.moSo || '', doc: sl.slipNo || '', party: sl.requester || '', note: sl.note || '', dept: sl.dept, derived: true }); }));
+            autoSlips.forEach(sl => sl.lines.forEach((l, i) => { if (ids.has(l.itemId)) out.push({ id: `rqa:${sl.date}:${i}`, itemId: l.itemId, date: sl.date, type: 'out', qty: l.qty, ref: l.moSo || '', doc: sl.slipNo, party: '', note: [l.colorCode, l.ext ? 'จ้างย้อมนอก' : ''].filter(Boolean).join(' · '), dept: 'dyeing', derived: true }); }));
             return out;
         }
         function stkAllMoves() { return stkEnsure().moves.concat(stkSlipMoves()); }
@@ -27880,7 +27988,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a1), 'ยอดคงเหลือ');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a2), 'ความเคลื่อนไหว');
             const a3 = [['เลขที่ใบเบิก', 'วันที่', 'แผนก', 'M/O, S/O', 'รายการ', 'หน่วย', 'จำนวน', 'ผู้เบิก', 'หมายเหตุ']];
-            (d.slips || []).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slipNo).localeCompare(String(b.slipNo))).forEach(sl => sl.lines.forEach(l => { const i = byId.get(l.itemId); if (i) a3.push([sl.slipNo, sl.date, RQ_DEPTS[sl.dept].label, sl.moSo || '', i.name, i.unit, Number(l.qty) || 0, sl.requester || '', sl.note || '']); }));
+            (d.slips || []).concat(dyeAutoSlips()).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slipNo).localeCompare(String(b.slipNo))).forEach(sl => sl.lines.forEach(l => { const i = byId.get(l.itemId); if (i) a3.push([sl.slipNo, sl.date, RQ_DEPTS[sl.dept].label, l.moSo || sl.moSo || '', i.name + (l.colorCode ? ' · ' + l.colorCode : ''), i.unit, Number(l.qty) || 0, sl.requester || '', sl.note || '']); }));
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a3), 'ใบเบิกแผนก');
             XLSX.writeFile(wb, 'Stock สินค้าและวัตถุดิบ.xlsx');
         }
@@ -27893,7 +28001,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function stkRestoreData(obj) {
             const d = obj && obj.data ? obj.data : obj;
             if (!d || !Array.isArray(d.items) || !Array.isArray(d.moves)) return false;
-            stockData = stkNormalize({ items: d.items.filter(i => i && i.id && i.name), moves: d.moves.filter(m => m && m.id && m.itemId), slips: Array.isArray(d.slips) ? d.slips : [] });
+            stockData = stkNormalize({ items: d.items.filter(i => i && i.id && i.name), moves: d.moves.filter(m => m && m.id && m.itemId), slips: Array.isArray(d.slips) ? d.slips : [], cfg: Array.isArray(d.cfg) ? d.cfg : [] });
             stkPersist(); stkCloseForms(); stkRender(); return true;
         }
         function stkRestore(input) {
@@ -28039,7 +28147,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const byId = new Map(stkEnsure().items.map(i => [i.id, i]));
             return sl.lines.map(l => { const it = byId.get(l.itemId); return it ? `${it.name} × ${stkFmt(l.qty)} ${it.unit}` : ''; }).filter(Boolean);
         }
-        function rqRender() { rqRenderHistory(); const c = document.getElementById('rqFormCard'); if (c && !c.classList.contains('hidden')) rqLines_refresh(); }
+        function rqRender() { try { dyeAutoRenderPanels(); } catch (e) { /* panel ยังไม่พร้อม */ } rqRenderHistory(); const c =document.getElementById('rqFormCard'); if (c && !c.classList.contains('hidden')) rqLines_refresh(); }
         function rqLines_refresh() { const l = rqCollectLines(); if (l.length) rqRenderLines(l); }
         function rqRenderHistory() {
             const body = document.getElementById('rqHistBody'); if (!body) return;
@@ -28047,6 +28155,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const fd = (document.getElementById('rqHistDept') || {}).value || '', fm = (document.getElementById('rqHistMonth') || {}).value || '';
             const q = ((document.getElementById('rqHistSearch') || {}).value || '').trim().toLowerCase();
             const rows = d.slips.map(sl => ({ kind: 'rq', id: sl.id, slipNo: sl.slipNo, date: sl.date, dept: sl.dept, moSo: sl.moSo, requester: sl.requester, note: sl.note, lines: rqLinesText(sl) }));
+            { // 2026-12-01: ใบเบิกไหมอัตโนมัติจากรายงานย้อม (อ่านอย่างเดียว — แก้ตัวเลขที่ "นน.โอนจากใบเบิก" ในรายงานย้อม)
+                const byId = new Map(d.items.map(i => [i.id, i]));
+                dyeAutoSlips().forEach(sl => rows.push({ kind: 'auto', id: sl.id, slipNo: sl.slipNo, date: sl.date, dept: sl.dept, moSo: sl.moSo, requester: '', note: sl.note,
+                    lines: sl.lines.map(l => { const it = byId.get(l.itemId); return it ? `${it.name} × ${stkFmt(l.qty)} ${it.unit} (${[l.moSo, l.colorCode, l.ext ? 'จ้างย้อมนอก' : ''].filter(Boolean).join(' · ')})` : ''; }).filter(Boolean) }));
+            }
             packFlatRows().forEach(r => {
                 const lines = PACK_MATERIALS.map(m => ({ m, n: Number(r.slip[m.key]) || 0 })).filter(x => x.n > 0).map(x => `${x.m.short} × ${x.n} ม้วน`);
                 rows.push({ kind: 'pack', orderIndex: r.orderIndex, slipIndex: r.slipIndex, slipNo: r.slip.slipNo, date: r.slip.date, dept: 'finishing', moSo: r.order.moSo, requester: r.slip.requester, note: r.slip.note, lines });
@@ -28054,7 +28167,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             let list = rows.filter(r => (!fd || r.dept === fd) && (!fm || String(r.date || '').startsWith(fm)) && (!q || [r.slipNo, r.moSo, r.requester, r.note].concat(r.lines).some(x => String(x || '').toLowerCase().includes(q))));
             list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : String(b.slipNo).localeCompare(String(a.slipNo))));
             body.innerHTML = list.length ? list.map(r => `<tr class="hover:bg-slate-50/80" data-rq-row="${escapeHtml(r.slipNo || '')}" data-rq-kind="${r.kind}">
-                <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.slipNo || '-')}${r.kind === 'pack' ? ' <span class="text-[9px] font-normal text-slate-400">(วัสดุหีบห่อ)</span>' : ''}</td>
+                <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.slipNo || '-')}${r.kind === 'pack' ? ' <span class="text-[9px] font-normal text-slate-400">(วัสดุหีบห่อ)</span>' : ''}${r.kind === 'auto' ? ' <span class="text-[9px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded px-1" title="ออกอัตโนมัติจากรายงานการผลิตแผนกย้อม ช่อง นน.โอนจากใบเบิก">อัตโนมัติ · ใบเบิกไหม</span>' : ''}</td>
                 <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(r.date || '-')}</td>
                 <td class="px-2 py-1.5">${rqDeptBadge(r.dept)}</td>
                 <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(r.moSo || '-')}</td>
@@ -28065,15 +28178,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     ? `<button type="button" onclick="rqPrint('${escapeHtml(r.id)}')" title="พิมพ์ใบเบิก" class="text-slate-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-print text-xs"></i></button>
                        <button type="button" onclick="rqEdit('${escapeHtml(r.id)}')" title="แก้ไข" class="text-indigo-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
                        <button type="button" onclick="rqDelete('${escapeHtml(r.id)}')" title="ลบ" class="text-rose-400 hover:text-rose-600 px-1"><i class="fa-solid fa-trash text-xs"></i></button>`
+                    : r.kind === 'auto'
+                    ? `<button type="button" onclick="rqPrint('${escapeHtml(r.id)}')" title="พิมพ์ใบเบิกไหม" class="text-slate-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-print text-xs"></i></button><span class="text-[10px] text-slate-300" title="แก้ตัวเลขที่ช่อง นน.โอนจากใบเบิก ในรายงานการผลิตแผนกย้อม → ใบเบิกและยอด Stock ปรับตามเอง">แก้ที่รายงานย้อม</span>`
                     : `<button type="button" onclick="printPackagingSlip(${r.orderIndex}, ${r.slipIndex})" title="พิมพ์ใบเบิก" class="text-slate-500 hover:text-indigo-700 px-1"><i class="fa-solid fa-print text-xs"></i></button><span class="text-[10px] text-slate-300" title="แก้/ลบที่ KPI แผนกตกแต่ง → รายการใช้วัสดุหีบห่อ">แก้ที่ KPI ตกแต่ง</span>`}</td></tr>`).join('')
                 : '<tr><td colspan="8" class="px-2 py-8 text-center text-slate-400">ยังไม่มีใบเบิก — กดปุ่มด้านบนเพื่อเปิดใบเบิกของแผนก</td></tr>';
         }
         function rqBuildPrintHtml(sl) {
             const byId = new Map(stkEnsure().items.map(i => [i.id, i]));
-            const f = sl.moSo ? findOrderByMoSoKey(sl.moSo) : null;
+            const auto = !!sl.auto;   // 2026-12-01: ใบเบิกไหมอัตโนมัติ — แต่ละบรรทัดแสดง M/O + code สี ในช่องหมายเหตุ
+            const nMo = sl.moSo ? sl.moSo.split(',').filter(Boolean).length : 0;
+            const moShow = auto && nMo > 2 ? `หลาย M/O (${nMo} ใบ — ดูในตาราง)` : (sl.moSo || '');
+            const f = sl.moSo && !auto ? findOrderByMoSoKey(sl.moSo) : (auto && nMo === 1 ? findOrderByMoSoKey(sl.moSo) : null);
             const MIN = 10;
-            const rows = sl.lines.map((l, i) => { const it = byId.get(l.itemId) || { name: '(รายการถูกลบ)', unit: '', category: '' }; return `<tr><td class="c">${i + 1}</td><td>${escapeHtml(it.name)}${it.category ? `<div style="font-size:10px;color:#555">${escapeHtml(it.category)}</div>` : ''}</td><td class="c">${escapeHtml(it.unit)}</td><td class="r">${stkFmt(l.qty)}</td><td></td></tr>`; });
+            const rows = sl.lines.map((l, i) => { const it = byId.get(l.itemId) || { name: '(รายการถูกลบ)', unit: '', category: '' }; const rem = auto ? [l.moSo, l.colorCode, l.ext ? 'จ้างย้อมนอก' : ''].filter(Boolean).join(' · ') : ''; return `<tr><td class="c">${i + 1}</td><td>${escapeHtml(it.name)}${it.category ? `<div style="font-size:10px;color:#555">${escapeHtml(it.category)}</div>` : ''}</td><td class="c">${escapeHtml(it.unit)}</td><td class="r">${stkFmt(l.qty)}</td><td style="font-size:11px">${escapeHtml(rem)}</td></tr>`; });
+            const totalRow = auto ? `<tr><td></td><td style="text-align:right;font-weight:600">รวม</td><td class="c">กก.</td><td class="r" style="font-weight:600">${stkFmt(sl.lines.reduce((s, l) => s + (Number(l.qty) || 0), 0))}</td><td></td></tr>` : '';
             while (rows.length < MIN) rows.push('<tr><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td></tr>');
+            if (totalRow) rows.push(totalRow);
             return `<style>
                 .rq-wrap{font-family:'Prompt',sans-serif;color:#000;padding:2mm 3mm;}
                 .rq-title{position:relative;text-align:center;font-size:18px;font-weight:600;padding:1mm 0 1mm;}
@@ -28090,20 +28210,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 .rq-sign > div{width:30%;} .rq-sign .ln{border-bottom:1px dotted #000;height:10mm;margin-bottom:1.5mm;}
             </style>
             <div class="rq-wrap">
-                <div class="rq-title">ใบเบิกวัสดุ / สินค้า<span class="rq-no">เลขที่ ${escapeHtml(sl.slipNo)}</span></div>
+                <div class="rq-title">${auto ? 'ใบเบิกไหม' : 'ใบเบิกวัสดุ / สินค้า'}<span class="rq-no">เลขที่ ${escapeHtml(sl.slipNo)}</span></div>
                 <div class="rq-sub">แผนก ${escapeHtml(RQ_DEPTS[sl.dept].label)}</div>
                 <div class="rq-info">
-                    <div>วันที่เบิก <span class="rq-dots">${escapeHtml(sl.date || '')}</span><br>M/O, S/O <span class="rq-dots">${escapeHtml(sl.moSo || '')}</span></div>
+                    <div>วันที่เบิก <span class="rq-dots">${escapeHtml(sl.date || '')}</span><br>M/O, S/O <span class="rq-dots">${escapeHtml(moShow)}</span></div>
                     <div>ลูกค้า <span class="rq-dots">${escapeHtml(f ? (f.order.customerName || '') : '')}</span><br>ผู้เบิก <span class="rq-dots">${escapeHtml(sl.requester || '')}</span></div>
                 </div>
-                <table class="rq-table"><colgroup><col style="width:9%"><col style="width:46%"><col style="width:12%"><col style="width:15%"><col style="width:18%"></colgroup>
-                    <thead><tr><th>ลำดับ</th><th>รายการ</th><th>หน่วย</th><th>จำนวน</th><th>หมายเหตุ</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+                <table class="rq-table">${auto ? '<colgroup><col style="width:7%"><col style="width:27%"><col style="width:8%"><col style="width:14%"><col style="width:44%"></colgroup>' : '<colgroup><col style="width:9%"><col style="width:46%"><col style="width:12%"><col style="width:15%"><col style="width:18%"></colgroup>'}
+                    <thead><tr><th>ลำดับ</th><th>รายการ</th><th>หน่วย</th><th>จำนวน</th><th>${auto ? 'M/O, S/O · code สี' : 'หมายเหตุ'}</th></tr></thead><tbody>${rows.join('')}</tbody></table>
                 ${sl.note ? `<div style="font-size:12px;margin-top:3mm">หมายเหตุ: ${escapeHtml(sl.note)}</div>` : ''}
                 <div class="rq-sign"><div><div class="ln"></div>ผู้เบิก</div><div><div class="ln"></div>ผู้อนุมัติ</div><div><div class="ln"></div>ผู้จ่าย</div></div>
             </div>`;
         }
         function rqPrint(id) {
-            const sl = stkEnsure().slips.find(x => x.id === id); if (!sl) return;
+            const sl = stkEnsure().slips.find(x => x.id === id) || dyeAutoSlips().find(x => x.id === id); if (!sl) return;
             document.getElementById('printArea').innerHTML = rqBuildPrintHtml(sl);
             document.body.classList.add('print-single-mode');
             showToast('กำลังเปิดหน้าต่างพิมพ์ใบเบิก... เลือก "Save as PDF" เพื่อบันทึกเป็นไฟล์ได้', 'fa-print', 'text-emerald-400');
@@ -28215,8 +28335,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             },
             stock: {
                 label: 'Stock และใบเบิกแผนก',
-                cols: () => { const d = stkEnsure(); return { items: d.items, moves: d.moves, slips: d.slips }; },
-                set: c => { const d = stkEnsure(); d.items = c.items; d.moves = c.moves; d.slips = c.slips; stkNormalize(d); },
+                cols: () => { const d = stkEnsure(); return { items: d.items, moves: d.moves, slips: d.slips, cfg: d.cfg }; },
+                set: c => { const d = stkEnsure(); d.items = c.items; d.moves = c.moves; d.slips = c.slips; d.cfg = c.cfg || []; stkNormalize(d); },
                 save: () => localStorage.setItem(STK_KEY, JSON.stringify(stkEnsure())),
                 rerender: () => { stkRender(); },
                 count: c => c.items.length + ' รายการ, ใบเบิก ' + c.slips.length + ' ใบ',
