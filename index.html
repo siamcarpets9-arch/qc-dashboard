@@ -3943,6 +3943,53 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             window.addEventListener('unhandledrejection', ev => report(ev && ev.reason && (ev.reason.message || ev.reason)));
         })();
 
+        // =========================================================================================
+        // NEW (2026-12-02, -164): ที่เก็บข้อมูลก้อนใหญ่ (M/O ทั้งหมด + ข้อมูล QC) ย้ายจาก localStorage (~5 MB ใช้ร่วมทุกแอปในโดเมนเดียวกัน)
+        //  ไป IndexedDB (ใหญ่กว่ามาก) — โหลดตอนเปิดหน้า (await ใน DOMContentLoaded), บันทึกแบบ write-through
+        //  กติกา: ถ้ามีสำเนาเก่าใน localStorage → ใช้อันนั้น (ใหม่กว่าเสมอ เพราะจะเขียน localStorage เฉพาะตอน IndexedDB ใช้ไม่ได้)
+        //  แล้วย้ายเข้า IndexedDB และลบจาก localStorage ทันที (คืนพื้นที่) · ถ้าเปิด IndexedDB ไม่ได้ → ใช้ localStorage เหมือนเดิมทุกอย่าง
+        // =========================================================================================
+        let bigIdbPromise = null;
+        const bigIdbOk = {};   // key -> true เมื่อค่าของ key นี้อยู่ใน IndexedDB แล้ว
+        function bigIdbOpen() {
+            if (!bigIdbPromise) bigIdbPromise = new Promise(res => {
+                try {
+                    const rq = indexedDB.open('qcdash_store', 1);
+                    rq.onupgradeneeded = () => { try { rq.result.createObjectStore('kv'); } catch (e) { /* exists */ } };
+                    rq.onsuccess = () => res(rq.result);
+                    rq.onerror = () => res(null); rq.onblocked = () => res(null);
+                } catch (e) { res(null); }
+            });
+            return bigIdbPromise;
+        }
+        async function bigIdbGet(key) {   // คืน { ok, value }
+            const db = await bigIdbOpen(); if (!db) return { ok: false, value: null };
+            return new Promise(res => { try { const rq = db.transaction('kv', 'readonly').objectStore('kv').get(key); rq.onsuccess = () => res({ ok: true, value: rq.result === undefined ? null : rq.result }); rq.onerror = () => res({ ok: false, value: null }); } catch (e) { res({ ok: false, value: null }); } });
+        }
+        async function bigIdbPut(key, str) {
+            const db = await bigIdbOpen(); if (!db) return false;
+            return new Promise(res => { try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(str, key); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } });
+        }
+        async function bigStoreLoad(key) {
+            let ls = null; try { ls = localStorage.getItem(key); } catch (e) { /* ignore */ }
+            const db = await bigIdbOpen();
+            if (!db) return ls;
+            if (ls) {
+                if (await bigIdbPut(key, ls)) { bigIdbOk[key] = true; try { localStorage.removeItem(key); } catch (e) { /* ignore */ } }
+                return ls;
+            }
+            const r = await bigIdbGet(key);
+            if (r.ok) bigIdbOk[key] = true;
+            return r.value;
+        }
+        function bigStoreSave(key, str) {
+            if (bigIdbOk[key]) {
+                bigIdbPut(key, str).then(ok => { if (!ok) { try { localStorage.setItem(key, str); } catch (e) { /* ignore */ } } });
+                return;
+            }
+            localStorage.setItem(key, str);
+        }
+
         // Normalizes a date value coming back from Google Sheets/Apps Script into a plain "YYYY-MM-DD" string.
         // Google Sheets can return dates as ISO strings ("2026-08-31T00:00:00.000Z") or as a full JS Date
         // toString() ("Mon Aug 31 2026 00:00:00 GMT+0700 ...") depending on the Apps Script code — handle both.
@@ -4666,7 +4713,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-164';
+        const APP_BUILD = 'QCDashboard-165';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -4706,9 +4753,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForAppUpdate(false); });
         setInterval(() => checkForAppUpdate(false), 5 * 60 * 1000);
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            let bigOrdersRaw = null, bigQcRaw = null;
+            try { [bigQcRaw, bigOrdersRaw] = await Promise.all([bigStoreLoad('qc_comprehensive_data_v2'), bigStoreLoad('qc_production_orders_v1')]); } catch (e) { console.warn('bigStoreLoad failed', e); }
             try { orderPendingSync = JSON.parse(localStorage.getItem('qc_pending_order_sync_v1') || '{}') || {}; } catch(e) { orderPendingSync = {}; }
-            const savedLocal = localStorage.getItem('qc_comprehensive_data_v2');
+            const savedLocal = bigQcRaw;
             if (savedLocal) {
                 try { qcData = JSON.parse(savedLocal); } catch(e) {}
             }
@@ -4718,7 +4767,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (savedPendingSyncIds) {
                 try { qcPendingSyncIds = new Set(JSON.parse(savedPendingSyncIds)); } catch(e) {}
             }
-            const savedOrders = localStorage.getItem('qc_production_orders_v1');
+            const savedOrders = bigOrdersRaw;
             if (savedOrders) {
                 try { productionOrders = JSON.parse(savedOrders); } catch(e) {}
             }
@@ -4785,7 +4834,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         });
 
         function saveToLocal() {
-            localStorage.setItem('qc_comprehensive_data_v2', JSON.stringify(qcData));
+            bigStoreSave('qc_comprehensive_data_v2', JSON.stringify(qcData));
         }
 
         // NEW (2026-09-16): persists qcPendingSyncIds — see its declaration comment above for why this
@@ -4795,7 +4844,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         function saveOrdersToLocal() {
-            localStorage.setItem('qc_production_orders_v1', JSON.stringify(productionOrders));
+            bigStoreSave('qc_production_orders_v1', JSON.stringify(productionOrders));
         }
 
         // NEW (2026-09e): persists issuesData locally, same convention as saveOrdersToLocal() above.
