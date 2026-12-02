@@ -3886,6 +3886,63 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div id="printArea"></div>
 
     <script>
+        // =========================================================================================
+        // NEW (2026-12-02, -164): กันที่เก็บข้อมูลในเบราว์เซอร์ (localStorage ~5 MB) เต็มแล้วทำให้ปุ่ม "ยืนยันนำเข้า" ฯลฯ กดไม่ติด
+        //  เดิม localStorage.setItem ที่เต็มจะ throw QuotaExceededError กลางฟังก์ชัน (เช่น persistOrderChange → saveOrdersToLocal)
+        //  → ฟังก์ชันหยุดก่อนปิดหน้าต่าง/อัปเดตหน้าจอ ดูเหมือนปุ่มกดไม่ได้ และไม่มีข้อความบอก.
+        //  ตอนนี้: จับ error นี้ทั้งแอปที่จุดเดียว → ไม่ให้ฟังก์ชันค้าง (ข้อมูลยังส่งขึ้น Google Sheet ตามปกติ) + ขึ้นแถบแดงบอกว่า
+        //  "ที่เก็บในเครื่องเต็ม" พร้อมรายการที่กินพื้นที่มากสุด และ error อื่นๆ ที่ไม่ได้ดักไว้จะขึ้นข้อความแจ้งแทนการเงียบ.
+        // =========================================================================================
+        (function () {
+            let nativeSet = null;
+            try { nativeSet = Storage.prototype.setItem; } catch (e) { return; }
+            function lsUsageReport() {
+                const rows = [];
+                try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); rows.push([k, ((k || '').length + (localStorage.getItem(k) || '').length) * 2]); } } catch (e) { /* ignore */ }
+                rows.sort((a, b) => b[1] - a[1]);
+                const total = rows.reduce((t, r) => t + r[1], 0);
+                return { total, top: rows.slice(0, 4) };
+            }
+            window.lsUsageReport = lsUsageReport;
+            function mb(n) { return (n / 1048576).toFixed(2) + ' MB'; }
+            function showQuotaBanner(failedKey) {
+                const run = () => {
+                    let el = document.getElementById('lsQuotaBanner');
+                    const rep = lsUsageReport();
+                    const html = '<b>⚠ ที่เก็บข้อมูลในเบราว์เซอร์เต็ม</b> — บันทึก "' + String(failedKey).replace(/[<>&]/g, '') + '" ลงเครื่องนี้ไม่ได้ (ข้อมูลยังส่งขึ้น Google Sheet ตามปกติ แต่ถ้ารีเฟรชหน้าอาจต้องรอซิงก์กลับมา)'
+                        + '<br><span style="opacity:.9">ใช้ไปราว ' + mb(rep.total) + ' · ใหญ่สุด: ' + rep.top.map(r => String(r[0]).replace(/[<>&]/g, '') + ' ' + mb(r[1])).join(' · ') + '</span>'
+                        + '<button type="button" onclick="this.parentNode.style.display=\'none\'" style="margin-left:12px;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.2)">ปิด</button>';
+                    if (!el) {
+                        el = document.createElement('div'); el.id = 'lsQuotaBanner';
+                        el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:100000;max-width:min(94vw,820px);background:#b91c1c;color:#fff;font-size:12px;line-height:1.5;padding:8px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35)';
+                        document.body.appendChild(el);
+                    }
+                    el.innerHTML = html; el.style.display = 'block';
+                    try { console.warn('[storage full]', failedKey, rep); } catch (e) { /* ignore */ }
+                };
+                if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
+            }
+            Storage.prototype.setItem = function (k, v) {
+                try { return nativeSet.call(this, k, v); }
+                catch (e) {
+                    const quota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message || '')));
+                    if (!quota) throw e;
+                    window.__lsQuotaFull = true;
+                    showQuotaBanner(k);
+                }
+            };
+            // error ที่ไม่ได้ดักไว้ (เช่นในปุ่มกด) → แจ้งบนจอแทนที่จะเงียบ (ไม่แจ้งซ้ำข้อความเดิมใน 5 วินาที)
+            let lastMsg = '', lastAt = 0;
+            function report(msg) {
+                msg = String(msg || '');
+                if (!msg || /ResizeObserver|^Script error\.?$/i.test(msg)) return;
+                const now = Date.now(); if (msg === lastMsg && now - lastAt < 5000) return; lastMsg = msg; lastAt = now;
+                try { if (typeof showToast === 'function' && document.getElementById('toast')) showToast('เกิดข้อผิดพลาด: ' + msg.slice(0, 140), 'fa-triangle-exclamation', 'text-rose-400'); } catch (e) { /* ignore */ }
+            }
+            window.addEventListener('error', ev => report(ev && ev.message));
+            window.addEventListener('unhandledrejection', ev => report(ev && ev.reason && (ev.reason.message || ev.reason)));
+        })();
+
         // Normalizes a date value coming back from Google Sheets/Apps Script into a plain "YYYY-MM-DD" string.
         // Google Sheets can return dates as ISO strings ("2026-08-31T00:00:00.000Z") or as a full JS Date
         // toString() ("Mon Aug 31 2026 00:00:00 GMT+0700 ...") depending on the Apps Script code — handle both.
@@ -4609,7 +4666,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-163';
+        const APP_BUILD = 'QCDashboard-164';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
