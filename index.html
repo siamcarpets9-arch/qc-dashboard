@@ -4794,7 +4794,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-169';
+        const APP_BUILD = 'QCDashboard-170';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -30517,7 +30517,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const existingIdx = findPlanningImportExistingOrderIndex(item.moSo);
                 const actionBadge = existingIdx === -1
                     ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">เปิด ${item.orderType === 'SO' ? 'S/O' : 'M/O'} ใหม่</span>`
-                    : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">เติมเข้า ${item.orderType === 'SO' ? 'S/O' : 'M/O'} เดิม</span>`;
+                    : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold">นำเข้าซ้ำ — ใช้รายการล่าสุดแทน ${item.orderType === 'SO' ? 'S/O' : 'M/O'} เดิม</span>`;
                 const whereBadge = w => w === 'external' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">จ้าง Siamdye ย้อม (นอก)</span>' : (w === 'internal' ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-semibold">ย้อมภายใน (SIAM.C)</span>' : '<span class="text-slate-300">-</span>');
                 const colorRows = item.colors.length === 0
                     ? '<tr><td colspan="6" class="px-2 py-2 text-center text-slate-400">ไม่มีรายการสี</td></tr>'
@@ -30584,12 +30584,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
 
             const order = productionOrders[orderIndex];
-            if (!order.customerName && item.customerName) order.customerName = item.customerName;
-            if (!order.quality && item.quality) order.quality = item.quality;
-            if (!order.dueDate && item.dueDate) order.dueDate = item.dueDate;
-            if (!(Number(order.totalSqm) > 0) && item.totalSqm > 0) order.totalSqm = item.totalSqm;
-            if (!(Number(order.colorsCount) > 0) && (item.colorsCount || item.colors.length)) order.colorsCount = item.colorsCount || item.colors.length;
-            if (!order.refNote && item.refNote) order.refNote = item.refNote;
+            // 2026-12-11: "นำเข้า M/O ซ้ำ ไม่ต้องเอายอดรวมกัน ให้เลือกรายการล่าสุด ทำแบบนี้ทุก M/O,S/O" — นำเข้าซ้ำ = ใช้ข้อมูล
+            // จากไฟล์ล่าสุดแทนของเดิม (หัวใบ + รายการสีทั้งหมด) ไม่เติม/ไม่รวมกับรายการเดิมที่ไม่อยู่ในไฟล์ใหม่
+            if (item.customerName) order.customerName = item.customerName;
+            if (item.quality) order.quality = item.quality;
+            if (item.dueDate) order.dueDate = item.dueDate;
+            if (item.totalSqm > 0) order.totalSqm = item.totalSqm;
+            if (item.colorsCount || item.colors.length) order.colorsCount = item.colorsCount || item.colors.length;
+            if (item.refNote) order.refNote = item.refNote;
             if (!order.market) order.market = item.market;
             if (gradeBuilt) order.productionCalc = gradeBuilt.calc;
             else if (item.totalSqm > 0) {
@@ -30600,6 +30602,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!Array.isArray(order.dyeing.colorOrders)) order.dyeing.colorOrders = [];
             // แถวเปล่าที่ระบบสร้างให้เป็นค่าเริ่มต้น (ไม่มี Code/กก./Surplus) ถูกแทนที่ด้วยรายการจริงจากไฟล์
             order.dyeing.colorOrders = order.dyeing.colorOrders.filter(r => r.colorCode || Number(r.kg) > 0 || r.useSurplus);
+            // สีเดิมที่ไม่มีในไฟล์ล่าสุด → ตัดออกจากแผน (คืนยอด Surplus ที่เคยตัดไว้) ; สีที่ตรงกันยังคงค่าที่ตั้งไว้เองเดิม (Surplus/ย้อมที่/ชนิดไหม)
+            const latestKeys = new Set(newColorRows.map(nr => normalizeDyeColorCodeKey(nr.colorCode)));
+            let removedColors = 0;
+            order.dyeing.colorOrders = order.dyeing.colorOrders.filter(r => {
+                if (latestKeys.has(normalizeDyeColorCodeKey(r.colorCode))) return true;
+                try { reverseSurplusLedgerDeduction(r); } catch (e) { /* ledger best-effort */ }
+                removedColors++;
+                return false;
+            });
             newColorRows.forEach(nr => {
                 const match = order.dyeing.colorOrders.find(r => normalizeDyeColorCodeKey(r.colorCode) === normalizeDyeColorCodeKey(nr.colorCode)); // CUT/LOOP = -C/-L
                 if (match) {
@@ -30617,7 +30628,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             planningWsCodeLibAdd(item.colors.map(c => c.colorCode));   // 2026-11-17: เรียนรู้รหัสสีเข้าคลัง
             planningWsGet(order).excelSnap = planningWsBuildExcelSnap(item); if (item.siam) planningWsGet(order).siamSnap = item.siam;   // 2026-11-17: เก็บสำเนา Excel ไว้เทียบกับใบคำนวณ
             persistOrderChange(order);
-            return { action: 'updated', order, orderIndex, backfilled };
+            return { action: 'updated', order, orderIndex, backfilled, removedColors };
         }
 
         // แผน (colorOrders) → แถวบันทึกสั่งย้อม (dyeOrderLog) ตาม Code สี: ชนิดไหม/วันที่กำหนดเสร็จตามแผน/หมายเหตุ เติมเฉพาะช่องว่าง,
@@ -30698,7 +30709,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const elsewhere = imported.filter(o => getEffectiveStage(o) !== 'planning');
             const nums = imported.map(o => o.moSo).join(', ');
             const backfilledTotal = results.reduce((s0, r) => s0 + (r.backfilled || 0), 0);
-            let msg = `นำเข้าใบสั่งย้อม + GRADE สำเร็จ ${results.length} รายการ (เปิดใหม่ ${created.length}, เติมเข้าของเดิม ${updated.length}) • ${nums} อยู่ที่บอร์ดแผนกวางแผน`;
+            let msg = `นำเข้าใบสั่งย้อม + GRADE สำเร็จ ${results.length} รายการ (เปิดใหม่ ${created.length}, นำเข้าซ้ำ-ใช้ล่าสุดแทนของเดิม ${updated.length}${results.reduce((n, r) => n + (r.removedColors || 0), 0) ? ` · ตัดสีที่ไม่มีในไฟล์ล่าสุด ${results.reduce((n, r) => n + (r.removedColors || 0), 0)} สี` : ''}) • ${nums} อยู่ที่บอร์ดแผนกวางแผน`;
             if (backfilledTotal > 0) msg += ` • เติมชนิดไหม/วันที่/ประเภทไหมในบันทึกสั่งย้อมเดิม ${backfilledTotal} แถว`;
             if (elsewhere.length) msg += ` (ยกเว้น ${elsewhere.map(o => `${o.moSo} อยู่แผนก${STAGE_LABELS[getEffectiveStage(o)] || getEffectiveStage(o)}แล้ว`).join(', ')})`;
             if (relaxed.length) msg += ` • ปลด${relaxed.join(', ')}ให้แล้ว`;
