@@ -1655,20 +1655,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                             <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">เลขที่</label><input type="text" id="spsSlipNo" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"></div>
                             <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">วันที่</label><input type="date" id="spsDate" onchange="spsDateChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
-                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">M/O</label><input type="text" id="spsMo" list="spsMoOptions" autocomplete="off" placeholder="เช่น 0300/26" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"><datalist id="spsMoOptions"></datalist></div>
-                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">S/O</label><input type="text" id="spsSo" list="spsSoOptions" autocomplete="off" placeholder="เช่น S 500/26" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"><datalist id="spsSoOptions"></datalist></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">M/O</label><input type="text" id="spsMo" list="spsMoOptions" autocomplete="off" onchange="spsOrderChanged()" placeholder="เช่น 0300/26" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"><datalist id="spsMoOptions"></datalist></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">S/O</label><input type="text" id="spsSo" list="spsSoOptions" autocomplete="off" onchange="spsOrderChanged()" placeholder="เช่น S 500/26" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"><datalist id="spsSoOptions"></datalist></div>
                             <div><label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">ผู้เบิก</label><input type="text" id="spsRequester" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"></div>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs border border-slate-200">
                                 <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase"><tr>
-                                    <th class="px-2 py-2 border-b w-24">เบอร์สี</th><th class="px-2 py-2 border-b w-28">CODE</th><th class="px-2 py-2 border-b">ช่องเก็บ</th>
+                                    <th class="px-2 py-2 border-b w-24">เบอร์สี<br><span class="normal-case font-normal">(ลำดับในใบสั่งย้อม)</span></th><th class="px-2 py-2 border-b w-28">Code สีเดิม<br><span class="normal-case font-normal">(ในใบสั่งย้อม)</span></th><th class="px-2 py-2 border-b w-28">CODE Surplus<br><span class="normal-case font-normal">(ที่ใช้แทน)</span></th><th class="px-2 py-2 border-b">ช่องเก็บ</th>
                                     <th class="px-2 py-2 border-b w-24">น้ำหนัก (กก.)</th><th class="px-2 py-2 border-b w-24">จำนวนก้อน</th><th class="px-2 py-2 border-b">ตัวอย่างไหม</th><th class="px-2 py-2 border-b w-8"></th>
                                 </tr></thead>
                                 <tbody id="spsRows" class="divide-y divide-slate-100"></tbody>
-                                <tfoot><tr class="bg-slate-50 font-semibold"><td colspan="3" class="px-2 py-1.5 text-right text-slate-500">รวม</td><td class="px-2 py-1.5" id="spsTotKg">0</td><td class="px-2 py-1.5" id="spsTotLumps">0</td><td colspan="2"></td></tr></tfoot>
+                                <tfoot><tr class="bg-slate-50 font-semibold"><td colspan="4" class="px-2 py-1.5 text-right text-slate-500">รวม</td><td class="px-2 py-1.5" id="spsTotKg">0</td><td class="px-2 py-1.5" id="spsTotLumps">0</td><td colspan="2"></td></tr></tfoot>
                             </table>
-                            <datalist id="spsCodeOptions"></datalist>
+                            <datalist id="spsCodeOptions"></datalist><datalist id="spsOrigCodeOptions"></datalist>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="spsAddRow()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 border border-dashed border-indigo-200 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-plus mr-1"></i> เพิ่มแถว</button>
@@ -2597,6 +2597,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <!-- Records View: the full QC audit trail (every department's inspection records), plus a
              company-wide weekly summary report (counts + pass rate for the last 8 weeks). -->
         <div id="recordsViewContainer" class="space-y-4 hidden">
+            <!-- NEW (2026-12-11): รายงาน QC แผนกวางแผน — QC ตรวจสีไหม Surplus ตามใบเบิกไหม SURPLUS ที่แผนกวางแผนคีย์ไว้ -->
+            <div id="sqcCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-4 bg-emerald-50/60 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-bold text-emerald-900 text-sm"><i class="fa-solid fa-recycle mr-2 text-emerald-600"></i> รายงาน QC แผนกวางแผน — ตรวจสีไหม Surplus <span id="sqcCount" class="text-[11px] font-normal text-slate-400"></span></h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">ดึงจาก "ใบเบิกไหม SURPLUS" ที่แผนกวางแผนบันทึกไว้ (วางแผน → รายงาน/KPI → ไหม Surplus) — ถ้าไม่มีใบเบิก จะไม่มีรายการ · <span data-sl-status="surplusQc" class="text-[10px] text-slate-400"></span></p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="sqcExport()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> ส่งออก Excel</button>
+                        <button type="button" onclick="slSyncManual('surplusQc')" class="shrink-0 bg-white border border-sky-500 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> ซิงก์ Google Sheet</button>
+                        <button type="button" id="sqcToggleBtn" onclick="sqcToggle()" class="shrink-0 text-[11px] text-slate-500 hover:text-slate-700 flex items-center gap-1"><i class="fa-solid fa-chevron-up"></i> <span>ซ่อน</span></button>
+                    </div>
+                </div>
+                <div id="sqcBody">
+                    <div class="p-3 flex flex-wrap items-center gap-2 border-b border-slate-100">
+                        <input type="text" id="sqcSearch" oninput="sqcRender()" placeholder="ค้นหา M/O, S/O, CODE สี, ผู้เบิก, ผู้ตรวจ, เลขที่ใบเบิก..." class="text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg w-64">
+                        <select id="sqcStatus" onchange="sqcRender()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg">
+                            <option value="">ทุกสถานะ</option><option value="pending">รอตรวจ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option>
+                        </select>
+                        <select id="sqcMonth" onchange="sqcRender()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"><option value="">ทุกเดือน</option></select>
+                        <div id="sqcChips" class="flex flex-wrap gap-1.5 ml-auto"></div>
+                    </div>
+                    <div class="overflow-x-auto"><table class="w-full text-xs" id="sqcTable">
+                        <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase"><tr>
+                            <th class="px-2 py-2 text-left">วันที่เบิก</th><th class="px-2 py-2 text-left">เลขที่ใบเบิก</th><th class="px-2 py-2 text-left">M/O, S/O</th><th class="px-2 py-2 text-left">ผู้เบิกไหม Surplus</th>
+                            <th class="px-2 py-2 text-center">ลำดับสี<br>(ใบสั่งย้อม)</th><th class="px-2 py-2 text-left">Code สีเดิม<br>(ใบสั่งย้อม)</th><th class="px-2 py-2 text-left text-emerald-700">Code สี Surplus<br>ที่นำมาใช้แทน</th><th class="px-2 py-2 text-left">ช่องเก็บ</th><th class="px-2 py-2 text-right">น้ำหนัก (กก.)</th><th class="px-2 py-2 text-right">จำนวน</th>
+                            <th class="px-2 py-2 text-left">ผู้ตรวจ</th><th class="px-2 py-2 text-center">ผลตรวจ</th><th class="px-2 py-2 text-left">เหตุผล</th><th class="px-2 py-2 text-left">วันที่ตรวจ</th></tr></thead>
+                        <tbody id="sqcBodyRows" class="divide-y divide-slate-100"></tbody>
+                    </table></div>
+                    <p id="sqcEmpty" class="hidden text-[11px] text-slate-400 py-6 text-center">ยังไม่มีใบเบิกไหม Surplus ที่แผนกวางแผนคีย์ไว้ — ไม่มีรายการให้ QC ตรวจ</p>
+                </div>
+            </div>
             <!-- REMOVED (2026-09-16): the department tab-pills row that used to live here was moved to the
                  "แผนผังการผลิต" tab and then removed altogether — it duplicated that tab's own department
                  layout tabs (ทั้งหมด/แผนกขาย/วางแผน/ดีไซน์/ย้อม/ทอ/ตกแต่ง-บรรจุ/แจ้งเตือน), which the user
@@ -4794,7 +4826,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-170';
+        const APP_BUILD = 'QCDashboard-172';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -5037,6 +5069,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (view === 'shipping') { renderShippingTable(qcData); renderMarkNosSubview(); }
             if (view === 'overview') renderProductionOverview();
             if (view === 'board') renderProductionBoard();
+            if (view === 'records') { try { sqcRender(); } catch (e) { console.error(e); } }
             if (view === 'shipped') renderQcShippedArchive();
             if (view === 'issues') renderIssuesTable();
             if (view === 'analytics') renderAnalyticsDashboard();
@@ -27999,7 +28032,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             try { const r = localStorage.getItem(SPS_KEY); const d = r && JSON.parse(r); if (Array.isArray(d)) { surplusSlips = d; return d; } } catch (e) { /* blocked/corrupt */ }
             surplusSlips = []; return surplusSlips;
         }
-        function spsPersist() { try { localStorage.setItem(SPS_KEY, JSON.stringify(spsEnsure())); } catch (e) { console.warn('surplus slips save failed', e); } }
+        function spsPersist() { try { localStorage.setItem(SPS_KEY, JSON.stringify(spsEnsure())); } catch (e) { console.warn('surplus slips save failed', e); } try { slNoteChange('surplusQc'); sqcRender(); } catch (e) { /* QC card not ready */ } }
         function spsNextNo(date) {
             const d = date || packTodayKey(); const prefix = 'SP' + d.slice(2, 4) + d.slice(5, 7) + '-'; let max = 0;
             spsEnsure().forEach(s => { const no = String(s.slipNo || ''); if (no.startsWith(prefix)) max = Math.max(max, parseInt(no.slice(prefix.length), 10) || 0); });
@@ -28012,17 +28045,47 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function spsRowHtml(r) {
             r = r || {};
             const inp = (k, v, w, type, extra) => `<input type="${type || 'text'}" data-sps="${k}" value="${escapeHtml(v === undefined || v === null || v === 0 ? '' : String(v))}" ${type === 'number' ? 'min="0" step="any" oninput="spsTotals()"' : ''} ${extra || ''} class="w-full px-1.5 py-1 bg-white border border-slate-200 rounded text-xs ${w || ''}">`;
-            return `<tr data-sps-row><td class="px-1.5 py-1">${inp('colorNo', r.colorNo)}</td><td class="px-1.5 py-1">${inp('code', r.code, '', 'text', 'list="spsCodeOptions"')}</td><td class="px-1.5 py-1">${inp('location', r.location)}</td><td class="px-1.5 py-1">${inp('weight', r.weight, 'text-right', 'number')}</td><td class="px-1.5 py-1">${inp('lumps', r.lumps, 'text-right', 'number')}</td><td class="px-1.5 py-1">${inp('sample', r.sample)}</td><td class="px-1 py-1 text-center"><button type="button" onclick="spsRemoveRow(this)" class="text-rose-400 hover:text-rose-600" title="ลบแถว"><i class="fa-solid fa-xmark text-xs"></i></button></td></tr>`;
+            return `<tr data-sps-row><td class="px-1.5 py-1">${inp('colorNo', r.colorNo, '', 'text', 'onchange="spsFillOrigCode(this.closest(\'tr\'))"')}</td><td class="px-1.5 py-1">${inp('origCode', r.origCode, '', 'text', 'list="spsOrigCodeOptions"')}</td><td class="px-1.5 py-1">${inp('code', r.code, '', 'text', 'list="spsCodeOptions"')}</td><td class="px-1.5 py-1">${inp('location', r.location)}</td><td class="px-1.5 py-1">${inp('weight', r.weight, 'text-right', 'number')}</td><td class="px-1.5 py-1">${inp('lumps', r.lumps, 'text-right', 'number')}</td><td class="px-1.5 py-1">${inp('sample', r.sample)}</td><td class="px-1 py-1 text-center"><button type="button" onclick="spsRemoveRow(this)" class="text-rose-400 hover:text-rose-600" title="ลบแถว"><i class="fa-solid fa-xmark text-xs"></i></button></td></tr>`;
         }
         function spsAddRow(r) { const tb = document.getElementById('spsRows'); if (!tb) return; tb.insertAdjacentHTML('beforeend', spsRowHtml(r)); spsTotals(); }
         function spsRemoveRow(btn) { const tr = btn.closest('tr'); if (tr) tr.remove(); spsTotals(); }
         function spsReadRows(includeEmpty) {
             const rows = [...document.querySelectorAll('#spsRows tr[data-sps-row]')].map(tr => { const o = {}; tr.querySelectorAll('[data-sps]').forEach(i => { const k = i.getAttribute('data-sps'); o[k] = (k === 'weight' || k === 'lumps') ? (i.value === '' ? 0 : spsNum(i.value)) : i.value.trim(); }); return o; });
-            return includeEmpty ? rows : rows.filter(r => r.colorNo || r.code || r.location || r.weight || r.lumps || r.sample);
+            return includeEmpty ? rows : rows.filter(r => r.colorNo || r.origCode || r.code || r.location || r.weight || r.lumps || r.sample);
         }
         function spsTotals() {
             const rows = spsReadRows(); const kg = rows.reduce((s, r) => s + (r.weight || 0), 0), lumps = rows.reduce((s, r) => s + (r.lumps || 0), 0);
             const a = document.getElementById('spsTotKg'), b = document.getElementById('spsTotLumps'); if (a) a.textContent = spsFmtKg(kg); if (b) b.textContent = spsFmtKg(lumps);
+        }
+
+        // 2026-12-11: "Code สี Surplus ที่นำมาใช้แทน Code สีเดิม" — ใบเบิกไหม Surplus เก็บ Code สีเดิม (ตามลำดับสีในใบสั่งย้อมของ M/O,S/O)
+        // คู่กับ CODE Surplus ที่ใช้แทน; ใส่เบอร์สีแล้วระบบเติม Code สีเดิมจากใบสั่งย้อมให้ (แก้ได้)
+        function spsFindOrder(mo, so) {
+            const k = normalizeDyeingMoSoMatchKey(mo || so || ''); if (!k) return null;
+            return productionOrders.find(o => normalizeDyeingMoSoMatchKey(o.moSo) === k) || null;
+        }
+        function spsOrderColorCodes(order) {
+            if (!order) return [];
+            try { return planningDyeOrderRowsOrPlan(order).map(r => String(r.code || '')); } catch (e) { return []; }
+        }
+        function spsOrigCodeFor(slip, row) {
+            if (row && row.origCode) return row.origCode;
+            const n = parseInt(String((row && row.colorNo) || '').replace(/\D/g, ''), 10);
+            if (!(n > 0)) return '';
+            return spsOrderColorCodes(spsFindOrder(slip && slip.mo, slip && slip.so))[n - 1] || '';
+        }
+        function spsFillOrigCode(tr) {
+            if (!tr) return;
+            const val = k => ((tr.querySelector(`[data-sps="${k}"]`) || {}).value || '').trim();
+            const orig = tr.querySelector('[data-sps="origCode"]'); if (!orig || orig.value.trim()) return;
+            const v = spsOrigCodeFor({ mo: (document.getElementById('spsMo') || {}).value, so: (document.getElementById('spsSo') || {}).value }, { colorNo: val('colorNo') });
+            if (v) orig.value = v;
+        }
+        function spsOrderChanged() {
+            const dl = document.getElementById('spsOrigCodeOptions');
+            const codes = spsOrderColorCodes(spsFindOrder((document.getElementById('spsMo') || {}).value, (document.getElementById('spsSo') || {}).value));
+            if (dl) dl.innerHTML = codes.map(c => `<option value="${escapeHtml(c)}">`).join('');
+            document.querySelectorAll('#spsRows tr[data-sps-row]').forEach(spsFillOrigCode);
         }
         function spsRefreshOptions() {
             const mo = document.getElementById('spsMoOptions'), so = document.getElementById('spsSoOptions'), cd = document.getElementById('spsCodeOptions'), lp = document.getElementById('spsLedgerPick');
@@ -28089,7 +28152,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const rows = s.rows.slice(); while (rows.length < SPS_MIN_ROWS) rows.push({});
             document.getElementById('spsRows').innerHTML = rows.map(spsRowHtml).join('');
             const b = document.getElementById('spsSaveBtn'); if (b) b.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข ${escapeHtml(s.slipNo)}`;
-            spsRefreshOptions(); spsTotals();
+            spsRefreshOptions(); spsOrderChanged(); spsTotals();
             const c = document.getElementById('spsCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         function spsDelete(id) {
@@ -28777,9 +28840,108 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         //   • ลบ = บันทึก tombstone (del[id]=เวลา) ส่งต่อให้ทุกเครื่อง; _u/tombstone ตรวจจับเองตอน persist (เทียบ snapshot) ไม่ต้องแก้จุดบันทึกเดิม
         //   • POST ใช้ no-cors (อ่านผลไม่ได้) → หลังส่งจะดึงซ้ำเพื่อตรวจ/ซ่อม (ไม่เกิน 2 รอบ) ; แพตช์ Apps Script ยังไม่ลง → แสดงสถานะเตือน ใช้ข้อมูลในเครื่องต่อได้
         // =========================================================================================
+
+        // =========================================================================================
+        // NEW (2026-12-11): รายงาน QC แผนกวางแผน — "QC ตรวจไหม Surplus" : ดึงรายการจากใบเบิกไหม SURPLUS ที่แผนกวางแผนคีย์ไว้
+        // (ถ้าไม่มีใบเบิก ก็ไม่มีรายการ) ให้ QC ลงผู้ตรวจ / ผ่าน-ไม่ผ่าน / เหตุผล ต่อแถวสี. ข้อมูลตรวจเก็บแยก (id = ใบเบิก#แถว)
+        // และซิงก์ข้ามเครื่องพร้อมใบเบิก (SL_LISTS.surplusQc) เพื่อให้เครื่อง QC เห็นใบเบิกจากเครื่องวางแผน
+        // =========================================================================================
+        const SQC_KEY = 'qc_surplus_qc_checks_v1';
+        let surplusQcChecks = null;
+        function sqcEnsure() {
+            if (surplusQcChecks) return surplusQcChecks;
+            try { const r = localStorage.getItem(SQC_KEY); const d = r && JSON.parse(r); if (Array.isArray(d)) { surplusQcChecks = d; return d; } } catch (e) { /* blocked/corrupt */ }
+            surplusQcChecks = []; return surplusQcChecks;
+        }
+        function sqcSaveLocal() { try { localStorage.setItem(SQC_KEY, JSON.stringify(sqcEnsure())); } catch (e) { console.warn('surplus qc save failed', e); } }
+        function sqcPersist() { sqcSaveLocal(); try { slNoteChange('surplusQc'); } catch (e) { /* sync not ready */ } }
+        function sqcCheckId(slipId, idx) { return 'sqc:' + slipId + '#' + idx; }
+        function sqcRows() {
+            const checks = new Map(); sqcEnsure().forEach(c => { if (c && c.id) checks.set(c.id, c); });
+            const out = [];
+            spsEnsure().forEach(sl => {
+                (sl.rows || []).forEach((r, i) => {
+                    if (!r) return;
+                    const c = checks.get(sqcCheckId(sl.id, i));
+                    // แถวใบเบิกถูกแก้ภายหลัง (CODE เปลี่ยน) → ผลตรวจเดิมใช้ไม่ได้ ถือว่ารอตรวจใหม่
+                    const valid = c && (!c.code || String(c.code) === String(r.code || ''));
+                    out.push({ slip: sl, row: r, idx: i, check: valid ? c : null });
+                });
+            });
+            out.sort((a, b) => String(b.slip.date || '').localeCompare(String(a.slip.date || '')) || String(b.slip.slipNo || '').localeCompare(String(a.slip.slipNo || '')) || a.idx - b.idx);
+            return out;
+        }
+        function sqcStatusOf(x) { return x.check && x.check.result ? x.check.result : 'pending'; }
+        function sqcFiltered() {
+            const q = ((document.getElementById('sqcSearch') || {}).value || '').trim().toLowerCase();
+            const st = (document.getElementById('sqcStatus') || {}).value || '';
+            const mo = (document.getElementById('sqcMonth') || {}).value || '';
+            return sqcRows().filter(x => (!st || sqcStatusOf(x) === st) && (!mo || String(x.slip.date || '').slice(0, 7) === mo) &&
+                (!q || [x.slip.slipNo, x.slip.mo, x.slip.so, x.slip.requester, x.row.code, spsOrigCodeFor(x.slip, x.row), x.row.colorNo, x.row.location, x.check && x.check.inspector, x.check && x.check.reason].some(v => String(v || '').toLowerCase().includes(q))));
+        }
+        function sqcSet(slipId, idx, field, value) {
+            const sl = spsEnsure().find(x => x.id === slipId); if (!sl || !sl.rows[idx]) return;
+            const id = sqcCheckId(slipId, idx); const list = sqcEnsure();
+            let c = list.find(x => x.id === id);
+            if (!c) { c = { id, slipId, idx, code: String(sl.rows[idx].code || ''), inspector: '', result: '', reason: '', date: '' }; list.push(c); }
+            c.code = String(sl.rows[idx].code || '');
+            if (field === 'result') {
+                c.result = (value === 'pass' || value === 'fail') ? value : '';
+                if (c.result && !c.date) c.date = packTodayKey();
+                if (!c.result) c.date = '';
+                if (c.result && !c.inspector && currentUser && currentUser.displayName) c.inspector = String(currentUser.displayName).replace(/@.*$/, '');
+                if (c.result === 'pass') c.reason = c.reason || '';
+            } else c[field] = String(value || '').trim();
+            sqcPersist(); sqcRender();
+            if (field === 'result' && c.result === 'fail' && !c.reason) showToast('ไม่ผ่าน — กรุณาระบุเหตุผล', 'fa-circle-exclamation', 'text-amber-400');
+        }
+        function sqcToggle() {
+            const b = document.getElementById('sqcBody'), t = document.getElementById('sqcToggleBtn'); if (!b) return;
+            const hide = !b.classList.contains('hidden'); b.classList.toggle('hidden', hide);
+            if (t) t.innerHTML = hide ? '<i class="fa-solid fa-chevron-down"></i> <span>แสดง</span>' : '<i class="fa-solid fa-chevron-up"></i> <span>ซ่อน</span>';
+        }
+        function sqcRender() {
+            const tb = document.getElementById('sqcBodyRows'); if (!tb) return;
+            const all = sqcRows();
+            const ms = document.getElementById('sqcMonth');
+            if (ms) { const cur = ms.value; const months = Array.from(new Set(all.map(x => String(x.slip.date || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))).sort().reverse();
+                ms.innerHTML = '<option value="">ทุกเดือน</option>' + months.map(m => `<option value="${m}">${escapeHtml(formatBucketLabel(m, 'month'))}</option>`).join(''); if (months.includes(cur)) ms.value = cur; }
+            const rows = sqcFiltered();
+            const cnt = { pending: 0, pass: 0, fail: 0 }; all.forEach(x => { cnt[sqcStatusOf(x)]++; });
+            const chip = (l, n, c) => `<span class="px-2 py-1 rounded-lg border text-[11px] font-semibold ${c}">${l} ${n}</span>`;
+            const chips = document.getElementById('sqcChips');
+            if (chips) chips.innerHTML = chip('รอตรวจ', cnt.pending, 'border-amber-200 bg-amber-50 text-amber-700') + chip('ผ่าน', cnt.pass, 'border-emerald-200 bg-emerald-50 text-emerald-700') + chip('ไม่ผ่าน', cnt.fail, 'border-rose-200 bg-rose-50 text-rose-700');
+            const ce = document.getElementById('sqcCount'); if (ce) ce.textContent = all.length ? `(${rows.length}/${all.length} รายการ)` : '';
+            const em = document.getElementById('sqcEmpty'); if (em) em.classList.toggle('hidden', all.length > 0);
+            const tbl = document.getElementById('sqcTable'); if (tbl) tbl.classList.toggle('hidden', all.length === 0);
+            const e = escapeHtml, inp = (x, f, w, ph) => `<input type="text" value="${e((x.check && x.check[f]) || '')}" onchange="sqcSet('${x.slip.id}',${x.idx},'${f}',this.value)" placeholder="${ph || ''}" class="${w} px-1.5 py-1 bg-white border border-slate-200 rounded text-xs">`;
+            tb.innerHTML = rows.map(x => {
+                const st = sqcStatusOf(x), rowCls = st === 'fail' ? 'bg-rose-50/40' : (st === 'pass' ? 'bg-emerald-50/30' : '');
+                const needReason = st === 'fail' && !(x.check && x.check.reason);
+                return `<tr class="${rowCls}" data-sqc-row="${e(x.slip.slipNo || '')}">
+                    <td class="px-2 py-1.5 whitespace-nowrap">${e(spsFmtDate(x.slip.date))}</td><td class="px-2 py-1.5 font-mono text-[11px]">${e(x.slip.slipNo || '')}</td>
+                    <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${e(x.slip.mo || x.slip.so || '-')}${x.slip.mo && x.slip.so ? ' / ' + e(x.slip.so) : ''}</td><td class="px-2 py-1.5">${e(x.slip.requester || '-')}</td>
+                    <td class="px-2 py-1.5 text-center">${e(x.row.colorNo || '-')}</td><td class="px-2 py-1.5 ${x.row.origCode ? '' : 'text-slate-400'}">${e(spsOrigCodeFor(x.slip, x.row) || '-')}</td><td class="px-2 py-1.5 font-semibold text-emerald-700">${e(x.row.code || '-')}</td><td class="px-2 py-1.5">${e(x.row.location || '-')}</td>
+                    <td class="px-2 py-1.5 text-right">${x.row.weight ? spsFmtKg(x.row.weight) : '-'}</td><td class="px-2 py-1.5 text-right">${x.row.lumps ? spsFmtKg(x.row.lumps) : '-'}</td>
+                    <td class="px-2 py-1.5">${inp(x, 'inspector', 'w-24', 'ผู้ตรวจ')}</td>
+                    <td class="px-2 py-1.5 text-center"><select onchange="sqcSet('${x.slip.id}',${x.idx},'result',this.value)" class="px-1.5 py-1 border rounded text-xs font-semibold ${st === 'pass' ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : (st === 'fail' ? 'border-rose-300 text-rose-700 bg-rose-50' : 'border-amber-300 text-amber-700 bg-amber-50')}">
+                        <option value="" ${st === 'pending' ? 'selected' : ''}>รอตรวจ</option><option value="pass" ${st === 'pass' ? 'selected' : ''}>ผ่าน</option><option value="fail" ${st === 'fail' ? 'selected' : ''}>ไม่ผ่าน</option></select></td>
+                    <td class="px-2 py-1.5">${inp(x, 'reason', 'w-44' + (needReason ? ' !border-rose-400' : ''), st === 'fail' ? 'ระบุเหตุผลที่ไม่ผ่าน' : 'เหตุผล')}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap text-slate-500">${e(x.check && x.check.date ? spsFmtDate(x.check.date) : '')}</td></tr>`;
+            }).join('');
+        }
+        function sqcExport() {
+            const rows = sqcFiltered();
+            const lab = { pending: 'รอตรวจ', pass: 'ผ่าน', fail: 'ไม่ผ่าน' };
+            const aoa = [['วันที่เบิก', 'เลขที่ใบเบิก', 'M/O', 'S/O', 'ผู้เบิกไหม Surplus', 'ลำดับสี (ใบสั่งย้อม)', 'Code สีเดิม (ใบสั่งย้อม)', 'Code สี Surplus ที่นำมาใช้แทน', 'ช่องเก็บ', 'น้ำหนัก (กก.)', 'จำนวน', 'ผู้ตรวจ', 'ผลตรวจ', 'เหตุผล', 'วันที่ตรวจ']];
+            rows.forEach(x => aoa.push([x.slip.date || '', x.slip.slipNo || '', x.slip.mo || '', x.slip.so || '', x.slip.requester || '', x.row.colorNo || '', spsOrigCodeFor(x.slip, x.row), x.row.code || '', x.row.location || '', x.row.weight || '', x.row.lumps || '',
+                (x.check && x.check.inspector) || '', lab[sqcStatusOf(x)], (x.check && x.check.reason) || '', (x.check && x.check.date) || '']));
+            downloadExcelFromAoa('QC-ตรวจไหมSurplus.xlsx', 'QC ตรวจไหม Surplus', aoa);
+        }
+
         const SL_META_KEY = 'qc_shared_meta_v1';
         let slMeta = null, slApplying = false, slLastAll = 0;
-        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null } };
+        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null }, surplusQc: { busy: false, again: false, verify: 0, timer: null } };
         function slHashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
         function slStable(v) {
             if (Array.isArray(v)) return '[' + v.map(slStable).join(',') + ']';
@@ -28879,6 +29041,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 rerender: () => { stkRender(); },
                 count: c => c.items.length + ' รายการ, ใบเบิก ' + c.slips.length + ' ใบ',
                 dedupe: slDedupeStock
+            },
+            // 2026-12-11: ใบเบิกไหม SURPLUS (แผนกวางแผน) + ผลตรวจ QC — ให้เครื่อง QC เห็นใบเบิกจากเครื่องวางแผน
+            surplusQc: {
+                label: 'ใบเบิกไหม Surplus และผลตรวจ QC',
+                cols: () => ({ slips: spsEnsure(), checks: sqcEnsure() }),
+                set: c => { surplusSlips = c.slips; surplusQcChecks = c.checks; },
+                save: () => { try { localStorage.setItem(SPS_KEY, JSON.stringify(spsEnsure())); } catch (e) { /* quota */ } sqcSaveLocal(); },
+                rerender: () => { try { spsRenderHistory(); } catch (e) { /* not mounted */ } sqcRender(); },
+                count: c => c.slips.length + ' ใบเบิก, ตรวจแล้ว ' + c.checks.filter(x => x && x.result).length + ' แถว',
+                dedupe: () => { }
             }
         };
         function slStatus(key, text, cls) {
