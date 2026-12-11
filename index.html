@@ -1953,6 +1953,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button onclick="setDyeingKpiTab('summary')" id="dyeingKpiTabSummaryBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                             <i class="fa-solid fa-chart-column"></i> สรุปรายเดือน
                         </button>
+                        <!-- NEW (2026-12-11): "รายงานแผนกย้อม ให้เพิ่มแท๊บ ย้อมเพิ่ม ไหมด่าง แก้ไขสี จำนวนรอบที่แก้ คิดเป็น%ของไหมย้อมทั้งหมดต่อเดือน" -->
+                        <button onclick="setDyeingKpiTab('fix')" id="dyeingKpiTabFixBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-screwdriver-wrench"></i> ย้อมเพิ่ม / ไหมด่าง / แก้สี
+                        </button>
                     </div>
                 </div>
                 <div id="dyeingKpiOrderLogSection" class="space-y-4">
@@ -2024,6 +2028,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
                 <!-- "สรุปรายเดือน" — monthly yarn-usage-by-type summary plus ย้อมเพิ่ม/ขาด/เสีย breakdown,
                      with M/O,S/O text / date-range / month filters. See renderDyeingSummaryTab(). -->
+                <div id="dyeingKpiFixSection" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-screwdriver-wrench mr-2 text-indigo-600"></i> ย้อมเพิ่ม / ไหมด่าง / แก้สี — จำนวนรอบที่แก้ เทียบกับไหมย้อมทั้งหมดต่อเดือน</h3>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="exportDyeingFixMonthly()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> ส่งออกสรุปรายเดือน</button>
+                                <button type="button" onclick="exportDyeingFixDetail()" class="shrink-0 bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> ส่งออกรายการ</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-medium mb-1">ค้นหา M/O, S/O</label>
+                                <input type="text" id="dyeingFixMoSoFilter" oninput="renderDyeingFixTab()" placeholder="เช่น 198/26" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 font-medium mb-1">เดือน</label>
+                                <select id="dyeingFixMonthFilter" onchange="renderDyeingFixTab()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"><option value="">ทุกเดือน</option></select>
+                            </div>
+                            <div class="flex items-end"><button type="button" onclick="resetDyeingFixFilters()" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-medium pb-1.5"><i class="fa-solid fa-rotate-left mr-1"></i> ล้างตัวกรอง</button></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">แยกประเภทจากช่อง Remark ของรายงานย้อม: "ย้อมเพิ่ม" (หรือแถวในแท็บย้อมเพิ่ม) · "ด่าง" = ไหมด่าง · "แก้สี / แก้ไขสี" = แก้สี. 1 แถวในรายงานย้อม = 1 รอบ · % = กก. ของประเภทนั้น ÷ กก. ที่ย้อมทั้งหมดของเดือนเดียวกัน (ตัวเล็ก = % ตามจำนวนรอบ) · ไม่รวมไหมจ้างย้อมภายนอก</p>
+                    </div>
+                    <div id="dyeingFixCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 bg-indigo-50/50 border-b border-slate-100"><h3 class="font-bold text-indigo-900 text-sm"><i class="fa-solid fa-calendar-days mr-2 text-indigo-600"></i> สรุปรายเดือน</h3></div>
+                        <div id="dyeingFixMonthlyTable"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 bg-amber-50/50 border-b border-slate-100"><h3 class="font-bold text-amber-900 text-sm"><i class="fa-solid fa-list mr-2 text-amber-600"></i> รายการที่ย้อมเพิ่ม / ไหมด่าง / แก้สี</h3></div>
+                        <div id="dyeingFixDetailTable"></div>
+                    </div>
+                </div>
+
                 <div id="dyeingKpiSummarySection" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
                         <h3 class="font-bold text-slate-800 text-sm mb-3"><i class="fa-solid fa-filter mr-2 text-indigo-600"></i> ตัวกรอง</h3>
@@ -4713,7 +4750,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-166';
+        const APP_BUILD = 'QCDashboard-167';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -8733,18 +8770,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     const colorKey = normalizeDyeColorCodeKey(r.colorCode);
                     if (!colorKey) return; // nothing to key this batch's dyeing to
                     const isExtraRow = /ย้อมเพิ่ม/.test(r.remark || '');
+                    // NEW (2026-12-11): แถวที่ Remark เป็น "แก้สี/แก้ไขสี" หรือ "ด่าง" แยกกลุ่มของตัวเอง (ไม่รวมกับแถวย้อมปกติของสีเดียวกัน)
+                    // เพื่อให้แท็บ "ย้อมเพิ่ม/ไหมด่าง/แก้สี" นับ นน. และจำนวนรอบที่แก้ได้ถูกต้อง
+                    const isFixRow = /แก้\s*(ไข)?\s*สี/.test(r.remark || '');
+                    const isStreakyRow = /ด่าง/.test(r.remark || '');
                     const monthKey = String(r.dateKey || '').slice(0, 7); // "YYYY-MM"
                     // NEW (2026-10-08): แถวไหมจ้างย้อม (r.ext) แยกกลุ่ม/คีย์นำเข้าตามเลขที่ใบ — ไม่ปนกับแถวย้อมในบริษัทของสีเดียวกันในเดือนเดียวกัน
                     const extTag = r.ext ? `|EXT:${r.ext.slipNo}` : '';
-                    const gKey = `${colorKey}|${isExtraRow ? 1 : 0}|${monthKey}${extTag}`;
+                    const fixTag = (isFixRow ? '|FIX' : '') + (isStreakyRow ? '|STK' : '');
+                    const gKey = `${colorKey}|${isExtraRow ? 1 : 0}|${monthKey}${fixTag}${extTag}`;
                     if (!colorGroups[gKey]) {
                         colorGroups[gKey] = {
-                            ext: r.ext || null, extTag, colorKey, isExtra: isExtraRow, monthKey, colorNo: '', colorCode: '', yarnType: '',
+                            ext: r.ext || null, extTag: fixTag + extTag, colorKey, isExtra: isExtraRow, isFix: isFixRow, isStreaky: isStreakyRow, rounds: 0, monthKey, colorNo: '', colorCode: '', yarnType: '',
                             lotNo: '', hang: '', dyeTubNo: '', batchNos: [], extraRemarks: [], dates: [],
                             kg: 0, requisitionKg: null, orderKg: null
                         };
                     }
                     const g = colorGroups[gKey];
+                    g.rounds += 1; // 1 แถวในรายงาน Excel = 1 รอบย้อม
                     if (r.colorNo) g.colorNo = r.colorNo;
                     if (r.colorCode) g.colorCode = r.colorCode;
                     if (r.yarnType) g.yarnType = r.yarnType;
@@ -8795,7 +8838,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     let idx = log.findIndex((row, i) => row && row._importKey === importKey && !usedThisRound.has(i));
                     if (idx === -1 && !g.ext) {
                         idx = log.findIndex((row, i) => row && !usedThisRound.has(i) && !row._importKey &&
-                            !!row.isExtra === g.isExtra && normalizeDyeColorCodeKey(row.colorCode) === g.colorKey && !row.actualDate);
+                            !!row.isExtra === g.isExtra && !g.isFix && !g.isStreaky && normalizeDyeColorCodeKey(row.colorCode) === g.colorKey && !row.actualDate);
                     }
                     if (idx !== -1) {
                         const row = log[idx];
@@ -8806,6 +8849,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         row.hang = g.hang || row.hang || '';
                         row.dyeTubNo = g.dyeTubNo || row.dyeTubNo || '';
                         row.isExtra = g.isExtra;
+                        row.rounds = g.rounds;
                         row.actualTransferKg = g.kg;
                         if (hasRequisitionKg) { row.requisitionKg = g.requisitionKg; delete row.reqAuto; }
                         else if (autoReq !== null && (row.reqAuto || !(Number(row.requisitionKg) > 0))) { row.requisitionKg = autoReq; row.reqAuto = true; }
@@ -8826,7 +8870,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             requisitionKg: hasRequisitionKg ? g.requisitionKg : (autoReq !== null ? autoReq : 0), actualTransferKg: g.kg,
                             ...(autoReq !== null && !hasRequisitionKg ? { reqAuto: true } : {}),
                             plannedDate: '', actualDate, dueDate: order.dueDate || '',
-                            hang: g.hang || '', remark: mergedRemark, _importKey: importKey,
+                            hang: g.hang || '', remark: mergedRemark, _importKey: importKey, rounds: g.rounds,
                             ...(g.ext ? { vendor: g.ext.vendor, slipNo: g.ext.slipNo } : {}),
                             isDamaged: false // no source in the Excel report — stays a manual flag, see toggleDyeOrderLogDamaged()
                         });
@@ -25622,7 +25666,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function isOutsourcedDyeRow(item) { return !!(item && typeof item === 'object' && (item.vendor || item.slipNo)); }
 
         function setDyeingKpiTab(tab) {
-            currentDyeingKpiTab = (tab === 'extra' || tab === 'summary' || tab === 'external' || tab === 'internal') ? tab : 'regular';
+            currentDyeingKpiTab = (tab === 'extra' || tab === 'summary' || tab === 'fix' || tab === 'external' || tab === 'internal') ? tab : 'regular';
             const activeCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
             const inactiveCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
             document.getElementById('dyeingKpiTabRegularBtn').className = currentDyeingKpiTab === 'regular' ? activeCls : inactiveCls;
@@ -25633,11 +25677,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (externalBtn) externalBtn.className = currentDyeingKpiTab === 'external' ? activeCls : inactiveCls;
             const internalBtn = document.getElementById('dyeingKpiTabInternalBtn');
             if (internalBtn) internalBtn.className = currentDyeingKpiTab === 'internal' ? activeCls : inactiveCls;
+            const fixBtn = document.getElementById('dyeingKpiTabFixBtn');
+            if (fixBtn) fixBtn.className = currentDyeingKpiTab === 'fix' ? activeCls : inactiveCls;
 
             const orderLogSection = document.getElementById('dyeingKpiOrderLogSection');
             const summarySection = document.getElementById('dyeingKpiSummarySection');
-            if (orderLogSection) orderLogSection.classList.toggle('hidden', currentDyeingKpiTab === 'summary');
+            const fixSection = document.getElementById('dyeingKpiFixSection');
+            if (orderLogSection) orderLogSection.classList.toggle('hidden', currentDyeingKpiTab === 'summary' || currentDyeingKpiTab === 'fix');
             if (summarySection) summarySection.classList.toggle('hidden', currentDyeingKpiTab !== 'summary');
+            if (fixSection) fixSection.classList.toggle('hidden', currentDyeingKpiTab !== 'fix');
 
             const titleEl = document.getElementById('dyeingKpiSectionTitle');
             if (titleEl) {
@@ -25654,6 +25702,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ['dyeingKpiMoSoSelect', 'dyeingKpiAddBtn'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = (currentDyeingKpiTab === 'external' || currentDyeingKpiTab === 'internal') ? 'none' : ''; });
             if (currentDyeingKpiTab === 'summary') {
                 renderDyeingSummaryTab();
+            } else if (currentDyeingKpiTab === 'fix') {
+                renderDyeingFixTab();
             } else {
                 renderDyeOrderLogTable();
             }
@@ -25866,6 +25916,172 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
         }
 
+
+        // ============================================================================================
+        // NEW (2026-12-11): แท็บ "ย้อมเพิ่ม / ไหมด่าง / แก้สี" — "รายงานแผนกย้อม ให้เพิ่มแท๊บ ย้อมเพิ่ม ไหมด่าง
+        // แก้ไขสี จำนวนรอบที่แก้ คิดเป็น%ของไหมย้อมทั้งหมดต่อเดือน". ใช้แถว dyeOrderLog (ไม่รวมจ้างย้อมภายนอก)
+        // จัดเดือนตามวันที่ย้อมเสร็จจริง (ไม่มี → วันที่รับ order). 1 แถว = 1 รอบ (แถวที่นำเข้าจาก Excel หลายแถวเป็น
+        // สี/เดือน/ประเภทเดียวกันจะรวมเป็นแถวเดียวและเก็บจำนวนรอบไว้ที่ item.rounds).
+        // ============================================================================================
+        function dyeFixFlags(item) {
+            const remark = String((item && item.remark) || '');
+            return {
+                extra: !!(item && item.isExtra) || /ย้อมเพิ่ม/.test(remark),
+                streaky: /ด่าง/.test(remark),
+                fix: /แก้\s*(ไข)?\s*สี/.test(remark)
+            };
+        }
+        function dyeFixRounds(item) { return Math.max(1, Math.round(Number(item && item.rounds) || 1)); }
+        function dyeFixItemDate(item) { return item.actualDate || item.orderDate || ''; }
+        function dyeFixPct(part, total) { return total > 0 ? (part / total * 100) : 0; }
+        function dyeFixRowsAll() {
+            const out = [];
+            productionOrders.forEach(order => {
+                const log = Array.isArray((order.dyeing || {}).dyeOrderLog) ? order.dyeing.dyeOrderLog : [];
+                log.forEach(item => {
+                    if (!item || isOutsourcedDyeRow(item)) return;
+                    const monthKey = bucketKeyForDate(dyeFixItemDate(item), 'month');
+                    if (!monthKey) return;
+                    out.push({ order, item, monthKey, kg: Number(item.actualTransferKg) || 0, rounds: dyeFixRounds(item), flags: dyeFixFlags(item) });
+                });
+            });
+            return out;
+        }
+        // คืนข้อมูลสรุปรายเดือน + รายการ (ตามตัวกรอง) — ใช้ทั้งหน้าจอและส่งออก Excel
+        function dyeFixCompute() {
+            const needle = ((document.getElementById('dyeingFixMoSoFilter') || {}).value || '').trim().toLowerCase();
+            const monthSel = (document.getElementById('dyeingFixMonthFilter') || {}).value || '';
+            const all = dyeFixRowsAll();
+            const rows = all.filter(r => (!needle || String(r.order.moSo || '').toLowerCase().includes(needle)) && (!monthSel || r.monthKey === monthSel));
+            const blank = () => ({ rounds: 0, kg: 0 });
+            const byMonth = {};
+            rows.forEach(r => {
+                const m = byMonth[r.monthKey] || (byMonth[r.monthKey] = { monthKey: r.monthKey, total: blank(), extra: blank(), streaky: blank(), fix: blank(), any: blank() });
+                m.total.rounds += r.rounds; m.total.kg += r.kg;
+                ['extra', 'streaky', 'fix'].forEach(k => { if (r.flags[k]) { m[k].rounds += r.rounds; m[k].kg += r.kg; } });
+                if (r.flags.extra || r.flags.streaky || r.flags.fix) { m.any.rounds += r.rounds; m.any.kg += r.kg; }
+            });
+            const months = Object.values(byMonth).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+            const grand = { total: blank(), extra: blank(), streaky: blank(), fix: blank(), any: blank() };
+            months.forEach(m => Object.keys(grand).forEach(k => { grand[k].rounds += m[k].rounds; grand[k].kg += m[k].kg; }));
+            const detail = rows.filter(r => r.flags.extra || r.flags.streaky || r.flags.fix)
+                .sort((a, b) => dyeFixItemDate(b.item).localeCompare(dyeFixItemDate(a.item)));
+            return { all, rows, months, grand, detail };
+        }
+        function resetDyeingFixFilters() {
+            ['dyeingFixMoSoFilter', 'dyeingFixMonthFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            renderDyeingFixTab();
+        }
+        function renderDyeingFixTab() {
+            if (!document.getElementById('dyeingKpiFixSection')) return;
+            const monthSelect = document.getElementById('dyeingFixMonthFilter');
+            if (monthSelect) {
+                const cur = monthSelect.value;
+                const ms = Array.from(new Set(dyeFixRowsAll().map(r => r.monthKey))).sort().reverse();
+                monthSelect.innerHTML = '<option value="">ทุกเดือน</option>' + ms.map(m => `<option value="${m}">${escapeHtml(formatBucketLabel(m, 'month'))}</option>`).join('');
+                if (ms.includes(cur)) monthSelect.value = cur;
+            }
+            const { months, grand, detail } = dyeFixCompute();
+            const f2 = n => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const pctTxt = n => n.toFixed(2) + '%';
+
+            const card = (label, icon, cls, g) => `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4" data-fix-card="${escapeHtml(label)}">
+                    <p class="text-[11px] text-slate-500 font-medium mb-1"><i class="fa-solid ${icon} mr-1.5 ${cls}"></i> ${label}</p>
+                    <p class="text-2xl font-bold ${cls}">${g.rounds} <span class="text-xs font-medium text-slate-400">รอบ</span></p>
+                    <p class="text-xs text-slate-500 mt-0.5">${f2(g.kg)} กก. · <b>${pctTxt(dyeFixPct(g.kg, grandTotalKg))}</b> ของไหมย้อมทั้งหมด</p>
+                    <p class="text-[10px] text-slate-400">${pctTxt(dyeFixPct(g.rounds, grandTotalRounds))} ของจำนวนรอบทั้งหมด</p>
+                </div>`;
+            const grandTotalKg = grand.total.kg, grandTotalRounds = grand.total.rounds;
+            const cardsEl = document.getElementById('dyeingFixCards');
+            if (cardsEl) cardsEl.innerHTML =
+                card('ย้อมเพิ่ม', 'fa-droplet-slash', 'text-violet-600', grand.extra) +
+                card('ไหมด่าง', 'fa-water', 'text-rose-600', grand.streaky) +
+                card('แก้สี', 'fa-palette', 'text-amber-600', grand.fix) +
+                card('รวมที่ต้องแก้ (ไม่นับซ้ำ)', 'fa-screwdriver-wrench', 'text-indigo-700', grand.any);
+
+            const tbl = document.getElementById('dyeingFixMonthlyTable');
+            if (tbl) {
+                if (months.length === 0) {
+                    tbl.innerHTML = '<p class="text-[11px] text-slate-400 py-6 text-center">ยังไม่มีข้อมูลบันทึกสั่งย้อมที่มีวันที่</p>';
+                } else {
+                    const grpCells = (g, t, cls) => `
+                        <td class="px-2 py-1.5 text-right ${g.rounds ? '' : 'text-slate-300'}">${g.rounds || '-'}</td>
+                        <td class="px-2 py-1.5 text-right ${g.kg ? '' : 'text-slate-300'}">${g.kg ? f2(g.kg) : '-'}</td>
+                        <td class="px-2 py-1.5 text-right ${g.rounds ? 'font-semibold ' + cls : 'text-slate-300'}">${g.rounds ? pctTxt(dyeFixPct(g.kg, t.kg)) : '-'}<div class="text-[10px] font-normal text-slate-400">${g.rounds ? pctTxt(dyeFixPct(g.rounds, t.rounds)) : ''}</div></td>`;
+                    const bodyRow = (label, m, bold) => `
+                        <tr class="${bold ? 'border-t-2 border-slate-300 bg-slate-50 font-semibold' : 'hover:bg-slate-50/80'}" ${bold ? '' : `data-fix-month="${escapeHtml(m.monthKey)}"`}>
+                            <td class="px-2 py-1.5 whitespace-nowrap ${bold ? '' : 'font-semibold text-indigo-700'}">${label}</td>
+                            <td class="px-2 py-1.5 text-right">${m.total.rounds}</td>
+                            <td class="px-2 py-1.5 text-right">${f2(m.total.kg)}</td>
+                            ${grpCells(m.extra, m.total, 'text-violet-700')}${grpCells(m.streaky, m.total, 'text-rose-700')}${grpCells(m.fix, m.total, 'text-amber-700')}${grpCells(m.any, m.total, 'text-indigo-700')}
+                        </tr>`;
+                    tbl.innerHTML = `
+                        <div class="overflow-x-auto"><table class="w-full text-xs" id="dyeingFixMonthTable">
+                            <thead class="bg-slate-50 text-slate-500 text-[10px]">
+                                <tr>
+                                    <th rowspan="2" class="px-2 py-2 text-left align-bottom">เดือน</th>
+                                    <th colspan="2" class="px-2 py-1 text-center border-l border-slate-200">ไหมย้อมทั้งหมด</th>
+                                    <th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-violet-700">ย้อมเพิ่ม</th>
+                                    <th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-rose-700">ไหมด่าง</th>
+                                    <th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-amber-700">แก้สี</th>
+                                    <th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-indigo-700">รวมที่ต้องแก้</th>
+                                </tr>
+                                <tr class="text-right">
+                                    ${'<th class="px-2 py-1 border-l border-slate-200">รอบ</th><th class="px-2 py-1">กก.</th>'}
+                                    ${['', '', '', ''].map(() => '<th class="px-2 py-1 border-l border-slate-200">รอบ</th><th class="px-2 py-1">กก.</th><th class="px-2 py-1">% กก.<div class="font-normal">(% รอบ)</div></th>').join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${months.map(m => bodyRow(escapeHtml(formatBucketLabel(m.monthKey, 'month')), m, false)).join('')}
+                                ${months.length > 1 ? bodyRow('รวมทุกเดือน', grand, true) : ''}
+                            </tbody>
+                        </table></div>`;
+                }
+            }
+
+            const det = document.getElementById('dyeingFixDetailTable');
+            if (det) {
+                if (detail.length === 0) {
+                    det.innerHTML = '<p class="text-[11px] text-slate-400 py-6 text-center">ไม่มีรายการย้อมเพิ่ม / ไหมด่าง / แก้สี — ใส่คำว่า "แก้สี" "ด่าง" หรือ "ย้อมเพิ่ม" ในช่อง Remark ของรายงานย้อม แล้วนำเข้า หรือพิมพ์ในช่องหมายเหตุของบันทึกสั่งย้อม</p>';
+                } else {
+                    const badge = (t, cls) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${t}</span>`;
+                    det.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[10px]"><tr>
+                        <th class="px-2 py-2 text-left">วันที่</th><th class="px-2 py-2 text-left">M/O,S/O</th><th class="px-2 py-2 text-left">รหัสสี</th><th class="px-2 py-2 text-left">ชนิดไหม</th>
+                        <th class="px-2 py-2 text-left">ประเภท</th><th class="px-2 py-2 text-right">รอบ</th><th class="px-2 py-2 text-right">นน.โอนจริง (กก.)</th><th class="px-2 py-2 text-left">Remark</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">${detail.map(r => `<tr class="hover:bg-slate-50/80">
+                            <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(normalizeDateString(dyeFixItemDate(r.item)) || '-')}</td>
+                            <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.order.moSo || '-')}</td>
+                            <td class="px-2 py-1.5 font-mono">${escapeHtml(r.item.colorCode || '-')}</td>
+                            <td class="px-2 py-1.5">${escapeHtml(yarnGroupLabel(r.item.yarnType))}</td>
+                            <td class="px-2 py-1.5 space-x-1 whitespace-nowrap">${r.flags.extra ? badge('ย้อมเพิ่ม', 'bg-violet-50 text-violet-700') : ''}${r.flags.streaky ? badge('ไหมด่าง', 'bg-rose-50 text-rose-700') : ''}${r.flags.fix ? badge('แก้สี', 'bg-amber-50 text-amber-700') : ''}</td>
+                            <td class="px-2 py-1.5 text-right">${r.rounds}</td>
+                            <td class="px-2 py-1.5 text-right">${r.kg.toFixed(2)}</td>
+                            <td class="px-2 py-1.5 text-slate-500">${escapeHtml(r.item.remark || '')}</td></tr>`).join('')}</tbody></table></div>`;
+                }
+            }
+        }
+        function exportDyeingFixMonthly() {
+            const { months, grand } = dyeFixCompute();
+            const head = ['เดือน', 'ไหมย้อมทั้งหมด (รอบ)', 'ไหมย้อมทั้งหมด (กก.)'];
+            [['ย้อมเพิ่ม'], ['ไหมด่าง'], ['แก้สี'], ['รวมที่ต้องแก้']].forEach(([n]) => head.push(`${n} (รอบ)`, `${n} (กก.)`, `${n} % กก. ของไหมย้อมทั้งหมด`, `${n} % รอบ`));
+            const line = (label, m) => {
+                const r = [label, m.total.rounds, Number(m.total.kg.toFixed(3))];
+                ['extra', 'streaky', 'fix', 'any'].forEach(k => r.push(m[k].rounds, Number(m[k].kg.toFixed(3)), Number(dyeFixPct(m[k].kg, m.total.kg).toFixed(2)), Number(dyeFixPct(m[k].rounds, m.total.rounds).toFixed(2))));
+                return r;
+            };
+            const aoa = [head, ...months.slice().reverse().map(m => line(formatBucketLabel(m.monthKey, 'month'), m))];
+            if (months.length > 1) aoa.push(line('รวมทุกเดือน', grand));
+            downloadExcelFromAoa('ย้อมเพิ่ม-ไหมด่าง-แก้สี-รายเดือน.xlsx', 'สรุปรายเดือน', aoa);
+        }
+        function exportDyeingFixDetail() {
+            const { detail } = dyeFixCompute();
+            const aoa = [['วันที่', 'M/O,S/O', 'รหัสสี', 'ชนิดไหม', 'ประเภท', 'รอบ', 'นน.โอนจริง (กก.)', 'Remark']];
+            detail.forEach(r => aoa.push([normalizeDateString(dyeFixItemDate(r.item)) || '', r.order.moSo || '', r.item.colorCode || '', yarnGroupLabel(r.item.yarnType),
+                [r.flags.extra ? 'ย้อมเพิ่ม' : '', r.flags.streaky ? 'ไหมด่าง' : '', r.flags.fix ? 'แก้สี' : ''].filter(Boolean).join(', '), r.rounds, r.kg, r.item.remark || '']));
+            downloadExcelFromAoa('ย้อมเพิ่ม-ไหมด่าง-แก้สี-รายการ.xlsx', 'รายการ', aoa);
+        }
+
         let dyeingKpiPeriodGranularity = 'month';
         function setDyeingKpiPeriod(value) {
             dyeingKpiPeriodGranularity = (value === 'day' || value === 'year') ? value : 'month';
@@ -26071,6 +26287,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // adding/removing a row, toggling ย้อมเสีย) even while that tab isn't the one showing —
             // cheap (it's just an array scan) and means switching to it never shows stale numbers.
             if (document.getElementById('dyeingKpiSummarySection')) renderDyeingSummaryTab();
+            if (currentDyeingKpiTab === 'fix') renderDyeingFixTab();
         }
 
         // ============================================================================================
@@ -26561,6 +26778,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // Keep "สรุปรายเดือน" (ย้อมขาด depends on requisitionKg/actualTransferKg, the yarn table on
             // every field) in sync without redrawing the order-log table itself on every edit.
             if (document.getElementById('dyeingKpiSummarySection')) renderDyeingSummaryTab();
+            if (currentDyeingKpiTab === 'fix') renderDyeingFixTab();
             // NEW (2026-10-02): a manual edit to kg/color fields can be what finally completes the plan
             // (not just an Excel import) — check every edit for auto-transfer-to-weaving.
             if (['orderKg', 'requisitionKg', 'actualTransferKg', 'colorCode'].includes(field) && checkAndAutoTransferDyeingIfComplete(orderIndex)) {
@@ -26591,6 +26809,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             item.isDamaged = !item.isDamaged;
             persistOrderChange(order);
             if (document.getElementById('dyeingKpiSummarySection')) renderDyeingSummaryTab();
+            if (currentDyeingKpiTab === 'fix') renderDyeingFixTab();
         }
 
         // ============================================================================================
