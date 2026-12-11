@@ -2434,6 +2434,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button onclick="setFinishingKpiTab('pack')" id="finishingKpiTabPackBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                             <i class="fa-solid fa-box-open"></i> รายการใช้วัสดุหีบห่อ
                         </button>
+                        <button onclick="setFinishingKpiTab('monthly')" id="finishingKpiTabMonthlyBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-chart-column"></i> ตร.ม./เดือน เทียบเกรด
+                        </button>
                     </div>
                 </div>
 
@@ -2546,6 +2549,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         </div>
                         <div id="packPeriodSummary" class="p-3 border-b border-slate-100"></div>
                         <div id="packSplitContainer"></div>
+                    </div>
+                </div>
+
+                <!-- NEW (2026-12-11): รายงานการตกแต่ง ตร.ม./เดือน แยกเกรด A–X เทียบมาตรฐานเกรดแผนกแต่ง (PLANNING_WS_FINISHING_INFO)
+                     ข้อมูลจาก order.finishing.efficiencyLog[] (บันทึกการแต่งรายวัน) — ดู finMrRender() -->
+                <div id="finishingKpiMonthlySection" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 bg-fuchsia-50/60 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <h3 class="font-bold text-fuchsia-900 text-sm"><i class="fa-solid fa-chart-column mr-2 text-fuchsia-600"></i> รายงานการตกแต่ง — ตร.ม. ต่อเดือน เทียบเกรดแผนกแต่ง</h3>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="finMrYear" onchange="finMrRender()" class="text-xs px-2 py-1.5 bg-white border border-slate-200 rounded-lg"></select>
+                                <button type="button" onclick="finMrExport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition"><i class="fa-solid fa-file-excel mr-1"></i>Export Excel</button>
+                            </div>
+                        </div>
+                        <p class="px-4 pt-3 text-[11px] text-slate-400 leading-relaxed">ตร.ม. = พื้นที่ที่แต่งได้ตามบันทึกการแต่งรายวัน (แยกตามเกรดที่เลือกในแต่ละรายการ) · ประสิทธิภาพ = ตร.ม. ÷ (คน×ชม.) · % เทียบเกรด = ประสิทธิภาพจริง ÷ เป้าของเกรด (A 1.00 / B 0.75 / C 0.50 / D 0.40 / E 0.16 / X 0.10 ตร.ม./คน/ชม.) — ต่ำกว่า 90% แสดงสีแดง</p>
+                        <div id="finMrBody" class="p-4 space-y-4"></div>
                     </div>
                 </div>
 
@@ -4827,7 +4846,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-174';
+        const APP_BUILD = 'QCDashboard-175';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -27213,20 +27232,170 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderFinishingEfficiencyTable();
             renderGlueUsageTable();
             packPopulateMoOptions(); packRenderTable(); packUpdateSlipPreview();   // 2026-11-27: รายการใช้วัสดุหีบห่อ
+            finMrRender();   // 2026-12-11: ตร.ม./เดือน เทียบเกรด
         }
 
         function setFinishingKpiTab(tab) {
-            currentFinishingKpiTab = (tab === 'glue' || tab === 'pack') ? tab : 'efficiency';
+            currentFinishingKpiTab = (tab === 'glue' || tab === 'pack' || tab === 'monthly') ? tab : 'efficiency';
             const activeCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
             const inactiveCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
-            [['efficiency', 'finishingKpiTabEfficiencyBtn', 'finishingKpiEfficiencySection'], ['glue', 'finishingKpiTabGlueBtn', 'finishingKpiGlueSection'], ['pack', 'finishingKpiTabPackBtn', 'finishingKpiPackSection']].forEach(([k, btn, sec]) => {
+            [['efficiency', 'finishingKpiTabEfficiencyBtn', 'finishingKpiEfficiencySection'], ['glue', 'finishingKpiTabGlueBtn', 'finishingKpiGlueSection'], ['pack', 'finishingKpiTabPackBtn', 'finishingKpiPackSection'], ['monthly', 'finishingKpiTabMonthlyBtn', 'finishingKpiMonthlySection']].forEach(([k, btn, sec]) => {
                 const b = document.getElementById(btn), c = document.getElementById(sec);
                 if (b) b.className = currentFinishingKpiTab === k ? activeCls : inactiveCls;
                 if (c) c.classList.toggle('hidden', currentFinishingKpiTab !== k);
             });
             if (currentFinishingKpiTab === 'pack') { packPopulateMoOptions(); packRenderTable(); packUpdateSlipPreview(); }
+            if (currentFinishingKpiTab === 'monthly') finMrRender();
             // เปิดแท็บนี้จากที่อื่น (เช่น ปุ่มแก้ไขใบเบิก) ให้สลับมาที่ KPI ของแผนกตกแต่งด้วย
             if (typeof deptKpiActiveSubTab !== 'undefined' && (boardDepartmentFilter !== 'finishing' || deptKpiActiveSubTab.finishing !== 'kpi')) setDeptKpiSubTab('finishing', 'kpi');
+        }
+
+
+        // =========================================================================================
+        // NEW (2026-12-11): รายงานการตกแต่ง "ตร.ม./เดือน เทียบเกรดแผนกแต่ง" + สรุปเดือนนี้/รายการล่าสุดบนบอร์ดงานแต่ง
+        // ข้อมูล = order.finishing.efficiencyLog[] ทุก M/O (บันทึกการแต่งรายวัน + รายการ KPI เดิม)
+        //   ตร.ม. = areaSqm; คน×ชม. = staffHours (ไม่มี → จำนวนพนักงาน × เวลา); เกรด = it.grade (A–X) ไม่ระบุ → "ไม่ระบุ"
+        //   ประสิทธิภาพ = ตร.ม./(คน×ชม.); % เทียบเกรด = ประสิทธิภาพ ÷ เป้าเกรด (PLANNING_WS_FINISHING_INFO[g].target)
+        //   รวมทุกเกรดในเดือน: % = Σตร.ม. ÷ Σ(คน×ชม. × เป้าเกรด) เฉพาะรายการที่มีเกรดและมีคน×ชม.
+        // =========================================================================================
+        const FIN_MR_GRADES = ['A', 'B', 'C', 'D', 'E', 'X'];
+        function finMrEntries() {
+            const out = [];
+            productionOrders.forEach((o, oi) => {
+                const L = (o.finishing || {}).efficiencyLog;
+                if (!Array.isArray(L)) return;
+                L.forEach((it, ii) => {
+                    if (!it) return;
+                    const date = normalizeDateString(it.date);
+                    const month = bucketKeyForDate(it.date, 'month');
+                    const sqm = Number(it.areaSqm) || 0;
+                    if (!month || sqm <= 0) return;
+                    const staffHours = Number(it.staffHours) || ((Array.isArray(it.employees) ? it.employees.length : 0) * (Number(it.hours) || 0));
+                    const g = String(it.grade || '').trim().toUpperCase();
+                    out.push({ order: o, orderIndex: oi, itemIndex: ii, item: it, moSo: o.moSo, date, month, grade: PLANNING_WS_FINISHING_INFO[g] ? g : '', sqm, staffHours });
+                });
+            });
+            return out;
+        }
+        function finMrBlank() { return { sqm: 0, sh: 0, n: 0, days: new Set(), shG: 0, sqmG: 0, expected: 0 }; }
+        function finMrAdd(a, e) {
+            a.sqm += e.sqm; a.sh += e.staffHours; a.n += 1; if (e.date) a.days.add(e.date);
+            const tgt = e.grade ? PLANNING_WS_FINISHING_INFO[e.grade].target : 0;
+            if (tgt && e.staffHours > 0) { a.sqmG += e.sqm; a.shG += e.staffHours; a.expected += e.staffHours * tgt; }
+        }
+        function finMrPct(a) { return a && a.expected > 0 ? Math.round(a.sqmG / a.expected * 1000) / 10 : null; }
+        function finMrAgg(entries) {
+            const months = {};
+            entries.forEach(e => {
+                const m = months[e.month] || (months[e.month] = { total: finMrBlank(), g: {} });
+                finMrAdd(m.total, e);
+                const k = e.grade || '-';
+                finMrAdd(m.g[k] || (m.g[k] = finMrBlank()), e);
+            });
+            return months;
+        }
+        function finMrPctCell(p) {
+            return p === null ? '<span class="text-slate-300">-</span>' : `<span class="font-bold ${p < 90 ? 'text-rose-600' : 'text-emerald-700'}">${p}%</span>`;
+        }
+        function finMrFmt(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function finMrFmtEff(a) { return a && a.sh > 0 ? (a.sqm / a.sh).toFixed(4) : '-'; }
+        function finMrYear() {
+            const sel = document.getElementById('finMrYear'); return sel ? sel.value : '';
+        }
+        function finMrBuild(year) {
+            const all = finMrEntries();
+            const years = Array.from(new Set(all.map(e => e.month.slice(0, 4)))).sort();
+            const cur = String(new Date().getFullYear());
+            const y = year && years.includes(year) ? year : (years.includes(cur) ? cur : (years[years.length - 1] || cur));
+            const entries = all.filter(e => e.month.slice(0, 4) === y);
+            return { all, years, year: y, entries, months: finMrAgg(entries) };
+        }
+        function finMrRender() {
+            const body = document.getElementById('finMrBody'); if (!body) return;
+            const sel = document.getElementById('finMrYear');
+            const d = finMrBuild(sel ? sel.value : '');
+            if (sel) { sel.innerHTML = (d.years.length ? d.years : [d.year]).map(y => `<option value="${y}"${y === d.year ? ' selected' : ''}>ปี ${y}</option>`).join(''); sel.value = d.year; }
+            const keys = Object.keys(d.months).sort();
+            if (!keys.length) { body.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">ยังไม่มีบันทึกการแต่งในปีนี้ — บันทึกที่ "บันทึกการแต่งรายวัน"</p>'; return; }
+            const th = 'px-2 py-2 text-right', tdc = 'px-2 py-1.5 text-right';
+            // ตาราง 1: ตร.ม. ต่อเดือน แยกเกรด
+            const gradeCols = FIN_MR_GRADES.concat(['-']);
+            const colTot = {}; gradeCols.forEach(g => { colTot[g] = 0; }); const grand = finMrBlank();
+            const rows1 = keys.map(k => {
+                const m = d.months[k];
+                gradeCols.forEach(g => { colTot[g] += (m.g[g] ? m.g[g].sqm : 0); });
+                grand.sqm += m.total.sqm; grand.sh += m.total.sh; grand.n += m.total.n; m.total.days.forEach(x => grand.days.add(x));
+                grand.sqmG += m.total.sqmG; grand.shG += m.total.shG; grand.expected += m.total.expected;
+                return `<tr class="border-t border-slate-100"><td class="px-2 py-1.5 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(formatBucketLabel(k, 'month'))}</td>${gradeCols.map(g => `<td class="${tdc} ${m.g[g] ? '' : 'text-slate-300'}">${m.g[g] ? finMrFmt(m.g[g].sqm) : '-'}</td>`).join('')}<td class="${tdc} font-bold text-fuchsia-700">${finMrFmt(m.total.sqm)}</td><td class="${tdc}">${m.total.days.size}</td><td class="${tdc}">${finMrFmt(m.total.sh)}</td><td class="${tdc}">${finMrFmtEff(m.total)}</td><td class="${tdc}">${finMrPctCell(finMrPct(m.total))}</td></tr>`;
+            }).join('');
+            const totalRow = `<tr class="border-t-2 border-slate-300 bg-slate-50 font-bold"><td class="px-2 py-1.5">รวมปี ${d.year}</td>${gradeCols.map(g => `<td class="${tdc}">${colTot[g] ? finMrFmt(colTot[g]) : '-'}</td>`).join('')}<td class="${tdc} text-fuchsia-700">${finMrFmt(grand.sqm)}</td><td class="${tdc}">${grand.days.size}</td><td class="${tdc}">${finMrFmt(grand.sh)}</td><td class="${tdc}">${finMrFmtEff(grand)}</td><td class="${tdc}">${finMrPctCell(finMrPct(grand))}</td></tr>`;
+            const t1 = `<div><h4 class="text-xs font-bold text-slate-600 mb-1.5"><i class="fa-solid fa-table mr-1 text-fuchsia-500"></i>1) พื้นที่ที่แต่งได้ (ตร.ม.) ต่อเดือน แยกตามเกรด</h4>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-2 py-2 text-left">เดือน</th>${FIN_MR_GRADES.map(g => `<th class="${th}" title="${escapeHtml(PLANNING_WS_FINISHING_INFO[g].note)} (เป้า ${PLANNING_WS_FINISHING_INFO[g].target})">เกรด ${g}</th>`).join('')}<th class="${th}">ไม่ระบุเกรด</th><th class="${th}">รวม (ตร.ม.)</th><th class="${th}">วันที่แต่ง</th><th class="${th}">คน×ชม.</th><th class="${th}">ตร.ม./คน/ชม.</th><th class="${th}">% เทียบเกรด</th></tr></thead><tbody>${rows1}${totalRow}</tbody></table></div></div>`;
+            // ตาราง 2: รายละเอียดเดือน × เกรด เทียบเป้า
+            const rows2 = [];
+            keys.forEach(k => {
+                const m = d.months[k];
+                gradeCols.filter(g => m.g[g]).forEach((g, i) => {
+                    const a = m.g[g], tgt = g !== '-' ? PLANNING_WS_FINISHING_INFO[g].target : null;
+                    const eff = a.sh > 0 ? a.sqm / a.sh : null;
+                    const p = (tgt && eff !== null) ? Math.round(eff / tgt * 1000) / 10 : null;
+                    rows2.push(`<tr class="border-t border-slate-100"><td class="px-2 py-1.5 whitespace-nowrap ${i ? 'text-slate-300' : 'font-semibold text-slate-700'}">${escapeHtml(formatBucketLabel(k, 'month'))}</td><td class="px-2 py-1.5"><span class="font-bold">${g === '-' ? 'ไม่ระบุ' : g}</span>${g !== '-' ? `<span class="text-[10px] text-slate-400 ml-1">${escapeHtml(PLANNING_WS_FINISHING_INFO[g].note)}</span>` : ''}</td><td class="${tdc}">${a.n}</td><td class="${tdc} font-bold">${finMrFmt(a.sqm)}</td><td class="${tdc}">${finMrFmt(a.sh)}</td><td class="${tdc}">${eff === null ? '-' : eff.toFixed(4)}</td><td class="${tdc}">${tgt === null ? '-' : tgt.toFixed(2)}</td><td class="${tdc}">${tgt !== null && eff !== null ? finMrFmt(a.sh * tgt) : '-'}</td><td class="${tdc}">${finMrPctCell(p)}</td></tr>`);
+                });
+            });
+            const t2 = `<div><h4 class="text-xs font-bold text-slate-600 mb-1.5"><i class="fa-solid fa-scale-balanced mr-1 text-fuchsia-500"></i>2) เปรียบเทียบกับมาตรฐานเกรดแผนกแต่ง (ต่อเดือน × เกรด)</h4>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-2 py-2 text-left">เดือน</th><th class="px-2 py-2 text-left">เกรด</th><th class="${th}">รายการ</th><th class="${th}">ตร.ม.ที่แต่งได้</th><th class="${th}">คน×ชม.</th><th class="${th}">ตร.ม./คน/ชม. จริง</th><th class="${th}">เป้าเกรด</th><th class="${th}">ตร.ม.ที่ควรได้ตามเกรด</th><th class="${th}">% เทียบเกรด</th></tr></thead><tbody>${rows2.join('')}</tbody></table></div></div>`;
+            body.innerHTML = t1 + t2;
+        }
+        function finMrExport() {
+            const d = finMrBuild(finMrYear());
+            const keys = Object.keys(d.months).sort();
+            if (!keys.length) { showToast('ไม่มีข้อมูลการตกแต่งในปีนี้', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            const gradeCols = FIN_MR_GRADES.concat(['-']);
+            const aoa = [[`รายงานการตกแต่ง ตร.ม./เดือน เทียบเกรด ปี ${d.year}`], [],
+                ['เดือน', ...FIN_MR_GRADES.map(g => 'เกรด ' + g + ' (ตร.ม.)'), 'ไม่ระบุเกรด (ตร.ม.)', 'รวม (ตร.ม.)', 'วันที่แต่ง', 'คน×ชม.', 'ตร.ม./คน/ชม.', '% เทียบเกรด']];
+            keys.forEach(k => { const m = d.months[k]; const p = finMrPct(m.total);
+                aoa.push([formatBucketLabel(k, 'month'), ...gradeCols.map(g => m.g[g] ? Math.round(m.g[g].sqm * 100) / 100 : ''), Math.round(m.total.sqm * 100) / 100, m.total.days.size, Math.round(m.total.sh * 100) / 100, m.total.sh > 0 ? Math.round(m.total.sqm / m.total.sh * 10000) / 10000 : '', p === null ? '' : p / 100]); });
+            aoa.push([], ['รายละเอียด เดือน × เกรด'], ['เดือน', 'เกรด', 'จำนวนรายการ', 'ตร.ม.ที่แต่งได้', 'คน×ชม.', 'ตร.ม./คน/ชม. จริง', 'เป้าเกรด', 'ตร.ม.ที่ควรได้ตามเกรด', '% เทียบเกรด']);
+            keys.forEach(k => gradeCols.filter(g => d.months[k].g[g]).forEach(g => {
+                const a = d.months[k].g[g], tgt = g !== '-' ? PLANNING_WS_FINISHING_INFO[g].target : null, eff = a.sh > 0 ? a.sqm / a.sh : null;
+                aoa.push([formatBucketLabel(k, 'month'), g === '-' ? 'ไม่ระบุ' : g, a.n, Math.round(a.sqm * 100) / 100, Math.round(a.sh * 100) / 100, eff === null ? '' : Math.round(eff * 10000) / 10000, tgt === null ? '' : tgt, tgt !== null && eff !== null ? Math.round(a.sh * tgt * 100) / 100 : '', tgt !== null && eff !== null ? Math.round(eff / tgt * 1000) / 1000 : '']);
+            }));
+            downloadExcelFromAoa(`รายงานการตกแต่ง_ตรม_ต่อเดือน_เทียบเกรด_${d.year}.xlsx`, 'ตร.ม.ต่อเดือน', aoa);
+        }
+        // สรุปบนบอร์ดงานแต่ง: เดือนนี้/วันนี้ + รายการบันทึกการแต่งรายวันล่าสุด (ทุก M/O)
+        function finBoardSummaryHtml() {
+            const all = finMrEntries();
+            const today = packTodayKey(), mKey = today.slice(0, 7);
+            const mEntries = all.filter(e => e.month === mKey);
+            const mAgg = finMrAgg(mEntries)[mKey];
+            const todaySqm = all.filter(e => e.date === today).reduce((a, e) => a + e.sqm, 0);
+            const chips = mAgg ? FIN_MR_GRADES.concat(['-']).filter(g => mAgg.g[g]).map(g => `<span class="inline-flex items-center gap-1 text-[10px] bg-white border border-fuchsia-200 rounded-full px-2 py-0.5"><b>${g === '-' ? 'ไม่ระบุ' : 'เกรด ' + g}</b> ${finMrFmt(mAgg.g[g].sqm)} ตร.ม.</span>`).join('') : '';
+            const strip = `<div class="bg-fuchsia-50/70 border border-fuchsia-200 rounded-xl p-3 space-y-2" data-fin-month-strip>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h5 class="text-[11px] font-bold text-fuchsia-800 uppercase"><i class="fa-solid fa-chart-column mr-1.5"></i>สรุปการแต่ง ${escapeHtml(formatBucketLabel(mKey, 'month'))}</h5>
+                    <button type="button" onclick="setFinishingKpiTab('monthly')" class="text-[11px] font-semibold text-fuchsia-700 hover:text-fuchsia-900 border border-fuchsia-300 rounded-lg px-2 py-1 bg-white">ดูรายงาน ตร.ม./เดือน เทียบเกรด <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-400">แต่งได้วันนี้</p><p class="text-sm font-bold text-slate-800" data-fin-today-sqm>${finMrFmt(todaySqm)} ตร.ม.</p></div>
+                    <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-400">แต่งได้เดือนนี้</p><p class="text-sm font-bold text-fuchsia-700" data-fin-month-sqm>${finMrFmt(mAgg ? mAgg.total.sqm : 0)} ตร.ม.</p></div>
+                    <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-400">ตร.ม./คน/ชม.</p><p class="text-sm font-bold text-slate-800">${mAgg ? finMrFmtEff(mAgg.total) : '-'}</p></div>
+                    <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-400">% เทียบเกรด (เดือนนี้)</p><p class="text-sm" data-fin-month-pct>${finMrPctCell(mAgg ? finMrPct(mAgg.total) : null)}</p></div>
+                </div>
+                ${chips ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : ''}
+            </div>`;
+            const recent = all.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : String(a.moSo).localeCompare(String(b.moSo)))).slice(0, 15);
+            const rows = recent.map(e => {
+                const it = e.item, tgt = e.grade ? PLANNING_WS_FINISHING_INFO[e.grade].target : null;
+                const eff = e.staffHours > 0 ? e.sqm / e.staffHours : null;
+                const p = tgt && eff !== null ? Math.round(eff / tgt * 1000) / 10 : null;
+                const emp = (Array.isArray(it.employees) ? it.employees : []).map(escapeHtml).join(', ') || '-';
+                return `<tr class="border-t border-slate-100"><td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(e.date || '-')}</td><td class="px-2 py-1.5 font-mono font-semibold ${moSoTextColorClass(e.order)}">${escapeHtml(e.moSo)}</td><td class="px-2 py-1.5 text-center">${escapeHtml(it.pieceNo || '-')}</td><td class="px-2 py-1.5 text-center font-bold">${escapeHtml(e.grade || '-')}</td><td class="px-2 py-1.5 text-right font-bold">${finMrFmt(e.sqm)}</td><td class="px-2 py-1.5 max-w-[14rem] truncate" title="${emp}">${emp}</td><td class="px-2 py-1.5 text-right">${(Number(it.hours) || 0).toFixed(2)}</td><td class="px-2 py-1.5 text-right">${finMrPctCell(p)}</td><td class="px-2 py-1.5 text-center"><button type="button" onclick="finLogEdit(${e.orderIndex}, ${e.itemIndex})" class="text-indigo-500 hover:text-indigo-700 px-1" title="แก้ไขรายการ"><i class="fa-solid fa-pen-to-square text-xs"></i></button></td></tr>`;
+            }).join('');
+            const list = `<div class="bg-white rounded-xl border border-slate-200 overflow-hidden" data-fin-recent>
+                <div class="px-3 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between"><h5 class="text-[11px] font-bold text-slate-600 uppercase"><i class="fa-solid fa-clipboard-list mr-1.5 text-fuchsia-500"></i>บันทึกการแต่งรายวันล่าสุด (15 รายการ)</h5></div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-slate-400"><tr><th class="px-2 py-1.5 text-left">วันที่</th><th class="px-2 py-1.5 text-left">M/O</th><th class="px-2 py-1.5 text-center">ชิ้นที่</th><th class="px-2 py-1.5 text-center">เกรด</th><th class="px-2 py-1.5 text-right">ตร.ม.</th><th class="px-2 py-1.5 text-left">พนักงาน</th><th class="px-2 py-1.5 text-right">เวลา (ชม.)</th><th class="px-2 py-1.5 text-right">% เทียบเกรด</th><th class="px-2 py-1.5"></th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="9" class="px-2 py-4 text-center text-slate-400">ยังไม่มีบันทึกการแต่ง</td></tr>'}</tbody></table></div></div>`;
+            return strip + list;
         }
 
         let finishingKpiEfficiencyPeriodGranularity = 'month';
@@ -27526,7 +27695,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         function finLogRefreshAll(orderIndex) {
             renderProductionBoard(); renderProductionTimeline(); renderProductionOverview();
-            finLogRenderTable(); renderFinishingEfficiencyTable();
+            finLogRenderTable(); renderFinishingEfficiencyTable(); finMrRender();
             if (typeof currentDetailOrderIndex !== 'undefined' && currentDetailOrderIndex === orderIndex && orderIndex !== undefined) renderOrderDetailModalBody(orderIndex);
         }
 
@@ -27821,6 +27990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="space-y-4">
                     ${deptWsHeaderHtml('finishing', finishingViewToggleHtml()).replace('ใบงานตกแต่ง/บรรจุ', 'บอร์ดงานแต่ง').replace(/<p class="text-xs text-slate-500 mt-0.5">[^<]*<\/p>/, '<p class="text-xs text-slate-500 mt-0.5">การ์ดงานแต่งต่อ M/O — ความคืบหน้า/พนักงาน/เกรด จากบันทึกการแต่งรายวัน (สลับไปดูใบงานตกแต่งได้ด้านขวา)</p>')}
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5" data-fin-board>${cards || `<p class="text-xs text-slate-400 px-1 col-span-full">${searchTerm ? 'ไม่พบรายการที่ตรงกับคำค้นหา' : 'ยังไม่มีงานที่กำลังแต่ง — กด "บันทึก" ที่รายการรอเริ่มแต่งด้านล่าง'}</p>`}</div>
+                    <div class="space-y-3" data-fin-board-summary>${finBoardSummaryHtml()}</div>
                     <div class="pt-3 border-t border-fuchsia-200/70">
                         <h5 class="text-[11px] font-bold text-slate-500 uppercase mb-1.5 flex items-center gap-1.5"><i class="fa-solid fa-hourglass-half text-amber-500"></i> รอเริ่มแต่ง (${waiting.length})</h5>
                         <div class="space-y-1.5">${waitHtml}</div>
