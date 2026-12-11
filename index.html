@@ -89,7 +89,8 @@
                @page ทั่วไปที่ 12mm ร่วมกับแบบฟอร์มอื่น) — แยกเป็น named page ของตัวเองเพื่อไม่กระทบ
                แบบฟอร์มพิมพ์อื่นๆ ที่ยังใช้ margin 12mm เท่าเดิม */
             @page so-portrait { size: A4; margin: 10mm; }
-            @page er-portrait { size: A4; margin: 8mm; }   /* 2026-12-11: ใบขอย้อมเพิ่ม */
+            @page er-portrait { size: A4; margin: 8mm; }
+            @page sps-a5 { size: A5 landscape; margin: 6mm 8mm; }   /* 2026-12-11: ใบเบิกไหม SURPLUS = A5 แนวนอน 1 ใบ/แผ่น */   /* 2026-12-11: ใบขอย้อมเพิ่ม */
             /* NEW (2026-09-16): ใบ M/O — A3 แนวนอน, margins แคบเกือบชิดขอบตามที่แผนกขายขอ (5mm ทุกด้าน).
                CHANGED (2026-09-16, later same day): "ให้เป็นแนวนอน" — switched portrait -> landscape. */
             @page mo-landscape { size: A3 landscape; margin: 5mm 5mm 5mm 25.4mm; }   /* 2026-12-10 (-166): ขอบซ้าย 1 นิ้ว (เหลือ 5mm เดิมเนื้อหาชิดขอบกระดาษ) */
@@ -4826,7 +4827,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-172';
+        const APP_BUILD = 'QCDashboard-173';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -28176,12 +28177,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         // ---- พิมพ์ตามแบบฟอร์ม (FM-WI-PL-002/03_Rev.00): 2 ชุด/แผ่น A4 -----------------------------------
-        function spsCopyHtml(slip, pageBreak) {
+        function spsCopyHtml(slip, pageBreak, pageInfo) {
             const s = slip || { slipNo: '', date: '', mo: '', so: '', requester: '', rows: [] };
             const n = Math.max(SPS_MIN_ROWS, s.rows.length);
             // 2026-12-01: "ให้แถวกว้างกว่านี้ ใช้แบบฟอร์มให้เต็มพื้นที่ A4" — 2 ชุด/แผ่น (6 แถว) สูงแถวละ 14.5 มม. ให้เต็มหน้า (พื้นที่พิมพ์ 273 มม. เหลือเผื่อ ~6 มม.);
             // แถวเกิน 6 = 1 ชุด/แผ่น ความสูงแถวปรับตามจำนวนให้เต็มแผ่น (9–22 มม.)
-            const rh = n > SPS_MIN_ROWS ? Math.max(9, Math.min(22, Math.floor(2250 / n) / 10)) : 14.5;
+            // 2026-12-11: A5 แนวนอน (พื้นที่พิมพ์สูง ~136 มม. หักหัวใบ/หัวตาราง/เลขฟอร์ม ~38 มม. เหลือ ~98 มม. สำหรับแถว): 6 แถว = 14 มม., มากกว่านั้นลดตามจำนวน (สูงสุด 12 แถว/แผ่น)
+            const rh = n > SPS_MIN_ROWS ? Math.max(7.5, Math.floor(940 / n) / 10) : 14;
             const body = Array.from({ length: n }, (_, i) => { const r = s.rows[i] || {};
                 return `<tr style="height:${rh}mm;"><td class="c">${escapeHtml(r.colorNo || '')}</td><td class="c">${escapeHtml(r.code || '')}</td><td>${escapeHtml(r.location || '')}</td><td class="r">${r.weight ? escapeHtml(spsFmtKg(r.weight)) : ''}</td><td class="r">${r.lumps ? escapeHtml(spsFmtKg(r.lumps)) : ''}</td><td>${escapeHtml(r.sample || '')}</td></tr>`; }).join('');
             const dots = (v, w) => `<span class="dots" style="min-width:${w}mm;">${escapeHtml(v || '')}</span>`;
@@ -28191,27 +28193,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="sps-info"><div>S/O ${dots(s.so, 62)}</div><div>ผู้เบิก ${dots(s.requester, 52)}</div></div>
                 <table class="sps-table"><colgroup><col style="width:8.5%"><col style="width:11%"><col style="width:25.5%"><col style="width:10%"><col style="width:12%"><col style="width:33%"></colgroup>
                     <thead><tr><th>เบอร์สี</th><th>CODE</th><th>ช่องเก็บ</th><th>น้ำหนัก</th><th>จำนวนก้อน</th><th>ตัวอย่างไหม</th></tr></thead><tbody>${body}</tbody></table>
-                <div class="sps-form-no">FM-WI-PL-002/03_Rev.00</div></div>`;
+                <div class="sps-form-no">${pageInfo && pageInfo.pages > 1 ? `แผ่นที่ ${pageInfo.page}/${pageInfo.pages} · ` : ''}FM-WI-PL-002/03_Rev.00</div></div>`;
         }
         function spsBuildHtml(slip) {
             const css = `<style>
                 .sps-wrap{font-family:'Prompt',sans-serif;color:#000;}
-                .sps-copy{box-sizing:border-box;padding:0 1mm;}
-                .sps-title{position:relative;text-align:center;font-size:17px;font-weight:600;padding:1mm 0 3mm;}
-                .sps-title .sps-no{position:absolute;right:0;top:3mm;font-size:12px;font-weight:400;}
-                .sps-info{display:flex;justify-content:space-between;font-size:12px;margin:0 0 2.5mm;}
+                .sps-copy{page:sps-a5;box-sizing:border-box;padding:0 1mm;}
+                .sps-title{position:relative;text-align:center;font-size:16px;font-weight:600;padding:0 0 2.5mm;}
+                .sps-title .sps-no{position:absolute;right:0;top:2mm;font-size:11px;font-weight:400;}
+                .sps-info{display:flex;justify-content:space-between;font-size:11px;margin:0 0 2mm;}
                 .sps-info > div:last-child{width:46%;}
                 .dots{display:inline-block;border-bottom:1px dotted #000;padding:0 1mm;text-align:left;font-weight:600;}
                 .sps-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;border:1px solid #000;}
                 .sps-table th,.sps-table td{border:1px solid #000;padding:1mm 1.5mm;overflow-wrap:anywhere;}
-                .sps-table th{font-weight:400;height:8mm;text-align:center;}
+                .sps-table th{font-weight:400;height:7mm;text-align:center;}
                 .sps-table td.c{text-align:center;} .sps-table td.r{text-align:right;}
                 .sps-form-no{text-align:right;font-size:11px;padding-top:1.5mm;}
                 .sps-cut{border-top:1px dotted #000;margin:4mm 0;}
             </style>`;
-            const n = (slip && slip.rows ? slip.rows.length : 0);
-            if (n > SPS_MIN_ROWS) return css + `<div class="sps-wrap">${spsCopyHtml(slip, true)}${spsCopyHtml(slip, false)}</div>`;   // แถวเกิน 6 → 1 ชุด/แผ่น
-            return css + `<div class="sps-wrap">${spsCopyHtml(slip)}<div class="sps-cut"></div>${spsCopyHtml(slip)}</div>`;
+            // A5 แนวนอน 1 ใบ/แผ่น; รายการเกิน 12 แถวต่อเป็นแผ่นถัดไป (แผ่นที่ x/y)
+            const all = (slip && slip.rows) ? slip.rows : [];
+            const PER = 12, pages = Math.max(1, Math.ceil(all.length / PER));
+            let html = css + '<div class="sps-wrap">';
+            for (let i = 0; i < pages; i++) {
+                const part = Object.assign({}, slip || { slipNo: '', date: '', mo: '', so: '', requester: '' }, { rows: all.slice(i * PER, (i + 1) * PER) });
+                html += spsCopyHtml(part, i < pages - 1, { page: i + 1, pages });
+            }
+            return html + '</div>';
         }
         function spsPrintHtml(html) {
             document.getElementById('printArea').innerHTML = html;
