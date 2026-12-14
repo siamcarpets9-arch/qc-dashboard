@@ -4868,7 +4868,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-177';
+        const APP_BUILD = 'QCDashboard-178';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -26761,7 +26761,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     : g.rows.map(r => {
                         const st = STATUS[r.status];
                         const vend = [...r.vendors, ...r.slips.map(s => 'ใบ ' + s)].join(' · ');
-                        const addBtn = ''; // 2026-10-21: เอาปุ่ม "+ จ้าง" ออก (ไม่มีตารางรายการจ้างย้อมให้กรอกต่อแล้ว)
+                        // 2026-12-14: แถวที่นำเข้า/รับจากผู้รับจ้างแล้ว → ปุ่มย้าย/ลบ (ก่อนหน้านี้แท็บนี้ไม่มีปุ่มลบ → ใบ Packing Slip ที่นำเข้าผิด M/O ลบไม่ได้)
+                        const keyArg = encodeURIComponent(r.key);
+                        const addBtn = r.gotKg > 0.005 || (r.slips && r.slips.length) || (r.vendors && r.vendors.length)
+                            ? `<span class="inline-flex gap-1"><button type="button" title="ย้ายรายการนำเข้าสีนี้ไป M/O อื่น" onclick="dyeExtRowsAction(${g.orderIndex},'move','color',decodeURIComponent('${keyArg}'))" class="px-1.5 py-0.5 rounded border border-slate-200 text-slate-500 hover:bg-sky-50 hover:text-sky-700 text-[10px]" data-ext-move-row><i class="fa-solid fa-right-left"></i></button><button type="button" title="ลบรายการนำเข้าสีนี้" onclick="dyeExtRowsAction(${g.orderIndex},'del','color',decodeURIComponent('${keyArg}'))" class="px-1.5 py-0.5 rounded border border-slate-200 text-rose-500 hover:bg-rose-50 text-[10px]" data-ext-del-row><i class="fa-solid fa-trash-can"></i></button></span>` : '';
                         return `<tr class="hover:bg-slate-50/80" data-ext-plan-row="${escapeHtml(r.key)}">
                             <td class="px-3 py-1.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.code)}</td>
                             <td class="px-3 py-1.5 text-right tabular-nums">${r.inPlan ? f(r.planKg) : '-'}</td>
@@ -26775,7 +26778,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <td class="px-3 py-1.5 text-right">${addBtn}</td>
                         </tr>`;
                     }).join('');
-                return dyePlanWrapGroup('ext', o, head, `<div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[11px]"><tr>
+                const extLog = (Array.isArray((o.dyeing || {}).dyeOrderLog) ? o.dyeing.dyeOrderLog : []).filter(isOutsourcedDyeRow);
+                const slipNos = [...new Set(extLog.map(x => String(x.slipNo || '').trim()).filter(Boolean))];
+                const bt = 'px-2 py-0.5 rounded-md border text-[11px] font-medium whitespace-nowrap';
+                const toolbar = `<div class="px-3 py-1.5 bg-white border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500" data-ext-toolbar>
+                    <span class="font-semibold text-slate-600">จัดการรายการนำเข้า:</span>
+                    ${extLog.length ? `<button type="button" onclick="dyeExtRowsAction(${g.orderIndex},'move','all','')" class="${bt} border-sky-200 text-sky-700 hover:bg-sky-50" data-ext-move-all><i class="fa-solid fa-right-left mr-1"></i>ย้ายทั้งหมดไป M/O อื่น (${extLog.length} แถว)</button>
+                    <button type="button" onclick="dyeExtRowsAction(${g.orderIndex},'del','all','')" class="${bt} border-rose-200 text-rose-600 hover:bg-rose-50" data-ext-del-all><i class="fa-solid fa-trash-can mr-1"></i>ลบทั้งหมด</button>` : '<span class="text-slate-400">ไม่มีรายการนำเข้า</span>'}
+                    ${slipNos.map(sn => { const a = encodeURIComponent(sn); return `<span class="inline-flex items-center gap-1 pl-1 border-l border-slate-200">ใบ <b>${escapeHtml(sn)}</b>
+                        <button type="button" onclick="dyeExtRowsAction(${g.orderIndex},'move','slip',decodeURIComponent('${a}'))" class="${bt} border-sky-200 text-sky-700 hover:bg-sky-50" data-ext-move-slip>ย้าย</button>
+                        <button type="button" onclick="dyeExtRowsAction(${g.orderIndex},'del','slip',decodeURIComponent('${a}'))" class="${bt} border-rose-200 text-rose-600 hover:bg-rose-50" data-ext-del-slip>ลบ</button></span>`; }).join('')}
+                    <button type="button" onclick="promptDeleteProductionOrder(${g.orderIndex})" class="${bt} border-rose-300 text-rose-700 hover:bg-rose-50 ml-auto" data-ext-del-order title="ลบ M/O, S/O นี้ออกจากระบบทั้งรายการ"><i class="fa-solid fa-circle-xmark mr-1"></i>ลบ M/O นี้ทั้งรายการ</button>
+                </div>`;
+                return dyePlanWrapGroup('ext', o, head, toolbar + `<div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[11px]"><tr>
                     <th class="px-3 py-1.5 text-left">code สี</th><th class="px-3 py-1.5 text-right">นน.ในใบสั่งย้อม (Kg.)</th><th class="px-3 py-1.5 text-right">หัก Surplus (Kg.)</th><th class="px-3 py-1.5 text-right">ต้องย้อม (Kg.)</th>
                     <th class="px-3 py-1.5 text-right">รับจากผู้รับจ้าง (Kg.)</th><th class="px-3 py-1.5 text-right">คงเหลือ (Kg.)</th><th class="px-3 py-1.5 text-left" title="ไหมของเราที่ส่งไปย้อม / ไหมที่ซื้อจากผู้รับจ้างย้อม (ตั้งที่แผนกวางแผน)">ไหมที่ใช้ (Kg.)</th><th class="px-3 py-1.5 text-left">สถานะ</th><th class="px-3 py-1.5 text-left">ผู้รับจ้าง / ใบส่ง</th><th class="px-3 py-1.5"></th>
                     </tr></thead><tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>`);
@@ -27089,6 +27104,91 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // completes the plan, e.g. when someone logs the last color's transfer by hand.
             if (checkAndAutoTransferDyeingIfComplete(orderIndex)) {
                 showToast(`${order.moSo} ไหมย้อมครบแล้ว — โอนไปแผนกทออัตโนมัติ`, 'fa-check-double', 'text-emerald-400');
+            }
+        }
+
+        // NEW (2026-12-14): ย้าย/ลบรายการนำเข้าไหมจ้างย้อม (Packing Slip) ที่เข้าผิด M/O — mode: 'color'|'slip'|'all'
+        function dyeExtMatchIdx(order, mode, arg) {
+            const log = (order && order.dyeing && Array.isArray(order.dyeing.dyeOrderLog)) ? order.dyeing.dyeOrderLog : [];
+            const idx = [];
+            log.forEach((r, i) => {
+                if (!isOutsourcedDyeRow(r)) return;
+                if (mode === 'all'
+                    || (mode === 'color' && normalizeDyeColorCodeKey(r.colorCode) === arg)
+                    || (mode === 'slip' && String(r.slipNo || '').trim() === arg)) idx.push(i);
+            });
+            return idx;
+        }
+        function dyeExtRowsAction(orderIndex, action, mode, arg) {
+            const order = productionOrders[orderIndex];
+            if (!order) return;
+            const idx = dyeExtMatchIdx(order, mode, arg);
+            if (!idx.length) { showToast('ไม่พบรายการนำเข้าที่เลือก', 'fa-circle-info', 'text-slate-400'); return; }
+            const log = order.dyeing.dyeOrderLog;
+            const kg = idx.reduce((s, i) => s + (Number(log[i].actualTransferKg) || 0), 0);
+            const what = mode === 'slip' ? `ใบ ${arg}` : mode === 'color' ? `สี ${log[idx[0]].colorCode}` : 'ทั้งหมด';
+            if (action === 'move') { dyeExtOpenMoveModal(orderIndex, mode, arg, idx.length, kg, what); return; }
+            if (!window.confirm(`ลบรายการนำเข้าไหมจ้างย้อม ${what} ของ ${order.moSo}\n${idx.length} แถว รวม ${kg.toFixed(2)} กก.\n\nลบแล้วย้อนกลับไม่ได้ — ถ้าคีย์ผิด M/O ให้ใช้ปุ่ม "ย้าย" แทน`)) return;
+            idx.slice().sort((a, b) => b - a).forEach(i => log.splice(i, 1));
+            persistOrderChange(order);
+            renderDyeOrderLogTable();
+            showToast(`ลบรายการนำเข้า ${idx.length} แถว (${what}) ออกจาก ${order.moSo} แล้ว`, 'fa-trash-can', 'text-rose-400');
+            // M/O ที่ระบบสร้างให้จากรายงานย้อม แล้วไม่เหลือรายการย้อมเลย → ถามว่าจะลบ M/O ทิ้งด้วยไหม
+            const left = Array.isArray(order.dyeing.dyeOrderLog) ? order.dyeing.dyeOrderLog.length : 0;
+            if (isDyeOffSystemOrder(order) && left === 0 && window.confirm(`${order.moSo} ถูกสร้างจากรายงานย้อมและตอนนี้ไม่มีรายการย้อมเหลือแล้ว\nลบ M/O นี้ออกจากระบบด้วยเลยไหม?`)) {
+                promptDeleteProductionOrder(orderIndex);
+            }
+        }
+        function dyeExtOpenMoveModal(orderIndex, mode, arg, n, kg, what) {
+            const order = productionOrders[orderIndex];
+            let m = document.getElementById('dyeExtMoveModal');
+            if (m) m.remove();
+            m = document.createElement('div');
+            m.id = 'dyeExtMoveModal';
+            m.className = 'fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-4';
+            const opts = productionOrders.map((o, i) => ({ o, i })).filter(x => x.i !== orderIndex)
+                .sort((a, b) => compareMoSoRun(a.o.moSo, b.o.moSo))
+                .map(x => `<option value="${escapeHtml(x.o.moSo)}">${escapeHtml(x.o.customerName || '')}</option>`).join('');
+            m.innerHTML = `<div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 text-sm">
+                <h3 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-right-left mr-1 text-sky-600"></i> ย้ายรายการนำเข้าไป M/O อื่น</h3>
+                <p class="text-xs text-slate-500 mb-3">จาก <b>${escapeHtml(order.moSo)}</b> — ${escapeHtml(what)} · ${n} แถว · ${kg.toFixed(2)} กก.</p>
+                <label class="text-xs text-slate-600">M/O, S/O ปลายทาง (พิมพ์หรือเลือก เช่น TH202/26)</label>
+                <input id="dyeExtMoveTarget" list="dyeExtMoveList" autocomplete="off" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="TH202/26">
+                <datalist id="dyeExtMoveList">${opts}</datalist>
+                <div id="dyeExtMoveErr" class="text-xs text-rose-600 mt-1 min-h-[1rem]"></div>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button type="button" onclick="document.getElementById('dyeExtMoveModal').remove()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+                    <button type="button" id="dyeExtMoveOk" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700">ย้ายรายการ</button>
+                </div></div>`;
+            document.body.appendChild(m);
+            document.getElementById('dyeExtMoveOk').onclick = () => dyeExtDoMove(orderIndex, mode, arg);
+            setTimeout(() => { const t = document.getElementById('dyeExtMoveTarget'); if (t) t.focus(); }, 30);
+        }
+        function dyeExtDoMove(orderIndex, mode, arg) {
+            const src = productionOrders[orderIndex];
+            const input = document.getElementById('dyeExtMoveTarget');
+            const err = document.getElementById('dyeExtMoveErr');
+            const raw = String(input ? input.value : '').trim();
+            const norm = (x) => String(x || '').replace(/\s+/g, '').toUpperCase();
+            const ti = productionOrders.findIndex((o, i) => i !== orderIndex && norm(o.moSo) === norm(raw));
+            if (ti < 0) { if (err) err.textContent = raw ? `ไม่พบ M/O, S/O "${raw}" ในระบบ — ต้องมีใบที่ถูกต้องอยู่ในระบบก่อน` : 'กรุณาระบุ M/O, S/O ปลายทาง'; return; }
+            const dst = productionOrders[ti];
+            const idx = dyeExtMatchIdx(src, mode, arg);
+            if (!idx.length) { const m = document.getElementById('dyeExtMoveModal'); if (m) m.remove(); return; }
+            const moved = idx.map(i => src.dyeing.dyeOrderLog[i]);
+            idx.slice().sort((a, b) => b - a).forEach(i => src.dyeing.dyeOrderLog.splice(i, 1));
+            if (!dst.dyeing || typeof dst.dyeing !== 'object') dst.dyeing = {};
+            if (!Array.isArray(dst.dyeing.dyeOrderLog)) dst.dyeing.dyeOrderLog = [];
+            moved.forEach(r => dst.dyeing.dyeOrderLog.push(r));
+            persistOrderChange(src);
+            persistOrderChange(dst);
+            const m = document.getElementById('dyeExtMoveModal'); if (m) m.remove();
+            try { checkAndAutoTransferDyeingIfComplete(ti); } catch (e) { console.warn(e); }
+            renderDyeOrderLogTable();
+            showToast(`ย้าย ${moved.length} แถวจาก ${src.moSo} ไป ${dst.moSo} แล้ว`, 'fa-right-left', 'text-sky-400');
+            const left = src.dyeing.dyeOrderLog.length;
+            if (isDyeOffSystemOrder(src) && left === 0 && window.confirm(`${src.moSo} ถูกสร้างจากรายงานย้อมและตอนนี้ไม่มีรายการย้อมเหลือแล้ว\nลบ M/O นี้ออกจากระบบด้วยเลยไหม?`)) {
+                promptDeleteProductionOrder(productionOrders.indexOf(src));
             }
         }
 
