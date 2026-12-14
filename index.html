@@ -1962,6 +1962,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button onclick="setDyeingKpiTab('fix')" id="dyeingKpiTabFixBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                             <i class="fa-solid fa-screwdriver-wrench"></i> ย้อมเพิ่ม / ไหมด่าง / แก้สี
                         </button>
+                        <!-- NEW (2026-12-14): "เปรียบเทียบย้อมภายใน และส่งภายนอกบริษัท คิดเป็นกี่% ของน้ำหนักไหมย้อมแต่ละเดือน และสรุปรวมทั้งปี" — ดู renderDyeingInOutTab() -->
+                        <button onclick="setDyeingKpiTab('inout')" id="dyeingKpiTabInOutBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-scale-balanced"></i> ย้อมใน vs ย้อมนอก
+                        </button>
                     </div>
                 </div>
                 <div id="dyeingKpiOrderLogSection" class="space-y-4">
@@ -2063,6 +2067,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div class="p-4 bg-amber-50/50 border-b border-slate-100"><h3 class="font-bold text-amber-900 text-sm"><i class="fa-solid fa-list mr-2 text-amber-600"></i> รายการที่ย้อมเพิ่ม / ไหมด่าง / แก้สี</h3></div>
                         <div id="dyeingFixDetailTable"></div>
+                    </div>
+                </div>
+
+                <div id="dyeingKpiInOutSection" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-scale-balanced mr-2 text-indigo-600"></i> เปรียบเทียบ ย้อมภายในบริษัท vs ส่งย้อมภายนอก (% ของน้ำหนักไหมย้อม)</h3>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <select id="dyeingInOutYear" onchange="renderDyeingInOutTab()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
+                                <button type="button" onclick="exportDyeingInOut()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">น้ำหนักไหมย้อม = "นน.โอนจริง" (ภายในบริษัท) และ "นน.รับกลับ" (ไหมจ้างย้อมภายนอก) นับตามวันที่ย้อมเสร็จ/รับกลับจริง (ไม่มี → วันที่ใบสั่ง/ใบส่งไหม) · % = น้ำหนักของแต่ละฝั่ง ÷ น้ำหนักรวมสองฝั่งในเดือนนั้น (แถวรวมปี = ÷ น้ำหนักรวมทั้งปี) · ไหมจ้างย้อมที่ยังไม่รับกลับนับ 0 กก.</p>
+                    </div>
+                    <div id="dyeingInOutCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 bg-indigo-50/50 border-b border-slate-100"><h3 class="font-bold text-indigo-900 text-sm"><i class="fa-solid fa-calendar-days mr-2 text-indigo-600"></i> สรุปรายเดือน และรวมทั้งปี</h3></div>
+                        <div id="dyeingInOutTable"></div>
                     </div>
                 </div>
 
@@ -4846,7 +4868,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-176';
+        const APP_BUILD = 'QCDashboard-177';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -25915,7 +25937,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function isOutsourcedDyeRow(item) { return !!(item && typeof item === 'object' && (item.vendor || item.slipNo)); }
 
         function setDyeingKpiTab(tab) {
-            currentDyeingKpiTab = (tab === 'extra' || tab === 'summary' || tab === 'fix' || tab === 'external' || tab === 'internal') ? tab : 'regular';
+            currentDyeingKpiTab = (tab === 'extra' || tab === 'summary' || tab === 'fix' || tab === 'inout' || tab === 'external' || tab === 'internal') ? tab : 'regular';
             const activeCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
             const inactiveCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
             document.getElementById('dyeingKpiTabRegularBtn').className = currentDyeingKpiTab === 'regular' ? activeCls : inactiveCls;
@@ -25928,11 +25950,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (internalBtn) internalBtn.className = currentDyeingKpiTab === 'internal' ? activeCls : inactiveCls;
             const fixBtn = document.getElementById('dyeingKpiTabFixBtn');
             if (fixBtn) fixBtn.className = currentDyeingKpiTab === 'fix' ? activeCls : inactiveCls;
+            const inoutBtn = document.getElementById('dyeingKpiTabInOutBtn');
+            if (inoutBtn) inoutBtn.className = currentDyeingKpiTab === 'inout' ? activeCls : inactiveCls;
 
             const orderLogSection = document.getElementById('dyeingKpiOrderLogSection');
             const summarySection = document.getElementById('dyeingKpiSummarySection');
             const fixSection = document.getElementById('dyeingKpiFixSection');
-            if (orderLogSection) orderLogSection.classList.toggle('hidden', currentDyeingKpiTab === 'summary' || currentDyeingKpiTab === 'fix');
+            const inoutSection = document.getElementById('dyeingKpiInOutSection');
+            if (inoutSection) inoutSection.classList.toggle('hidden', currentDyeingKpiTab !== 'inout');
+            if (orderLogSection) orderLogSection.classList.toggle('hidden', currentDyeingKpiTab === 'summary' || currentDyeingKpiTab === 'fix' || currentDyeingKpiTab === 'inout');
             if (summarySection) summarySection.classList.toggle('hidden', currentDyeingKpiTab !== 'summary');
             if (fixSection) fixSection.classList.toggle('hidden', currentDyeingKpiTab !== 'fix');
 
@@ -25953,6 +25979,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 renderDyeingSummaryTab();
             } else if (currentDyeingKpiTab === 'fix') {
                 renderDyeingFixTab();
+            } else if (currentDyeingKpiTab === 'inout') {
+                renderDyeingInOutTab();
             } else {
                 renderDyeOrderLogTable();
             }
@@ -26310,6 +26338,81 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 }
             }
         }
+
+        // =========================================================================================
+        // NEW (2026-12-14): "เปรียบเทียบย้อมภายใน และส่งภายนอกบริษัท คิดเป็นกี่% ของน้ำหนักไหมย้อมแต่ละเดือน และสรุปรวมทั้งปี"
+        // ภายใน = แถว dyeOrderLog ที่ไม่ใช่จ้างภายนอก; ภายนอก = isOutsourcedDyeRow (vendor/slipNo) — น้ำหนัก = actualTransferKg
+        // (นน.โอนจริง / นน.รับกลับ) เดือนตาม actualDate (ไม่มี → orderDate); % = ส่วนของฝั่งนั้น ÷ น้ำหนักรวมสองฝั่ง
+        // =========================================================================================
+        function dyeInOutRows() {
+            const out = [];
+            productionOrders.forEach(order => {
+                const log = Array.isArray((order.dyeing || {}).dyeOrderLog) ? order.dyeing.dyeOrderLog : [];
+                log.forEach(item => {
+                    if (!item) return;
+                    const monthKey = bucketKeyForDate(dyeFixItemDate(item), 'month');
+                    if (!monthKey) return;
+                    out.push({ order, item, monthKey, ext: isOutsourcedDyeRow(item), kg: Number(item.actualTransferKg) || 0, rounds: dyeFixRounds(item) });
+                });
+            });
+            return out;
+        }
+        function dyeInOutCompute(year) {
+            const all = dyeInOutRows();
+            const years = Array.from(new Set(all.map(r => r.monthKey.slice(0, 4)))).sort();
+            const cur = String(new Date().getFullYear());
+            const y = year && years.includes(year) ? year : (years.includes(cur) ? cur : (years[years.length - 1] || cur));
+            const blank = () => ({ rounds: 0, kg: 0 });
+            const byMonth = {};
+            all.filter(r => r.monthKey.slice(0, 4) === y).forEach(r => {
+                const m = byMonth[r.monthKey] || (byMonth[r.monthKey] = { monthKey: r.monthKey, int: blank(), ext: blank() });
+                const g = r.ext ? m.ext : m.int; g.rounds += r.rounds; g.kg += r.kg;
+            });
+            const months = Object.values(byMonth).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
+            const grand = { int: blank(), ext: blank() };
+            months.forEach(m => ['int', 'ext'].forEach(k => { grand[k].rounds += m[k].rounds; grand[k].kg += m[k].kg; }));
+            return { years, year: y, months, grand };
+        }
+        function renderDyeingInOutTab() {
+            const box = document.getElementById('dyeingInOutTable'); if (!box) return;
+            const sel = document.getElementById('dyeingInOutYear');
+            const d = dyeInOutCompute(sel ? sel.value : '');
+            if (sel) { sel.innerHTML = (d.years.length ? d.years : [d.year]).map(y => `<option value="${y}">ปี ${y}</option>`).join(''); sel.value = d.year; }
+            const f2 = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const pct = (part, tot) => tot > 0 ? (part / tot * 100) : 0;
+            const pt = n => n.toFixed(2) + '%';
+            const gTot = d.grand.int.kg + d.grand.ext.kg;
+            const cards = document.getElementById('dyeingInOutCards');
+            if (cards) {
+                const card = (label, icon, cls, g, attr) => `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4" ${attr}><p class="text-[11px] text-slate-500 font-medium mb-1"><i class="fa-solid ${icon} mr-1.5 ${cls}"></i> ${label}</p><p class="text-2xl font-bold ${cls}">${pt(pct(g.kg, gTot))}</p><p class="text-xs text-slate-500 mt-0.5">${f2(g.kg)} กก. · ${g.rounds} รอบ</p></div>`;
+                cards.innerHTML = card(`ย้อมภายในบริษัท ปี ${d.year}`, 'fa-industry', 'text-indigo-600', d.grand.int, 'data-inout-card="int"')
+                    + card(`ส่งย้อมภายนอก ปี ${d.year}`, 'fa-truck-fast', 'text-sky-600', d.grand.ext, 'data-inout-card="ext"')
+                    + `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4" data-inout-card="total"><p class="text-[11px] text-slate-500 font-medium mb-1"><i class="fa-solid fa-weight-scale mr-1.5 text-slate-600"></i> น้ำหนักไหมย้อมรวมทั้งปี ${d.year}</p><p class="text-2xl font-bold text-slate-800">${f2(gTot)} <span class="text-xs font-medium text-slate-400">กก.</span></p><p class="text-xs text-slate-500 mt-0.5">${d.grand.int.rounds + d.grand.ext.rounds} รอบ</p></div>`;
+            }
+            if (!d.months.length) { box.innerHTML = '<p class="text-[11px] text-slate-400 py-6 text-center">ยังไม่มีข้อมูลการย้อมที่มีวันที่ในปีนี้</p>'; return; }
+            const bar = (i, e) => (i + e) > 0 ? `<div class="flex h-2.5 w-32 rounded-full overflow-hidden bg-slate-100"><div class="bg-indigo-500" style="width:${pct(i, i + e)}%"></div><div class="bg-sky-400" style="width:${pct(e, i + e)}%"></div></div>` : '';
+            const row = (label, m, bold) => { const t = m.int.kg + m.ext.kg;
+                return `<tr class="${bold ? 'border-t-2 border-slate-300 bg-slate-50 font-semibold' : 'hover:bg-slate-50/80'}" ${bold ? 'data-inout-year-total' : `data-inout-month="${escapeHtml(m.monthKey)}"`}>
+                    <td class="px-2 py-1.5 whitespace-nowrap ${bold ? '' : 'font-semibold text-indigo-700'}">${label}</td>
+                    <td class="px-2 py-1.5 text-right ${m.int.rounds ? '' : 'text-slate-300'}">${m.int.rounds || '-'}</td><td class="px-2 py-1.5 text-right">${f2(m.int.kg)}</td><td class="px-2 py-1.5 text-right font-semibold text-indigo-700">${t > 0 ? pt(pct(m.int.kg, t)) : '-'}</td>
+                    <td class="px-2 py-1.5 text-right ${m.ext.rounds ? '' : 'text-slate-300'}">${m.ext.rounds || '-'}</td><td class="px-2 py-1.5 text-right">${f2(m.ext.kg)}</td><td class="px-2 py-1.5 text-right font-semibold text-sky-700">${t > 0 ? pt(pct(m.ext.kg, t)) : '-'}</td>
+                    <td class="px-2 py-1.5 text-right font-semibold">${f2(t)}</td><td class="px-2 py-1.5">${bar(m.int.kg, m.ext.kg)}</td></tr>`; };
+            box.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[10px]">
+                <tr><th rowspan="2" class="px-2 py-2 text-left align-bottom">เดือน</th><th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-indigo-700">ย้อมภายในบริษัท</th><th colspan="3" class="px-2 py-1 text-center border-l border-slate-200 text-sky-700">ส่งย้อมภายนอก</th><th rowspan="2" class="px-2 py-2 text-right border-l border-slate-200 align-bottom">รวม (กก.)</th><th rowspan="2" class="px-2 py-2 text-left align-bottom">สัดส่วน (ใน <span class="inline-block w-2 h-2 rounded-full bg-indigo-500 align-middle"></span> / นอก <span class="inline-block w-2 h-2 rounded-full bg-sky-400 align-middle"></span>)</th></tr>
+                <tr class="text-right"><th class="px-2 py-1 border-l border-slate-200">รอบ</th><th class="px-2 py-1">กก.</th><th class="px-2 py-1">%</th><th class="px-2 py-1 border-l border-slate-200">รอบ</th><th class="px-2 py-1">กก.</th><th class="px-2 py-1">%</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">${d.months.map(m => row(escapeHtml(formatBucketLabel(m.monthKey, 'month')), m, false)).join('')}${row(`รวมทั้งปี ${d.year}`, d.grand, true)}</tbody></table></div>`;
+        }
+        function exportDyeingInOut() {
+            const d = dyeInOutCompute((document.getElementById('dyeingInOutYear') || {}).value || '');
+            if (!d.months.length) { showToast('ไม่มีข้อมูลการย้อมในปีนี้', 'fa-circle-exclamation', 'text-amber-400'); return; }
+            const pct = (part, tot) => tot > 0 ? Number((part / tot * 100).toFixed(2)) : '';
+            const line = (label, m) => { const t = m.int.kg + m.ext.kg;
+                return [label, m.int.rounds, Number(m.int.kg.toFixed(3)), pct(m.int.kg, t), m.ext.rounds, Number(m.ext.kg.toFixed(3)), pct(m.ext.kg, t), Number(t.toFixed(3))]; };
+            const aoa = [[`เปรียบเทียบย้อมภายในบริษัท vs ส่งย้อมภายนอก ปี ${d.year}`], [], ['เดือน', 'ภายใน (รอบ)', 'ภายใน (กก.)', 'ภายใน % ของน้ำหนักรวม', 'ภายนอก (รอบ)', 'ภายนอก (กก.)', 'ภายนอก % ของน้ำหนักรวม', 'รวม (กก.)'],
+                ...d.months.map(m => line(formatBucketLabel(m.monthKey, 'month'), m)), line(`รวมทั้งปี ${d.year}`, d.grand)];
+            downloadExcelFromAoa(`ย้อมภายใน-vs-ภายนอก-${d.year}.xlsx`, 'ใน vs นอก', aoa);
+        }
+
         function exportDyeingFixMonthly() {
             const { months, grand } = dyeFixCompute();
             const head = ['เดือน', 'ไหมย้อมทั้งหมด (รอบ)', 'ไหมย้อมทั้งหมด (กก.)'];
