@@ -1585,6 +1585,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <button onclick="setPlanningKpiTab('dyeOrder')" id="kpiTabDyeOrderBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                         <i class="fa-solid fa-file-invoice"></i> รายงานใบสั่งย้อม
                     </button>
+                    <button onclick="setPlanningKpiTab('score')" id="kpiTabScoreBtn" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-bullseye"></i> KPI แผนก (Scorecard)
+                    </button>
                 </div>
             </div>
 
@@ -1742,6 +1745,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         </table>
                     </div>
                     <div id="kpiSurplusEmptyState" class="hidden py-10 text-center text-slate-400 text-sm">ยังไม่มีข้อมูล — กด "เพิ่มเดือน" เพื่อเริ่มบันทึก</div>
+                </div>
+            </div>
+
+            <!-- NEW (2026-12-15): KPI แผนกวางแผน (Scorecard) ตามไฟล์ KPI SUMMARY 2025 PLANING — 10 ข้อ น้ำหนักรวม 100 ให้คะแนน 0–4 (STEP RATE) -->
+            <div id="kpiScoreSection" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-bullseye mr-2 text-indigo-600"></i> KPI แผนกวางแผน <span class="ml-1 text-[11px] font-normal text-slate-500">(รายงานสรุปผลการปฏิบัติงาน — KPI SUMMARY)</span></h3>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <select id="pkYear" onchange="renderPlanScoreTab()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
+                            <button type="button" onclick="slSyncManual('planKpi')" class="shrink-0 bg-white border border-sky-500 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> ซิงก์ Google Sheet</button>
+                            <button type="button" onclick="exportPlanScore()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> ส่งออก Excel</button>
+                            <span data-sl-status="planKpi" class="text-[10px] text-slate-400"></span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ช่องสีเขียวอมฟ้า = ค่าอัตโนมัติจากระบบ (พิมพ์ทับได้ → เป็นสีส้ม · ลบเพื่อกลับไปใช้ค่าอัตโนมัติ) · ช่องสีเหลือง = กรอกเองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) ·
+                        ข้อ 1, 5 = M/O, S/O ที่ส่งทันกำหนดส่ง (นับตามเดือนของกำหนดส่ง ตามกติกาเดียวกับรายงาน "ส่งมอบทั้งหมด") · ข้อ 2 = จำนวนใบสั่งผลิตที่เปิดในเดือน (ตัวหาร) — กรอกจำนวนที่ผิดพลาดเอง · ข้อ 3, 4 = ไหมเหลือ / Surplus ที่ใช้ ÷ ไหมที่เข้าทอ (ตามเดือนที่เปิด M/O, S/O) · ข้อ 6 = ไหมย้อมเพิ่มที่สถานที่ไม่ใช่ "สยาม" ÷ ไหมเข้าทอของงานที่จ้างทอนอก · ข้อ 7–10 กรอกเอง</p>
+                </div>
+                <div id="pkCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div id="pkTable" class="overflow-x-auto"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-magnifying-glass-chart mr-2 text-indigo-600"></i> รายละเอียดรายเดือน + สาเหตุ/การแก้ไข</h3>
+                        <select id="pkDetailMonth" onchange="renderPlanScoreDetail()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
+                    </div>
+                    <div id="pkDetail"></div>
                 </div>
             </div>
 
@@ -4898,7 +4929,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-179';
+        const APP_BUILD = 'QCDashboard-180';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -24794,8 +24825,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             currentPlanningKpiTab = tab;
             const activeCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition";
             const inactiveCls = "shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
-            const tabs = { due: 'kpiTabDueBtn', yarn: 'kpiTabYarnBtn', surplus: 'kpiTabSurplusBtn', extraDye: 'kpiTabExtraDyeBtn', dyeOrder: 'kpiTabDyeOrderBtn' };
-            const sections = { due: 'kpiDueDateSection', yarn: 'kpiYarnSection', surplus: 'kpiSurplusSection', extraDye: 'kpiExtraDyeSection', dyeOrder: 'kpiDyeOrderSection' };
+            const tabs = { due: 'kpiTabDueBtn', yarn: 'kpiTabYarnBtn', surplus: 'kpiTabSurplusBtn', extraDye: 'kpiTabExtraDyeBtn', dyeOrder: 'kpiTabDyeOrderBtn', score: 'kpiTabScoreBtn' };
+            const sections = { due: 'kpiDueDateSection', yarn: 'kpiYarnSection', surplus: 'kpiSurplusSection', extraDye: 'kpiExtraDyeSection', dyeOrder: 'kpiDyeOrderSection', score: 'kpiScoreSection' };
             Object.keys(tabs).forEach(key => {
                 const btnEl = document.getElementById(tabs[key]);
                 const secEl = document.getElementById(sections[key]);
@@ -24803,6 +24834,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 if (secEl) secEl.classList.toggle('hidden', key !== tab);
             });
             if (tab === 'surplus' && typeof spsRefreshOptions === 'function') spsRefreshOptions();
+            if (tab === 'score') renderPlanScoreTab();
         }
 
         // ---- 1. ส่งมอบทั้งหมด (due dates per weaving plan) --------------------------------------------
@@ -26381,46 +26413,50 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // (นน.โอนจริง / นน.รับกลับ) เดือนตาม actualDate (ไม่มี → orderDate); % = ส่วนของฝั่งนั้น ÷ น้ำหนักรวมสองฝั่ง
         // =========================================================================================
         // ============================================================================================
-        // NEW (2026-12-15): KPI แผนกย้อม (Scorecard) — "เอาตัวอย่าง KPI ตามแนบมาทำเป็น KPI แผนกย้อม"
-        // (ไฟล์ KPI SUMMARY 2025 DYEING). 7 ข้อ น้ำหนักรวม 100 — แต่ละข้อให้คะแนน 0–4 แบบ STEP RATE
-        //   1 ย้อมได้ตามแผน (30)  2 สีที่ถูก Reject (30)  3 สูญเสียจากการย้อม (10)   ← คำนวณจากบันทึกสั่งย้อมอัตโนมัติ
-        //   4 Project พัฒนางาน (10)  5 งบประมาณ (5)  6 ฝึกอบรม (5)  7 แก้ข้อบกพร่อง CAR/PAR (10)  ← กรอกรายเดือน (ซิงก์ข้ามเครื่อง SL_LISTS.dyeKpi)
-        // นิยาม (ตรวจกับไฟล์ตัวอย่างเดือน มิ.ย. 2025 แล้วตรงทุกตัวเลข): ข้อ 1 = สีที่ย้อมเสร็จจริง ≤ วันกำหนดเสร็จตามแผน ÷ สีทั้งหมด;
-        // ข้อ 3 = Σ(นน.โอนจากใบเบิก − นน.โอนจริง) ÷ Σ นน.โอนจากใบเบิก (รวมแถวย้อมเพิ่ม). เดือนจัดตาม "วันที่กำหนดเสร็จตามแผน" (ตรงกับไฟล์ตัวอย่าง: รายการที่กำหนดเสร็จเดือน มิ.ย. = 461 สี);
-        // ไม่มีวันกำหนด → ใช้วันที่ย้อมเสร็จจริง (ไม่นับในข้อ 1); เลยกำหนดแล้วยังไม่เสร็จ = ไม่ทันแผน; ยังไม่ถึงกำหนด = ยังไม่ประเมิน.
+        // NEW (2026-12-15): KPI Scorecard รายแผนก — แผนกย้อม ("เอาตัวอย่าง KPI ตามแนบมาทำเป็น KPI แผนกย้อม")
+        // และแผนกวางแผน ("นำเข้า KPI แผนกวางแผนตาม file แนบ") ตามไฟล์ KPI SUMMARY 2025.
+        // แต่ละข้อมีน้ำหนัก (รวม 100) ให้คะแนน 0–4 แบบ STEP RATE → คะแนนถ่วงน้ำหนัก = น้ำหนัก × คะแนน ÷ 4 → เกรดรวม.
+        // ข้อที่คำนวณจากข้อมูลในระบบ (auto) ใช้ค่าอัตโนมัติ แต่พิมพ์ทับได้ (ช่องสีส้ม; ลบ/พิมพ์ค่าเดียวกับอัตโนมัติ = กลับไปใช้ค่าอัตโนมัติ);
+        // ข้อที่ไม่มีข้อมูลในระบบกรอกเองรายเดือน (ช่องสีเหลือง) — เก็บในเครื่อง + ซิงก์ข้ามเครื่อง (SL_LISTS.dyeKpi / planKpi, id คงที่ต่อเดือน).
+        // เกณฑ์/เป้า/น้ำหนักตามไฟล์ตัวอย่าง (ค่าที่เท่ากับขอบเกณฑ์ → ได้คะแนนที่ดีกว่า).
         // ============================================================================================
-        const DK_KEY = 'qc_dye_kpi_v1';
-        let dyeKpiManual = null;
-        function dkEnsure() {
-            if (dyeKpiManual) return dyeKpiManual;
-            try { const r = localStorage.getItem(DK_KEY); const d = r && JSON.parse(r); if (Array.isArray(d)) { dyeKpiManual = d; return d; } } catch (e) { /* blocked/corrupt */ }
-            dyeKpiManual = []; return dyeKpiManual;
-        }
-        function dkSaveLocal() { try { localStorage.setItem(DK_KEY, JSON.stringify(dkEnsure())); } catch (e) { console.warn('dye kpi save failed', e); } }
-        function dkPersist() { dkSaveLocal(); try { slNoteChange('dyeKpi'); } catch (e) { /* sync not ready */ } }
-        function dkRec(month, create) {
-            const arr = dkEnsure(); let r = arr.find(x => x && x.month === month);
-            if (!r && create) { r = { id: 'dk_' + month, month, notes: {} }; arr.push(r); }
-            return r || null;
-        }
         const DK_GRADES = ['UNACCEPT', 'FAIL', 'PASS', 'GOOD', 'EXCELLENT'];
         const DK_GRADE_CLS = ['bg-rose-100 text-rose-700 border-rose-200', 'bg-orange-100 text-orange-700 border-orange-200', 'bg-amber-100 text-amber-700 border-amber-200', 'bg-sky-100 text-sky-700 border-sky-200', 'bg-emerald-100 text-emerald-700 border-emerald-200'];
-        // เกณฑ์ตามไฟล์ KPI (ค่าที่เท่ากับขอบเกณฑ์ → ได้คะแนนที่ดีกว่า)
-        const DK_DEFS = [
-            { no: 1, name: 'การย้อมไหมให้ได้ตามแผนการผลิต', sub: '(ทั้ง M/O และ S/O)', unit: '%', target: 87, tnote: '≥ 87%', weight: 30, auto: true, aLabel: 'จำนวนสีไหมที่ย้อมได้ทันเวลา', bLabel: 'จำนวนสีไหมที่ต้องย้อมทั้งหมดตามแผน', aUnit: 'สี', rule: 'x ≥ 92 = 4 · 89–92 = 3 · 87–89 = 2 · 85–87 = 1 · < 85 = 0', score: x => x >= 92 ? 4 : x >= 89 ? 3 : x >= 87 ? 2 : x >= 85 ? 1 : 0 },
-            { no: 2, name: 'สีไหมย้อมที่ถูก Reject', sub: '(ย้อมไหมด่าง / แก้สี)', unit: '%', target: 1, tnote: '≤ 1%', weight: 30, auto: true, aLabel: 'จำนวนสีที่ถูก Reject (รอบ)', bLabel: 'จำนวนสีไหมทั้งหมดที่ย้อม', aUnit: 'สี', rule: 'x ≤ 0.5 = 4 · 0.5–1 = 3 · 1–1.5 = 2 · 1.5–2 = 1 · > 2 = 0', score: x => x <= 0.5 ? 4 : x <= 1 ? 3 : x <= 1.5 ? 2 : x <= 2 ? 1 : 0 },
-            { no: 3, name: 'สูญเสียจากการย้อมไหม', sub: '(นน.โอนจากใบเบิก − นน.โอนจริง)', unit: '%', target: 1, tnote: '≤ 1%', weight: 10, auto: true, aLabel: 'จำนวนไหมที่สูญเสีย', bLabel: 'จำนวนไหมทั้งหมดที่ย้อม (โอนจากใบเบิก)', aUnit: 'กก.', rule: 'x ≤ 0.5 = 4 · 0.5–1 = 3 · 1–1.5 = 2 · 1.5–2 = 1 · > 2 = 0', score: x => x <= 0.5 ? 4 : x <= 1 ? 3 : x <= 1.5 ? 2 : x <= 2 ? 1 : 0 },
-            { no: 4, name: 'จำนวน Project การพัฒนางานแผนกย้อมที่ผ่านอนุมัติ', sub: '(เป้า 1 เรื่อง / 6 เดือน — ประเมินทุก 6 เดือน)', unit: 'เรื่อง', target: 1, tnote: '1 เรื่อง/6 เดือน', weight: 10, auto: false, half: true, aField: 'projects', aLabel: 'จำนวน Project ที่ผ่านการอนุมัติ', aUnit: 'เรื่อง', rule: 'ครบเป้า (100%) = 4 · ≥ 85% = 3 · ≥ 70% = 2 · ≥ 50% = 1 · < 50% = 0', score: x => x >= 100 ? 4 : x >= 85 ? 3 : x >= 70 ? 2 : x >= 50 ? 1 : 0 },
-            { no: 5, name: 'การควบคุมงบประมาณภายในแผนก', sub: '(งบที่ใช้จริง ÷ งบที่วางแผน)', unit: '%', target: 100, tnote: '≤ 100%', weight: 5, auto: false, aField: 'budgetUsed', bField: 'budgetPlan', aLabel: 'งบประมาณที่ใช้จริง', bLabel: 'งบประมาณที่วางแผนไว้', aUnit: 'บาท', rule: 'x ≤ 95 = 4 · 95–97 = 3 · 97–100 = 2 · 100–103 = 1 · > 103 = 0', score: x => x <= 95 ? 4 : x <= 97 ? 3 : x <= 100 ? 2 : x <= 103 ? 1 : 0 },
-            { no: 6, name: 'การฝึกอบรมตามแผนประจำปี', sub: '(หลักสูตรที่อบรมจริง ÷ ตามแผน)', unit: '%', target: 100, tnote: '100%', weight: 5, auto: false, aField: 'trainDone', bField: 'trainPlan', aLabel: 'จำนวนหลักสูตรที่อบรมจริงตามแผน', bLabel: 'จำนวนหลักสูตรที่วางแผนไว้', aUnit: 'หลักสูตร', rule: 'x ≥ 95 = 4 · 85–95 = 3 · 80–85 = 2 · 75–80 = 1 · < 75 = 0', score: x => x >= 95 ? 4 : x >= 85 ? 3 : x >= 80 ? 2 : x >= 75 ? 1 : 0 },
-            { no: 7, name: 'การแก้ไขข้อบกพร่องให้แล้วเสร็จตามกำหนด', sub: '(NCR / CAR / PAR)', unit: '%', target: 95, tnote: '≥ 95%', weight: 10, auto: false, aField: 'carDone', bField: 'carTotal', aLabel: 'จำนวนข้อบกพร่องที่แก้เสร็จตามกำหนด', bLabel: 'จำนวนข้อบกพร่องทั้งหมดที่ต้องแก้ไข', aUnit: 'ข้อ', rule: 'x ≥ 99 = 4 · 97–99 = 3 · 95–97 = 2 · 90–95 = 1 · < 90 = 0', score: x => x >= 99 ? 4 : x >= 97 ? 3 : x >= 95 ? 2 : x >= 90 ? 1 : 0 }
-        ];
         const DK_GRAND_RULE = 'รวม ≥ 80% = EXCELLENT · 70–80 = GOOD · 60–70 = PASS · 50–60 = FAIL · < 50 = UNACCEPT (เป้า 70%)';
-        function dkGrandGrade(pct) { return pct >= 80 ? 4 : pct >= 70 ? 3 : pct >= 60 ? 2 : pct >= 50 ? 1 : 0; }
-        function dkNum(v) { const n = Number(v); return (v === '' || v === null || v === undefined || !isFinite(n)) ? null : n; }
+        // ตัวช่วยสร้างฟังก์ชันให้คะแนน
+        const dkHi = (t4, t3, t2, t1) => x => x >= t4 ? 4 : x >= t3 ? 3 : x >= t2 ? 2 : x >= t1 ? 1 : 0;   // ยิ่งมากยิ่งดี
+        const dkLo = (t4, t3, t2, t1) => x => x <= t4 ? 4 : x <= t3 ? 3 : x <= t2 ? 2 : x <= t1 ? 1 : 0;   // ยิ่งน้อยยิ่งดี
+        // ข้อที่กรอกเองซึ่งใช้ซ้ำทั้ง 2 แผนก (งบประมาณ / ฝึกอบรม / CAR-PAR / Project)
+        const dkManualDefs = (n) => ({
+            project: { no: n.project, name: 'โครงการพัฒนา' + (n.dept === 'dye' ? 'งานแผนกย้อม' : 'หน่วยงาน') + 'ที่ผ่านอนุมัติ', sub: '(เป้า 1 เรื่อง / 6 เดือน — ประเมินทุก 6 เดือน)', unit: 'เรื่อง', target: 1, tnote: '1 เรื่อง/6 เดือน', weight: n.wProject, auto: false, half: true, aKey: 'projects', aLabel: 'จำนวนโครงการที่ผ่านการอนุมัติ', aUnit: 'เรื่อง', dec: 0, rule: 'ครบเป้า (100%) = 4 · ≥ 85% = 3 · ≥ 70% = 2 · ≥ 50% = 1 · < 50% = 0', score: dkHi(100, 85, 70, 50) },
+            budget: { no: n.budget, name: 'การควบคุมงบประมาณภายในแผนก', sub: '(งบที่ใช้จริง ÷ งบที่วางแผน)', unit: '%', target: 100, tnote: '≤ 100%', weight: 5, auto: false, aKey: 'budgetUsed', bKey: 'budgetPlan', aLabel: 'งบประมาณที่ใช้จริง', bLabel: 'งบประมาณที่วางแผนไว้', aUnit: 'บาท', dec: 0, wide: true, rule: 'x ≤ 95 = 4 · 95–97 = 3 · 97–100 = 2 · 100–103 = 1 · > 103 = 0', score: dkLo(95, 97, 100, 103) },
+            train: { no: n.train, name: 'การฝึกอบรมตามแผนประจำปี', sub: '(หลักสูตรที่อบรมจริง ÷ ตามแผน)', unit: '%', target: 100, tnote: '100%', weight: 5, auto: false, aKey: 'trainDone', bKey: 'trainPlan', aLabel: 'จำนวนหลักสูตรที่อบรมจริงตามแผน', bLabel: 'จำนวนหลักสูตรที่วางแผนไว้', aUnit: 'หลักสูตร', dec: 0, rule: 'x ≥ 95 = 4 · 85–95 = 3 · 80–85 = 2 · 75–80 = 1 · < 75 = 0', score: dkHi(95, 85, 80, 75) },
+            car: { no: n.car, name: 'การแก้ไขข้อบกพร่องให้แล้วเสร็จตามกำหนด', sub: '(NCR / CAR / PAR)', unit: '%', target: 95, tnote: '≥ 95%', weight: 10, auto: false, aKey: 'carDone', bKey: 'carTotal', aLabel: 'จำนวนข้อบกพร่องที่แก้เสร็จตามกำหนด', bLabel: 'จำนวนข้อบกพร่องทั้งหมดที่ต้องแก้ไข', aUnit: 'ข้อ', dec: 0, rule: 'x ≥ 99 = 4 · 97–99 = 3 · 95–97 = 2 · 90–95 = 1 · < 90 = 0', score: dkHi(99, 97, 95, 90) }
+        });
+        const DK_DEFS_DYE = (() => {
+            const m = dkManualDefs({ dept: 'dye', project: 4, budget: 5, train: 6, car: 7, wProject: 10 });
+            return [
+                { no: 1, name: 'การย้อมไหมให้ได้ตามแผนการผลิต', sub: '(ทั้ง M/O และ S/O)', unit: '%', target: 87, tnote: '≥ 87%', weight: 30, auto: true, aKey: 'o1a', bKey: 'o1b', aLabel: 'จำนวนสีไหมที่ย้อมได้ทันเวลา', bLabel: 'จำนวนสีไหมที่ต้องย้อมทั้งหมดตามแผน', aUnit: 'สี', dec: 0, rule: 'x ≥ 92 = 4 · 89–92 = 3 · 87–89 = 2 · 85–87 = 1 · < 85 = 0', score: dkHi(92, 89, 87, 85) },
+                { no: 2, name: 'สีไหมย้อมที่ถูก Reject', sub: '(ย้อมไหมด่าง / แก้สี)', unit: '%', target: 1, tnote: '≤ 1%', weight: 30, auto: true, aKey: 'o2a', bKey: 'o2b', aLabel: 'จำนวนสีที่ถูก Reject (รอบ)', bLabel: 'จำนวนสีไหมทั้งหมดที่ย้อม', aUnit: 'สี', dec: 0, rule: 'x ≤ 0.5 = 4 · 0.5–1 = 3 · 1–1.5 = 2 · 1.5–2 = 1 · > 2 = 0', score: dkLo(0.5, 1, 1.5, 2) },
+                { no: 3, name: 'สูญเสียจากการย้อมไหม', sub: '(นน.โอนจากใบเบิก − นน.โอนจริง)', unit: '%', target: 1, tnote: '≤ 1%', weight: 10, auto: true, aKey: 'o3a', bKey: 'o3b', aLabel: 'จำนวนไหมที่สูญเสีย', bLabel: 'จำนวนไหมทั้งหมดที่ย้อม (โอนจากใบเบิก)', aUnit: 'กก.', dec: 2, rule: 'x ≤ 0.5 = 4 · 0.5–1 = 3 · 1–1.5 = 2 · 1.5–2 = 1 · > 2 = 0', score: dkLo(0.5, 1, 1.5, 2) },
+                m.project, m.budget, m.train, m.car
+            ];
+        })();
+        const DK_DEFS_PLAN = (() => {
+            const m = dkManualDefs({ dept: 'plan', project: 10, budget: 7, train: 8, car: 9, wProject: 5 });
+            return [
+                { no: 1, name: 'วางแผนและส่งมอบสินค้าได้ตามเวลาที่กำหนด (M/O)', sub: '(ส่งตามกำหนด = เสร็จรอส่ง/ส่งไม่เกินกำหนดส่งใน M/O)', unit: '%', target: 97, tnote: '≥ 97%', weight: 25, auto: true, aKey: 'o1a', bKey: 'o1b', aLabel: 'จำนวน M/O ที่วางแผนและส่งมอบได้ทันเวลา', bLabel: 'จำนวน M/O ทั้งหมดที่ต้องส่งตามแผน', aUnit: 'รายการ', dec: 0, rule: 'x ≥ 99 = 4 · 97–99 = 3 · 95–97 = 2 · 90–95 = 1 · < 90 = 0', score: dkHi(99, 97, 95, 90) },
+                { no: 2, name: 'คำสั่งผลิตที่ผิดพลาด', sub: '(รวม M/O และ S/O — กรอกจำนวนที่ผิดพลาดเอง)', unit: '%', target: 1.3, tnote: '≤ 1.3%', weight: 20, auto: true, aManual: true, aKey: 'errors', bKey: 'o2b', aLabel: 'จำนวนคำสั่งผลิตที่ผิดพลาด (M/O+S/O)', bLabel: 'จำนวนงานที่สั่งผลิตทั้งหมด (M/O+S/O)', aUnit: 'รายการ', dec: 0, rule: 'x ≤ 0.75 = 4 · ≤ 1.25 = 3 · ≤ 1.75 = 2 · ≤ 2.25 = 1 · > 2.25 = 0', score: dkLo(0.75, 1.25, 1.75, 2.25) },
+                { no: 3, name: 'ปริมาณไหมที่เหลือจากการผลิต', sub: '(ไหมเหลือจากทอ ÷ ไหมที่เข้าทอ)', unit: '%', target: 7, tnote: '< 7%', weight: 10, auto: true, aKey: 'o3a', bKey: 'o3b', aLabel: 'น.น.ไหมเหลือจากการผลิต', bLabel: 'น.น.ไหมทั้งหมดที่เข้าทอ', aUnit: 'กก.', dec: 2, rule: 'x ≤ 2 = 4 · 2–5 = 3 · 5–7 = 2 · 7–9 = 1 · > 9 = 0', score: dkLo(2, 5, 7, 9) },
+                { no: 4, name: 'การนำไหม Surplus กลับมาใช้ใหม่', sub: '(Surplus ที่ใช้ ÷ ไหมที่ต้องใช้ทั้งหมด)', unit: '%', target: 8, tnote: '≥ 8%', weight: 10, auto: true, aKey: 'o4a', bKey: 'o4b', aLabel: 'ปริมาณไหม Surplus ที่นำกลับมาใช้', bLabel: 'ปริมาณไหมที่ต้องใช้ทั้งหมด (เข้าทอ)', aUnit: 'กก.', dec: 2, rule: 'x ≥ 12 = 4 · 8–12 = 3 · 6–8 = 2 · 4–6 = 1 · < 4 = 0', score: dkHi(12, 8, 6, 4) },
+                { no: 5, name: 'วางแผนและส่งมอบสินค้าได้ตามเวลาที่กำหนด (S/O)', sub: '(ส่งตามกำหนด = เสร็จรอส่ง/ส่งไม่เกินกำหนดส่งใน S/O)', unit: '%', target: 90, tnote: '≥ 90%', weight: 5, auto: true, aKey: 'o5a', bKey: 'o5b', aLabel: 'จำนวน S/O ที่วางแผนและส่งมอบได้ทันเวลา', bLabel: 'จำนวน S/O ทั้งหมดที่ต้องส่งตามแผน', aUnit: 'รายการ', dec: 0, rule: 'x ≥ 97 = 4 · 95–97 = 3 · 90–95 = 2 · 85–90 = 1 · < 85 = 0', score: dkHi(97, 95, 90, 85) },
+                { no: 6, name: 'ไม่มีไหมย้อมเพิ่มจาก Outsource', sub: '(ไหมย้อมเพิ่มของงานที่ทอนอก ÷ ไหมที่ส่งเข้าทอ Outsource)', unit: '%', target: 2.8, tnote: '≤ 2.8%', weight: 5, auto: true, aKey: 'o6a', bKey: 'o6b', aLabel: 'น้ำหนักไหมที่ย้อมเพิ่มจาก Outsource', bLabel: 'น้ำหนักไหมที่ส่งเข้าทอ Outsource', aUnit: 'กก.', dec: 2, rule: 'x ≤ 2 = 4 · 2–2.5 = 3 · 2.5–3 = 2 · 3–3.5 = 1 · > 3.5 = 0', score: dkLo(2, 2.5, 3, 3.5) },
+                m.budget, m.train, m.car, m.project
+            ];
+        })();
 
-        // ข้อมูลอัตโนมัติจากบันทึกสั่งย้อม (ย้อมภายใน) รายเดือน
-        function dkAutoByMonth(year) {
+        // ---- ข้อมูลอัตโนมัติรายเดือน ---------------------------------------------------------------
+        function dkAutoDye(year) {
             const out = {};
             const mk = (m) => out[m] || (out[m] = { colors: 0, planned: 0, onTime: 0, noPlan: 0, reject: 0, lossKg: 0, reqKg: 0, extra: 0, late: [], rejectRows: [] });
             const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -26456,72 +26492,169 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     }
                 });
             });
+            Object.keys(out).forEach(k => {
+                const m = out[k];
+                m.vals = { 1: { a: m.onTime, b: m.planned }, 2: { a: m.reject, b: m.colors }, 3: { a: m.lossKg, b: m.reqKg } };
+            });
             return out;
         }
-        // คำนวณทั้งปี: คืน { months:[12], annual } — แต่ละช่อง { [no]: {a,b,pct,score,ws} } + total
-        function dkCompute(year) {
-            const auto = dkAutoByMonth(year);
+        function dkAutoPlan(year) {
+            const out = {};
+            const ISO = /^\d{4}-\d{2}-\d{2}$/;
+            const mk = (m) => out[m] || (out[m] = { mo: { pass: 0, fail: 0, wait: 0 }, so: { pass: 0, fail: 0, wait: 0 }, lateMo: [], lateSo: [], opened: 0, into: 0, remain: 0, surplus: 0, extraOut: 0, intoExt: 0, extraRows: [] });
+            const todayKey = kpiTodayKey();
+            productionOrders.forEach(order => {
+                if (!order || typeof order !== 'object') return;
+                const isSo = (order.orderType || detectOrderTypeFromMoSo(order.moSo)) === 'SO';
+                const d = order.dyeing || {};
+                // ข้อ 1 / 5 — ส่งมอบตามกำหนด (ใช้กติกาเดียวกับรายงาน "ส่งมอบทั้งหมด"): เดือน = เดือนของกำหนดส่ง
+                const due = normalizeDateString(order.dueDate) || '';
+                if (ISO.test(due) && due.slice(0, 4) === String(year) && due.slice(0, 4) !== '2000') {
+                    let st = null; try { st = kpiDueStatus(order, kpiDueEffective(order), todayKey); } catch (e) { st = null; }
+                    if (st) {
+                        const m = mk(due.slice(0, 7)), g = isSo ? m.so : m.mo;
+                        if (st.code === 'pass') g.pass++;
+                        else if (st.code === 'fail') { g.fail++; (isSo ? m.lateSo : m.lateMo).push({ moSo: order.moSo, customer: order.customerName || '', due, note: st.note || '' }); }
+                        else if (st.code === 'wait') g.wait++;
+                    }
+                }
+                // ข้อ 2 / 3 / 4 / 6(ส่วนหาร) — เดือน = เดือนที่เปิด M/O, S/O
+                const ok = boardOrderMonthKey(order);
+                if (/^\d{4}-\d{2}$/.test(ok) && ok.slice(0, 4) === String(year)) {
+                    const m = mk(ok); m.opened++;
+                    const into = Number(d.totalIntoWeavingKg) || 0;
+                    if (into > 0) {
+                        m.into += into; m.remain += Number(d.remainingKg) || 0;
+                        (Array.isArray(d.colorOrders) ? d.colorOrders : []).forEach(r => { if (r && typeof r === 'object' && r.useSurplus) m.surplus += Number(r.surplusKg) || 0; });
+                        if ((order.weaving || {}).mode === 'external') m.intoExt += into;
+                    }
+                }
+                // ข้อ 6 — ย้อมเพิ่มของงานที่ทอนอกบริษัท (สถานที่ ≠ สยาม): เดือน = เดือนที่เปิด M/O, S/O (ให้ตรงกับตัวหาร; ไม่มี → เดือนของวันที่ย้อมเพิ่ม)
+                (Array.isArray(d.extraDyeingLog) ? d.extraDyeingLog : []).forEach(it => {
+                    if (!it || typeof it !== 'object') return;
+                    const loc = String(it.location || '').trim();
+                    if (!loc || /^(สยาม|siam)/i.test(loc)) return;
+                    const dd = normalizeDateString(it.date) || '';
+                    const k = boardOrderMonthKey(order) || (ISO.test(dd) ? dd.slice(0, 7) : '');   // เดือนเดียวกับตัวหาร (เดือนที่เปิด M/O, S/O)
+                    if (!/^\d{4}-\d{2}$/.test(k) || k.slice(0, 4) !== String(year)) return;
+                    const m = mk(k), kg = Number(it.orderedKg) || 0;
+                    m.extraOut += kg; m.extraRows.push({ moSo: order.moSo, code: it.code || '', loc, kg, date: dd });
+                });
+            });
+            Object.keys(out).forEach(k => {
+                const m = out[k], mo = m.mo, so = m.so;
+                m.vals = {
+                    1: { a: mo.pass, b: mo.pass + mo.fail }, 2: { a: null, b: m.opened }, 3: { a: m.remain, b: m.into },
+                    4: { a: m.surplus, b: m.into }, 5: { a: so.pass, b: so.pass + so.fail }, 6: { a: m.extraOut, b: m.intoExt }
+                };
+            });
+            return out;
+        }
+        // รายละเอียดรายเดือน (ส่วนบนของแผงรายละเอียด)
+        function dkListHtml(title, rows, head, rowFn, empty) {
+            return `<div class="mb-3"><p class="text-xs font-bold text-slate-700 mb-1">${title} <span class="font-normal text-slate-400">(${rows.length} รายการ)</span></p>${rows.length ? `<div class="overflow-x-auto border border-slate-100 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[10px]"><tr>${head.map(h => `<th class="px-2 py-1 text-left">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">${rows.map(rowFn).join('')}</tbody></table></div>` : `<p class="text-[11px] text-slate-400">${empty}</p>`}</div>`;
+        }
+        function dkDetailDye(au) {
+            const f2 = (n) => dkFmt(n, 2);
+            if (!au) return '<p class="text-[11px] text-slate-400 mb-3">เดือนนี้ยังไม่มีสีที่ถึงกำหนด/ย้อมเสร็จในบันทึกสั่งย้อม</p>';
+            return `<p class="text-[11px] text-slate-500 mb-2">สีในเดือนนี้ <b>${au.colors}</b> สี · มีวันกำหนดเสร็จตามแผน ${au.planned} สี (ทันแผน ${au.onTime}) · ${au.noPlan ? `<span class="text-amber-600">ไม่มีวันที่กำหนดเสร็จตามแผน ${au.noPlan} สี (ไม่นับในข้อ 1)</span> · ` : ''}ย้อมเพิ่ม ${au.extra} รอบ · Reject ${au.reject} รอบ · สูญเสีย ${f2(au.lossKg)} กก. จาก ${f2(au.reqKg)} กก.</p>`
+                + dkListHtml('สีที่ย้อมไม่ทันแผน', au.late.slice().sort((a, b) => b.days - a.days), ['M/O, S/O', 'code สี', 'กำหนดเสร็จตามแผน', 'ย้อมเสร็จจริง', 'ล่าช้า (วัน)', 'นน. (กก.)'],
+                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1 tabular-nums">${r.planned}</td><td class="px-2 py-1 tabular-nums">${r.actual || '<span class="text-amber-600">ยังไม่เสร็จ</span>'}</td><td class="px-2 py-1 tabular-nums text-rose-600 font-semibold">${r.days}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td></tr>`, 'ไม่มี — ย้อมทันแผนทุกสี')
+                + dkListHtml('สีที่ถูก Reject (ไหมด่าง / แก้สี)', au.rejectRows, ['M/O, S/O', 'code สี', 'ประเภท', 'วันที่', 'นน. (กก.)', 'หมายเหตุ'],
+                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1">${r.type}</td><td class="px-2 py-1 tabular-nums">${r.date}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td><td class="px-2 py-1 text-slate-500">${escapeHtml(r.remark)}</td></tr>`, 'ไม่มี');
+        }
+        function dkDetailPlan(au) {
+            if (!au) return '<p class="text-[11px] text-slate-400 mb-3">เดือนนี้ยังไม่มีข้อมูล (ไม่มี M/O, S/O ที่ถึงกำหนดส่งหรือเปิดในเดือนนี้)</p>';
+            const f2 = (n) => dkFmt(n, 2);
+            const lateRow = r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.customer)}</td><td class="px-2 py-1 tabular-nums">${r.due}</td><td class="px-2 py-1 text-rose-600">${escapeHtml(r.note)}</td></tr>`;
+            return `<p class="text-[11px] text-slate-500 mb-2">M/O: ส่งทันตามกำหนด ${au.mo.pass} · ไม่ทัน ${au.mo.fail} · รอส่ง ${au.mo.wait} &nbsp;|&nbsp; S/O: ทัน ${au.so.pass} · ไม่ทัน ${au.so.fail} · รอส่ง ${au.so.wait} &nbsp;|&nbsp; เปิดใหม่ ${au.opened} ใบ · ไหมเข้าทอ ${f2(au.into)} กก. · ไหมเหลือ ${f2(au.remain)} กก. · Surplus ที่ใช้ ${f2(au.surplus)} กก. · ย้อมเพิ่มของงานทอนอก ${f2(au.extraOut)} กก.</p>`
+                + dkListHtml('M/O ที่ส่งไม่ทันกำหนด (กำหนดส่งในเดือนนี้)', au.lateMo, ['M/O', 'ลูกค้า', 'กำหนดส่ง', 'หมายเหตุ'], lateRow, 'ไม่มี')
+                + dkListHtml('S/O ที่ส่งไม่ทันกำหนด (กำหนดส่งในเดือนนี้)', au.lateSo, ['S/O', 'ลูกค้า', 'กำหนดส่ง', 'หมายเหตุ'], lateRow, 'ไม่มี')
+                + dkListHtml('ไหมย้อมเพิ่มของงานทอนอกบริษัท', au.extraRows, ['M/O, S/O', 'code', 'สถานที่', 'วันที่', 'นน. (กก.)'],
+                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1">${escapeHtml(r.loc)}</td><td class="px-2 py-1 tabular-nums">${r.date}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td></tr>`, 'ไม่มี');
+        }
+        const DK_DEPTS = {
+            dye: { pfx: 'dk', store: 'qc_dye_kpi_v1', sl: 'dyeKpi', idp: 'dk_', th: 'แผนกย้อม', defs: DK_DEFS_DYE, auto: dkAutoDye, detail: dkDetailDye, file: 'KPI-แผนกย้อม' },
+            plan: { pfx: 'pk', store: 'qc_plan_kpi_v1', sl: 'planKpi', idp: 'pk_', th: 'แผนกวางแผน', defs: DK_DEFS_PLAN, auto: dkAutoPlan, detail: dkDetailPlan, file: 'KPI-แผนกวางแผน' }
+        };
+        const DK_DATA = { dye: null, plan: null };
+        function dkEnsure(dept) {
+            dept = dept || 'dye';
+            if (DK_DATA[dept]) return DK_DATA[dept];
+            try { const r = localStorage.getItem(DK_DEPTS[dept].store); const d = r && JSON.parse(r); if (Array.isArray(d)) { DK_DATA[dept] = d; return d; } } catch (e) { /* blocked/corrupt */ }
+            DK_DATA[dept] = []; return DK_DATA[dept];
+        }
+        function dkSaveLocal(dept) { dept = dept || 'dye'; try { localStorage.setItem(DK_DEPTS[dept].store, JSON.stringify(dkEnsure(dept))); } catch (e) { console.warn('kpi save failed', e); } }
+        function dkPersist(dept) { dkSaveLocal(dept); try { slNoteChange(DK_DEPTS[dept].sl); } catch (e) { /* sync not ready */ } }
+        function dkRec(dept, month, create) {
+            const arr = dkEnsure(dept); let r = arr.find(x => x && x.month === month);
+            if (!r && create) { r = { id: DK_DEPTS[dept].idp + month, month, notes: {} }; arr.push(r); }
+            return r || null;
+        }
+        function dkGrandGrade(pct) { return pct >= 80 ? 4 : pct >= 70 ? 3 : pct >= 60 ? 2 : pct >= 50 ? 1 : 0; }
+        function dkNum(v) { const n = Number(v); return (v === '' || v === null || v === undefined || !isFinite(n)) ? null : n; }
+
+        // คำนวณทั้งปี: คืน { per:[12], monthRes:[12], annual, monthTotals, annualTotal, auto }
+        // ช่องแต่ละข้อ: { a, b, aSrc, bSrc, pct, score, ws } — src = 'auto' | 'ov' (พิมพ์ทับ) | 'man' (กรอกเอง) | ''
+        function dkCompute(dept, year) {
+            const D = DK_DEPTS[dept], defs = D.defs;
+            const auto = D.auto(year);
+            const pick = (d, rec, au, f) => {
+                const key = f === 'a' ? d.aKey : d.bKey;
+                const manual = !d.auto || (f === 'a' && d.aManual);
+                const stored = key ? dkNum(rec[key]) : null;
+                if (manual) return { v: stored, src: stored === null ? '' : 'man' };
+                const base = au && au.vals && au.vals[d.no] ? au.vals[d.no][f] : null;
+                if (stored !== null) return { v: stored, src: 'ov', auto: base };
+                return { v: base === undefined ? null : base, src: base === null || base === undefined ? '' : 'auto', auto: base };
+            };
             const per = [];
             for (let mi = 1; mi <= 12; mi++) {
                 const key = `${year}-${String(mi).padStart(2, '0')}`;
-                const au = auto[key] || null, rec = dkRec(key, false) || {};
+                const au = auto[key] || null, rec = dkRec(dept, key, false) || {};
                 const k = {};
-                k[1] = au ? { a: au.onTime, b: au.planned } : { a: null, b: null };
-                k[2] = au ? { a: au.reject, b: au.colors } : { a: null, b: null };
-                k[3] = au ? { a: au.lossKg, b: au.reqKg } : { a: null, b: null };
-                k[4] = { a: dkNum(rec.projects), b: null };
-                k[5] = { a: dkNum(rec.budgetUsed), b: dkNum(rec.budgetPlan) };
-                k[6] = { a: dkNum(rec.trainDone), b: dkNum(rec.trainPlan) };
-                k[7] = { a: dkNum(rec.carDone), b: dkNum(rec.carTotal) };
+                defs.forEach((d, i) => { k[i] = { a: pick(d, rec, au, 'a'), b: d.bKey ? pick(d, rec, au, 'b') : { v: null, src: '' } }; });
                 per.push({ key, mi, k });
             }
-            const sum = (no, from, to, f) => per.filter(p => p.mi >= from && p.mi <= to).reduce((s, p) => s + (p.k[no][f] || 0), 0);
-            const has = (no, from, to) => per.some(p => p.mi >= from && p.mi <= to && p.k[no].a !== null);
-            const finish = (c, d, a, b, pctOverride) => {
+            const sum = (i, from, to, f) => per.filter(p => p.mi >= from && p.mi <= to).reduce((s, p) => s + (p.k[i][f].v || 0), 0);
+            const has = (i, from, to, f) => per.some(p => p.mi >= from && p.mi <= to && p.k[i][f].v !== null);
+            const finish = (d, a, b, span) => {
                 let pct = null;
-                if (d.half) pct = (a !== null) ? (a / (d.target * c.span)) * 100 : null;
+                if (d.half) pct = (a !== null) ? (a / (d.target * span)) * 100 : null;
                 else if (b !== null && b > 0 && a !== null) pct = a / b * 100;
-                if (pctOverride !== undefined) pct = pctOverride;
                 const score = pct === null ? null : d.score(pct);
                 return { a, b, pct, score, ws: score === null ? null : d.weight * score / 4 };
             };
             const monthRes = per.map(p => {
                 const res = {};
-                DK_DEFS.forEach(d => {
-                    const c = p.k[d.no];
+                defs.forEach((d, i) => {
+                    const c = p.k[i];
                     if (d.half) {
-                        // ประเมินทุก 6 เดือน — แสดงคะแนนเฉพาะ มิ.ย. / ธ.ค. (รวมครึ่งปี)
-                        if (p.mi === 6 || p.mi === 12) {
+                        if (p.mi === 6 || p.mi === 12) {     // ประเมินทุก 6 เดือน — แสดงคะแนนเฉพาะ มิ.ย. / ธ.ค.
                             const from = p.mi === 6 ? 1 : 7;
-                            const any = has(d.no, from, p.mi);
-                            const a = any ? sum(d.no, from, p.mi, 'a') : null;
-                            const r = finish({ span: 1 }, d, a, null);
-                            res[d.no] = Object.assign({}, r, { a: c.a, b: null, halfA: a });
-                        } else res[d.no] = { a: c.a, b: null, pct: null, score: null, ws: null };
-                    } else res[d.no] = finish({}, d, c.a, c.b);
+                            const a = has(i, from, p.mi, 'a') ? sum(i, from, p.mi, 'a') : null;
+                            res[i] = Object.assign(finish(d, a, null, 1), { a: c.a.v, b: null, aSrc: c.a.src, halfA: a });
+                        } else res[i] = { a: c.a.v, b: null, aSrc: c.a.src, pct: null, score: null, ws: null };
+                    } else res[i] = Object.assign(finish(d, c.a.v, c.b.v, 1), { aSrc: c.a.src, bSrc: c.b.src, aAuto: c.a.auto, bAuto: c.b.auto });
                 });
                 return res;
             });
             const annual = {};
-            DK_DEFS.forEach(d => {
-                if (d.half) {
-                    const any = has(d.no, 1, 12), a = any ? sum(d.no, 1, 12, 'a') : null;
-                    annual[d.no] = finish({ span: 2 }, d, a, null);
-                } else {
-                    const any = has(d.no, 1, 12);
-                    const a = any ? sum(d.no, 1, 12, 'a') : null;
-                    const anyB = per.some(p => p.k[d.no].b !== null);
-                    const b = anyB ? sum(d.no, 1, 12, 'b') : null;
-                    annual[d.no] = finish({}, d, a, b);
+            defs.forEach((d, i) => {
+                if (d.half) { const a = has(i, 1, 12, 'a') ? sum(i, 1, 12, 'a') : null; annual[i] = finish(d, a, null, 2); }
+                else {
+                    const a = has(i, 1, 12, 'a') ? sum(i, 1, 12, 'a') : null;
+                    const b = has(i, 1, 12, 'b') ? sum(i, 1, 12, 'b') : null;
+                    annual[i] = finish(d, a, b, 1);
                 }
             });
             const total = (res) => {
                 let w = 0, ws = 0;
-                DK_DEFS.forEach(d => { const r = res[d.no]; if (r && r.score !== null) { w += d.weight; ws += r.ws; } });
+                defs.forEach((d, i) => { const r = res[i]; if (r && r.score !== null) { w += d.weight; ws += r.ws; } });
                 const pct = w > 0 ? ws / w * 100 : null;
                 return { w, ws, pct, grade: pct === null ? null : dkGrandGrade(pct) };
             };
-            return { year, per, monthRes, annual, monthTotals: monthRes.map(total), annualTotal: total(annual), auto };
+            return { dept, year, defs, per, monthRes, annual, monthTotals: monthRes.map(total), annualTotal: total(annual), auto };
         }
         function dkFmt(v, dec) { return (v === null || v === undefined || !isFinite(v)) ? '-' : Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
         function dkBadge(score) {
@@ -26529,26 +26662,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return `<span class="inline-flex items-center justify-center min-w-[1.6rem] px-1.5 py-0.5 rounded-md border text-[11px] font-bold ${DK_GRADE_CLS[score]}" title="${DK_GRADES[score]}">${score}</span>`;
         }
         function dkGradeChip(g) { return g === null || g === undefined ? '<span class="text-slate-300">-</span>' : `<span class="inline-flex px-1.5 py-0.5 rounded-md border text-[10px] font-semibold ${DK_GRADE_CLS[g]}">${DK_GRADES[g]}</span>`; }
-        function dkSetManual(month, field, value) {
-            const r = dkRec(month, true);
-            const v = String(value).trim();
-            if (v === '') delete r[field]; else { const n = Number(v); if (isFinite(n)) r[field] = n; else return; }
-            r._u = Date.now(); dkPersist(); setTimeout(() => renderDyeingScoreTab(true), 0);
+        // รับค่าจากช่องกรอก: ช่องที่เป็นค่าอัตโนมัติ — ว่าง/เท่าค่าอัตโนมัติ = ล้างค่าที่พิมพ์ทับ
+        function dkSetCell(dept, month, field, el) {
+            const r = dkRec(dept, month, true);
+            const v = String(el.value).trim();
+            const autoV = el.dataset.autoval !== undefined && el.dataset.autoval !== '' ? Number(el.dataset.autoval) : null;
+            if (v === '') delete r[field];
+            else {
+                const n = Number(v); if (!isFinite(n)) return;
+                if (autoV !== null && Math.abs(n - autoV) < 0.0005) delete r[field]; else r[field] = n;
+            }
+            r._u = Date.now(); dkPersist(dept); setTimeout(() => dkRender(dept, true), 0);
         }
-        function dkSetNote(month, no, value) {
-            const r = dkRec(month, true); if (!r.notes || typeof r.notes !== 'object') r.notes = {};
+        function dkSetNote(dept, month, no, value) {
+            const r = dkRec(dept, month, true); if (!r.notes || typeof r.notes !== 'object') r.notes = {};
             if (String(value).trim() === '') delete r.notes['k' + no]; else r.notes['k' + no] = String(value);
-            dkPersist();
+            r._u = Date.now(); dkPersist(dept);
         }
-        function dkYearList() {
+        function dkYearList(dept) {
             const ys = new Set([String(new Date().getFullYear())]);
-            productionOrders.forEach(o => (((o.dyeing || {}).dyeOrderLog) || []).forEach(it => { const d = normalizeDateString(it && it.actualDate); if (d) ys.add(d.slice(0, 4)); }));
-            dkEnsure().forEach(r => { if (r && r.month) ys.add(r.month.slice(0, 4)); });
-            return [...ys].filter(y => /^\d{4}$/.test(y)).sort();
+            productionOrders.forEach(o => {
+                (((o.dyeing || {}).dyeOrderLog) || []).forEach(it => { const d = normalizeDateString(it && (it.plannedDate || it.actualDate)); if (d) ys.add(d.slice(0, 4)); });
+                const k = normalizeDateString(o.dueDate) || boardOrderMonthKey(o); if (k) ys.add(String(k).slice(0, 4));
+            });
+            dkEnsure(dept).forEach(r => { if (r && r.month) ys.add(r.month.slice(0, 4)); });
+            return [...ys].filter(y => /^\d{4}$/.test(y) && y !== '2000').sort();
         }
-        function dkCurrentYear() {
-            const sel = document.getElementById('dkYear');
-            const ys = dkYearList(), cur = String(new Date().getFullYear());
+        function dkEl(dept, name) { return document.getElementById(DK_DEPTS[dept].pfx + name); }
+        function dkCurrentYear(dept) {
+            const sel = dkEl(dept, 'Year');
+            const ys = dkYearList(dept), cur = String(new Date().getFullYear());
             if (sel) {
                 const keep = sel.value;
                 sel.innerHTML = ys.map(y => `<option value="${y}">ปี ${y}</option>`).join('');
@@ -26557,55 +26700,62 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }
             return cur;
         }
-        function renderDyeingScoreTab(keepFocus) {
-            const box = document.getElementById('dkTable'); if (!box) return;
-            const y = keepFocus ? ((document.getElementById('dkYear') || {}).value || dkCurrentYear()) : dkCurrentYear();
-            const R = dkCompute(y);
-            // ช่องกรอกที่กำลังพิมพ์อยู่ — จำไว้เพื่อคืนโฟกัสหลังวาดใหม่
+        function dkRender(dept, keepFocus) {
+            const D = DK_DEPTS[dept], defs = D.defs;
+            const box = dkEl(dept, 'Table'); if (!box) return;
+            const y = keepFocus ? ((dkEl(dept, 'Year') || {}).value || dkCurrentYear(dept)) : dkCurrentYear(dept);
+            const R = dkCompute(dept, y);
             const ae = document.activeElement; const focusId = (ae && ae.dataset && ae.dataset.dkIn) ? ae.dataset.dkIn : '';
-            // การ์ดสรุป
-            const cards = document.getElementById('dkCards');
+            // การ์ดสรุป (คะแนนรวม + 3 ข้อแรก)
+            const cards = dkEl(dept, 'Cards');
             if (cards) {
                 const at = R.annualTotal;
                 const card = (label, val, sub, cls) => `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4"><p class="text-[11px] text-slate-500 font-medium mb-1">${label}</p><p class="text-2xl font-bold ${cls}">${val}</p><p class="text-[11px] text-slate-400 mt-0.5">${sub}</p></div>`;
-                const a1 = R.annual[1], a2 = R.annual[2], a3 = R.annual[3];
+                const kcard = (i) => {
+                    const d = defs[i], a = R.annual[i];
+                    const lo = /≤|</.test(d.tnote), okv = a.pct !== null && (lo ? a.pct <= d.target : a.pct >= d.target);
+                    return card(`${d.no}) ${escapeHtml(d.name.replace(/\s*\(.*\)$/, ''))} (เป้า ${escapeHtml(d.tnote)})`, a.pct === null ? '-' : dkFmt(a.pct, 2) + '%', a.pct === null ? 'ยังไม่มีข้อมูล' : `${dkFmt(a.a, d.dec)} / ${dkFmt(a.b, d.dec)} ${d.aUnit} · คะแนน ${a.score}`, a.pct === null ? 'text-slate-400' : (okv ? 'text-emerald-600' : 'text-rose-600'));
+                };
                 cards.innerHTML =
-                    card('คะแนนรวมทั้งปี (ถ่วงน้ำหนัก)', at.pct === null ? '-' : dkFmt(at.pct, 1) + '%', at.grade === null ? 'ยังไม่มีข้อมูล' : `${DK_GRADES[at.grade]} · ${dkFmt(at.ws, 1)}/${at.w} คะแนน (เป้า 70%)`, at.grade === null ? 'text-slate-400' : (at.pct >= 70 ? 'text-emerald-600' : 'text-rose-600')) +
-                    card('1) ย้อมได้ตามแผน (เป้า ≥ 87%)', a1.pct === null ? '-' : dkFmt(a1.pct, 2) + '%', a1.pct === null ? '-' : `${a1.a} / ${a1.b} สี · คะแนน ${a1.score}`, a1.pct === null ? 'text-slate-400' : (a1.pct >= 87 ? 'text-emerald-600' : 'text-rose-600')) +
-                    card('2) สี Reject (เป้า ≤ 1%)', a2.pct === null ? '-' : dkFmt(a2.pct, 2) + '%', a2.pct === null ? '-' : `${a2.a} / ${a2.b} สี · คะแนน ${a2.score}`, a2.pct === null ? 'text-slate-400' : (a2.pct <= 1 ? 'text-emerald-600' : 'text-rose-600')) +
-                    card('3) สูญเสียจากการย้อม (เป้า ≤ 1%)', a3.pct === null ? '-' : dkFmt(a3.pct, 2) + '%', a3.pct === null ? '-' : `${dkFmt(a3.a, 2)} / ${dkFmt(a3.b, 2)} กก. · คะแนน ${a3.score}`, a3.pct === null ? 'text-slate-400' : (a3.pct <= 1 ? 'text-emerald-600' : 'text-rose-600'));
+                    card('คะแนนรวมทั้งปี (ถ่วงน้ำหนัก)', at.pct === null ? '-' : dkFmt(at.pct, 1) + '%', at.grade === null ? 'ยังไม่มีข้อมูล' : `${DK_GRADES[at.grade]} · ${dkFmt(at.ws, 1)}/${at.w} คะแนน (เป้า 70%)`, at.grade === null ? 'text-slate-400' : (at.pct >= 70 ? 'text-emerald-600' : 'text-rose-600'))
+                    + kcard(0) + kcard(1) + kcard(2);
             }
             const th = (t, cls) => `<th class="px-2 py-1.5 text-center whitespace-nowrap ${cls || ''}">${t}</th>`;
-            const inp = (month, field, val, w) => `<input type="number" step="any" min="0" data-dk-in="${month}|${field}" value="${val === null || val === undefined ? '' : val}" onchange="dkSetManual('${month}','${field}',this.value)" class="${w || 'w-16'} px-1 py-0.5 text-right text-xs bg-amber-50 border border-amber-200 rounded focus:outline-none focus:ring-1 focus:ring-amber-400 tabular-nums">`;
+            // ช่องกรอก/แสดงค่า: auto = เขียวอมฟ้า (พิมพ์ทับได้) · ov = ส้ม (พิมพ์ทับอยู่) · man = เหลือง (กรอกเอง)
+            const cell = (d, month, f, c) => {
+                const field = f === 'a' ? d.aKey : d.bKey;
+                const manual = !d.auto || (f === 'a' && d.aManual);
+                const autoV = (!manual && c.auto !== undefined && c.auto !== null) ? Math.round(c.auto * 1000) / 1000 : '';
+                const v = c.v === null || c.v === undefined ? '' : Math.round(c.v * 1000) / 1000;
+                const src = manual ? 'man' : (c.src || 'auto');
+                const cls = src === 'man' ? 'bg-amber-50 border-amber-200 text-slate-800' : src === 'ov' ? 'bg-orange-100 border-orange-300 text-orange-900 font-semibold' : 'bg-teal-50 border-teal-200 text-teal-800';
+                const tip = src === 'ov' ? `พิมพ์ทับค่าอัตโนมัติ (${autoV === '' ? '-' : autoV}) — ลบเพื่อกลับไปใช้ค่าอัตโนมัติ` : src === 'auto' ? 'ค่าอัตโนมัติจากระบบ — พิมพ์ทับได้' : 'กรอกเอง';
+                return `<td class="px-1 py-0.5 text-right"><input type="number" step="any" data-dk-in="${month}|${field}" data-autoval="${autoV}" value="${v}" title="${tip}" onchange="dkSetCell('${dept}','${month}','${field}',this)" class="${d.wide ? 'w-20' : 'w-14'} px-1 py-0.5 text-right text-xs border rounded focus:outline-none focus:ring-1 focus:ring-amber-400 tabular-nums ${cls}"></td>`;
+            };
             let html = `<table class="w-full text-xs"><thead class="bg-slate-100 text-slate-600 text-[11px]"><tr>
                 <th class="px-2 py-1.5 text-left min-w-[15rem] sticky left-0 bg-slate-100 z-10">KPI / รายการ</th>${th('หน่วย')}${R.per.map(p => th(THAI_MONTH_ABBR[p.mi])).join('')}${th('รวมปี', 'bg-indigo-50 text-indigo-700')}</tr></thead><tbody>`;
-            DK_DEFS.forEach(d => {
-                html += `<tr class="bg-indigo-50/60 border-t-2 border-indigo-100"><td colspan="15" class="px-2 py-1.5 sticky left-0"><span class="font-bold text-indigo-900">${d.no}. ${escapeHtml(d.name)}</span> <span class="text-slate-500">${escapeHtml(d.sub)}</span> <span class="ml-2 text-[10px] text-slate-500">เป้า ${escapeHtml(d.tnote)} · น้ำหนัก <b>${d.weight}</b> · <span title="เกณฑ์คะแนน">${escapeHtml(d.rule)}</span></span></td></tr>`;
-                // raw A
-                const cellA = (p, r) => {
-                    if (d.auto) return `<td class="px-2 py-1 text-right tabular-nums">${dkFmt(r.a, d.no === 3 ? 2 : 0)}</td>`;
-                    return `<td class="px-1 py-0.5 text-right">${inp(p.key, d.aField, r.a, d.no === 5 ? 'w-20' : 'w-14')}</td>`;
-                };
+            defs.forEach((d, i) => {
+                html += `<tr class="bg-indigo-50/60 border-t-2 border-indigo-100"><td colspan="15" class="px-2 py-1.5 sticky left-0"><span class="font-bold text-indigo-900">${d.no}. ${escapeHtml(d.name)}</span> <span class="text-slate-500">${escapeHtml(d.sub)}</span> <span class="ml-2 text-[10px] text-slate-500">เป้า ${escapeHtml(d.tnote)} · น้ำหนัก <b>${d.weight}</b> · <span title="เกณฑ์คะแนน">${escapeHtml(d.rule)}</span>${d.auto ? ' · <span class="text-teal-700">คำนวณอัตโนมัติ</span>' : ''}</span></td></tr>`;
                 html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">${escapeHtml(d.aLabel)}</td><td class="px-2 py-1 text-center text-slate-400">${d.aUnit}</td>`
-                    + R.per.map((p) => cellA(p, { a: p.k[d.no].a })).join('')
-                    + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[d.no].a, d.no === 3 ? 2 : 0)}</td></tr>`;
+                    + R.per.map((p, mi) => cell(d, p.key, 'a', p.k[i].a)).join('')
+                    + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[i].a, d.dec)}</td></tr>`;
                 if (d.bLabel) {
                     html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">${escapeHtml(d.bLabel)}</td><td class="px-2 py-1 text-center text-slate-400">${d.aUnit}</td>`
-                        + R.per.map(p => d.auto ? `<td class="px-2 py-1 text-right tabular-nums">${dkFmt(p.k[d.no].b, d.no === 3 ? 2 : 0)}</td>` : `<td class="px-1 py-0.5 text-right">${inp(p.key, d.bField, p.k[d.no].b, d.no === 5 ? 'w-20' : 'w-14')}</td>`).join('')
-                        + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[d.no].b, d.no === 3 ? 2 : 0)}</td></tr>`;
+                        + R.per.map(p => cell(d, p.key, 'b', p.k[i].b)).join('')
+                        + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[i].b, d.dec)}</td></tr>`;
                 }
                 if (d.half) {
                     html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">รวมครึ่งปี (ประเมินทุก 6 เดือน)</td><td class="px-2 py-1 text-center text-slate-400">เรื่อง</td>`
-                        + R.per.map((p, i) => `<td class="px-2 py-1 text-right tabular-nums text-slate-500">${(p.mi === 6 || p.mi === 12) ? dkFmt(R.monthRes[i][d.no].halfA, 0) : ''}</td>`).join('') + `<td class="px-2 py-1"></td></tr>`;
+                        + R.per.map((p, mi) => `<td class="px-2 py-1 text-right tabular-nums text-slate-500">${(p.mi === 6 || p.mi === 12) ? dkFmt(R.monthRes[mi][i].halfA, 0) : ''}</td>`).join('') + `<td class="px-2 py-1"></td></tr>`;
                 }
-                const pctDec = d.no === 4 ? 0 : 2;
+                const pctDec = d.half ? 0 : 2;
                 html += `<tr><td class="px-2 py-1 sticky left-0 bg-white font-semibold text-slate-700">${d.half ? '% เทียบเป้า' : 'ACTUAL (' + d.unit + ')'}</td><td class="px-2 py-1 text-center text-slate-400">%</td>`
-                    + R.monthRes.map(r => `<td class="px-2 py-1 text-right tabular-nums font-semibold">${dkFmt(r[d.no].pct, pctDec)}</td>`).join('')
-                    + `<td class="px-2 py-1 text-right tabular-nums font-bold bg-indigo-50/40">${dkFmt(R.annual[d.no].pct, pctDec)}</td></tr>`;
+                    + R.monthRes.map(r => `<td class="px-2 py-1 text-right tabular-nums font-semibold">${dkFmt(r[i].pct, pctDec)}</td>`).join('')
+                    + `<td class="px-2 py-1 text-right tabular-nums font-bold bg-indigo-50/40">${dkFmt(R.annual[i].pct, pctDec)}</td></tr>`;
                 html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">SCORE (0–4)</td><td></td>`
-                    + R.monthRes.map(r => `<td class="px-2 py-1 text-center">${dkBadge(r[d.no].score)}</td>`).join('') + `<td class="px-2 py-1 text-center bg-indigo-50/40">${dkBadge(R.annual[d.no].score)}</td></tr>`;
+                    + R.monthRes.map(r => `<td class="px-2 py-1 text-center">${dkBadge(r[i].score)}</td>`).join('') + `<td class="px-2 py-1 text-center bg-indigo-50/40">${dkBadge(R.annual[i].score)}</td></tr>`;
                 html += `<tr class="border-b border-slate-200"><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">คะแนนถ่วงน้ำหนัก (เต็ม ${d.weight})</td><td></td>`
-                    + R.monthRes.map(r => `<td class="px-2 py-1 text-right tabular-nums text-slate-600">${dkFmt(r[d.no].ws, 1)}</td>`).join('') + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[d.no].ws, 1)}</td></tr>`;
+                    + R.monthRes.map(r => `<td class="px-2 py-1 text-right tabular-nums text-slate-600">${dkFmt(r[i].ws, 1)}</td>`).join('') + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[i].ws, 1)}</td></tr>`;
             });
             html += `<tr class="bg-slate-800 text-white"><td colspan="15" class="px-2 py-1.5 sticky left-0 font-bold">GRAND TOTAL <span class="font-normal text-[10px] text-slate-300 ml-2">${escapeHtml(DK_GRAND_RULE)} · นับเฉพาะข้อที่มีข้อมูลในช่วงนั้น</span></td></tr>`;
             html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">คะแนนถ่วงน้ำหนักที่ได้ / น้ำหนักที่ประเมิน</td><td></td>`
@@ -26617,50 +26767,41 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             html += `</tbody></table>`;
             box.innerHTML = html;
             if (focusId) { const el = box.querySelector(`[data-dk-in="${focusId}"]`); if (el) { try { el.focus(); el.select(); } catch (e) { /* ignore */ } } }
-            // รายละเอียดรายเดือน: เติมรายการเดือน (เดือนล่าสุดที่มีข้อมูลเป็นค่าเริ่มต้น)
-            const ms = document.getElementById('dkDetailMonth');
+            const ms = dkEl(dept, 'DetailMonth');
             if (ms) {
                 const keep = ms.value;
                 ms.innerHTML = R.per.map(p => `<option value="${p.key}">${THAI_MONTH_ABBR[p.mi]} ${y}</option>`).join('');
                 const withData = R.per.filter(p => R.auto[p.key]).map(p => p.key);
                 ms.value = R.per.some(p => p.key === keep) ? keep : (withData[withData.length - 1] || R.per[new Date().getMonth()].key);
             }
-            if (!keepFocus || !focusId) renderDyeingScoreDetail(R); else renderDyeingScoreDetail(R);
+            dkRenderDetail(dept, R);
         }
-        function renderDyeingScoreDetail(R) {
-            const box = document.getElementById('dkDetail'); if (!box) return;
-            const ms = document.getElementById('dkDetailMonth'); const month = ms ? ms.value : '';
+        function dkRenderDetail(dept, R) {
+            const D = DK_DEPTS[dept];
+            const box = dkEl(dept, 'Detail'); if (!box) return;
+            const ms = dkEl(dept, 'DetailMonth'); const month = ms ? ms.value : '';
             if (!month) { box.innerHTML = ''; return; }
-            if (!R || R.year !== month.slice(0, 4)) R = dkCompute(month.slice(0, 4));
-            const au = R.auto[month]; const rec = dkRec(month, false) || {};
-            const notes = rec.notes || {};
-            const f2 = (n) => dkFmt(n, 2);
-            const list = (title, rows, head, rowFn, empty) => `<div class="mb-3"><p class="text-xs font-bold text-slate-700 mb-1">${title} <span class="font-normal text-slate-400">(${rows.length} รายการ)</span></p>${rows.length ? `<div class="overflow-x-auto border border-slate-100 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500 text-[10px]"><tr>${head.map(h => `<th class="px-2 py-1 text-left">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">${rows.map(rowFn).join('')}</tbody></table></div>` : `<p class="text-[11px] text-slate-400">${empty}</p>`}</div>`;
-            let html = '';
-            if (au) {
-                html += `<p class="text-[11px] text-slate-500 mb-2">สีที่ย้อมเสร็จในเดือนนี้ <b>${au.colors}</b> สี · มีวันกำหนดเสร็จตามแผน ${au.planned} สี (ทันแผน ${au.onTime}) · ${au.noPlan ? `<span class="text-amber-600">ไม่มีวันที่กำหนดเสร็จตามแผน ${au.noPlan} สี (ไม่นับในข้อ 1)</span> · ` : ''}ย้อมเพิ่ม ${au.extra} รอบ · Reject ${au.reject} รอบ · สูญเสีย ${f2(au.lossKg)} กก. จาก ${f2(au.reqKg)} กก.</p>`;
-                html += list('สีที่ย้อมไม่ทันแผน', au.late.sort((a, b) => b.days - a.days), ['M/O, S/O', 'code สี', 'กำหนดเสร็จตามแผน', 'ย้อมเสร็จจริง', 'ล่าช้า (วัน)', 'นน. (กก.)'],
-                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1 tabular-nums">${r.planned}</td><td class="px-2 py-1 tabular-nums">${r.actual || '<span class="text-amber-600">ยังไม่เสร็จ</span>'}</td><td class="px-2 py-1 tabular-nums text-rose-600 font-semibold">${r.days}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td></tr>`, 'ไม่มี — ย้อมทันแผนทุกสี');
-                html += list('สีที่ถูก Reject (ไหมด่าง / แก้สี)', au.rejectRows, ['M/O, S/O', 'code สี', 'ประเภท', 'วันที่', 'นน. (กก.)', 'หมายเหตุ'],
-                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1">${r.type}</td><td class="px-2 py-1 tabular-nums">${r.date}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td><td class="px-2 py-1 text-slate-500">${escapeHtml(r.remark)}</td></tr>`, 'ไม่มี');
-            } else html += '<p class="text-[11px] text-slate-400 mb-3">เดือนนี้ยังไม่มีสีที่ย้อมเสร็จ (ไม่มีวันที่ย้อมเสร็จจริง) ในบันทึกสั่งย้อม</p>';
+            if (!R || R.dept !== dept || R.year !== month.slice(0, 4)) R = dkCompute(dept, month.slice(0, 4));
+            const rec = dkRec(dept, month, false) || {}; const notes = rec.notes || {};
+            let html = D.detail(R.auto[month] || null);
             html += `<p class="text-xs font-bold text-slate-700 mb-1">สาเหตุของปัญหา / การแก้ไขปรับปรุง (ส่วนที่ 2 ของรายงาน)</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">`
-                + DK_DEFS.map(d => `<div><label class="block text-[10px] text-slate-500 mb-0.5">${d.no}. ${escapeHtml(d.name)}</label><textarea rows="2" onchange="dkSetNote('${month}', ${d.no}, this.value)" class="w-full px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg" placeholder="สาเหตุ / วิธีแก้ไข / วันที่เริ่ม-เสร็จ">${escapeHtml(notes['k' + d.no] || '')}</textarea></div>`).join('') + `</div>`;
+                + D.defs.map(d => `<div><label class="block text-[10px] text-slate-500 mb-0.5">${d.no}. ${escapeHtml(d.name)}</label><textarea rows="2" onchange="dkSetNote('${dept}','${month}', ${d.no}, this.value)" class="w-full px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg" placeholder="สาเหตุ / วิธีแก้ไข / วันที่เริ่ม-เสร็จ">${escapeHtml(notes['k' + d.no] || '')}</textarea></div>`).join('') + `</div>`;
             box.innerHTML = html;
         }
-        function exportDyeingScore() {
-            const y = (document.getElementById('dkYear') || {}).value || dkCurrentYear();
-            const R = dkCompute(y);
+        function dkExport(dept) {
+            const D = DK_DEPTS[dept];
+            const y = (dkEl(dept, 'Year') || {}).value || dkCurrentYear(dept);
+            const R = dkCompute(dept, y);
             const mh = R.per.map(p => THAI_MONTH_ABBR[p.mi] + ' ' + String(y).slice(2));
-            const aoa = [['SIAM CARPETS MANUFACTURING CO.,LTD.'], ['รายงานสรุปผลการปฏิบัติงาน (KPI SUMMARY) แผนกย้อม ปี ' + y], ['KPI / รายการ', 'หน่วย', 'เป้า', 'น้ำหนัก', ...mh, 'รวมปี']];
+            const aoa = [['SIAM CARPETS MANUFACTURING CO.,LTD.'], [`รายงานสรุปผลการปฏิบัติงาน (KPI SUMMARY) ${D.th} ปี ${y}`], ['KPI / รายการ', 'หน่วย', 'เป้า', 'น้ำหนัก', ...mh, 'รวมปี']];
             const v = (n) => (n === null || n === undefined || !isFinite(n)) ? '' : Math.round(n * 1000) / 1000;
-            DK_DEFS.forEach(d => {
+            D.defs.forEach((d, i) => {
                 aoa.push([`${d.no}. ${d.name} ${d.sub}`, '', d.tnote, d.weight, ...Array(13).fill('')]);
-                aoa.push(['  ' + d.aLabel, d.aUnit, '', '', ...R.per.map(p => v(p.k[d.no].a)), v(R.annual[d.no].a)]);
-                if (d.bLabel) aoa.push(['  ' + d.bLabel, d.aUnit, '', '', ...R.per.map(p => v(p.k[d.no].b)), v(R.annual[d.no].b)]);
-                aoa.push(['  ACTUAL %', '%', '', '', ...R.monthRes.map(r => v(r[d.no].pct)), v(R.annual[d.no].pct)]);
-                aoa.push(['  SCORE (0-4)', '', '', '', ...R.monthRes.map(r => r[d.no].score === null ? '' : r[d.no].score), R.annual[d.no].score === null ? '' : R.annual[d.no].score]);
-                aoa.push(['  คะแนนถ่วงน้ำหนัก', '', '', d.weight, ...R.monthRes.map(r => v(r[d.no].ws)), v(R.annual[d.no].ws)]);
+                aoa.push(['  ' + d.aLabel, d.aUnit, '', '', ...R.per.map(p => v(p.k[i].a.v)), v(R.annual[i].a)]);
+                if (d.bLabel) aoa.push(['  ' + d.bLabel, d.aUnit, '', '', ...R.per.map(p => v(p.k[i].b.v)), v(R.annual[i].b)]);
+                aoa.push(['  ACTUAL %', '%', '', '', ...R.monthRes.map(r => v(r[i].pct)), v(R.annual[i].pct)]);
+                aoa.push(['  SCORE (0-4)', '', '', '', ...R.monthRes.map(r => r[i].score === null ? '' : r[i].score), R.annual[i].score === null ? '' : R.annual[i].score]);
+                aoa.push(['  คะแนนถ่วงน้ำหนัก', '', '', d.weight, ...R.monthRes.map(r => v(r[i].ws)), v(R.annual[i].ws)]);
                 aoa.push(['  เกณฑ์: ' + d.rule]);
             });
             aoa.push(['GRAND TOTAL — ' + DK_GRAND_RULE]);
@@ -26670,20 +26811,33 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             aoa.push(['เกรด', '', '', '', ...R.monthTotals.map(t => t.grade === null ? '' : DK_GRADES[t.grade]), R.annualTotal.grade === null ? '' : DK_GRADES[R.annualTotal.grade]]);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'KPI SUMMARY');
-            // ชีตรายละเอียด: สีที่ไม่ทันแผน + Reject + บันทึกสาเหตุ
-            const det = [['ประเภท', 'เดือน', 'M/O, S/O', 'code สี', 'กำหนดเสร็จตามแผน / ประเภท', 'ย้อมเสร็จจริง / วันที่', 'ล่าช้า (วัน)', 'นน. (กก.)']];
+            const det = [['ประเภท', 'เดือน', 'M/O, S/O', 'code / ลูกค้า', 'กำหนด / ประเภท / สถานที่', 'จริง / วันที่ / หมายเหตุ', 'ล่าช้า (วัน)', 'นน. (กก.)']];
             Object.keys(R.auto).sort().forEach(m => {
-                R.auto[m].late.forEach(r => det.push(['ย้อมไม่ทันแผน', m, r.moSo, r.code, r.planned, r.actual, r.days, v(r.kg)]));
-                R.auto[m].rejectRows.forEach(r => det.push(['Reject', m, r.moSo, r.code, r.type, r.date, '', v(r.kg)]));
+                const au = R.auto[m];
+                if (dept === 'dye') {
+                    au.late.forEach(r => det.push(['ย้อมไม่ทันแผน', m, r.moSo, r.code, r.planned, r.actual, r.days, v(r.kg)]));
+                    au.rejectRows.forEach(r => det.push(['Reject', m, r.moSo, r.code, r.type, r.date, '', v(r.kg)]));
+                } else {
+                    au.lateMo.forEach(r => det.push(['M/O ส่งไม่ทัน', m, r.moSo, r.customer, r.due, r.note, '', '']));
+                    au.lateSo.forEach(r => det.push(['S/O ส่งไม่ทัน', m, r.moSo, r.customer, r.due, r.note, '', '']));
+                    au.extraRows.forEach(r => det.push(['ย้อมเพิ่ม (ทอนอก)', m, r.moSo, r.code, r.loc, r.date, '', v(r.kg)]));
+                }
             });
             det.push([]); det.push(['สาเหตุ / การแก้ไขปรับปรุง']);
-            dkEnsure().filter(r => r && r.month && r.month.startsWith(y + '-')).sort((a, b) => a.month.localeCompare(b.month)).forEach(r => {
-                DK_DEFS.forEach(d => { const t = (r.notes || {})['k' + d.no]; if (t) det.push(['หมายเหตุข้อ ' + d.no, r.month, t]); });
+            dkEnsure(dept).filter(r => r && r.month && r.month.startsWith(y + '-')).sort((a, b) => a.month.localeCompare(b.month)).forEach(r => {
+                D.defs.forEach(d => { const t = (r.notes || {})['k' + d.no]; if (t) det.push(['หมายเหตุข้อ ' + d.no, r.month, t]); });
             });
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'รายละเอียด');
-            XLSX.writeFile(wb, `KPI-แผนกย้อม-${y}.xlsx`);
-            showToast('ส่งออก KPI แผนกย้อมแล้ว', 'fa-file-excel', 'text-emerald-400');
+            XLSX.writeFile(wb, `${D.file}-${y}.xlsx`);
+            showToast(`ส่งออก KPI ${D.th}แล้ว`, 'fa-file-excel', 'text-emerald-400');
         }
+        // ชื่อเดิมที่ปุ่มในหน้าจอเรียก
+        function renderDyeingScoreTab(keepFocus) { dkRender('dye', keepFocus); }
+        function renderDyeingScoreDetail() { dkRenderDetail('dye'); }
+        function exportDyeingScore() { dkExport('dye'); }
+        function renderPlanScoreTab(keepFocus) { dkRender('plan', keepFocus); }
+        function renderPlanScoreDetail() { dkRenderDetail('plan'); }
+        function exportPlanScore() { dkExport('plan'); }
 
         function dyeInOutRows() {
             const out = [];
@@ -29663,7 +29817,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         const SL_META_KEY = 'qc_shared_meta_v1';
         let slMeta = null, slApplying = false, slLastAll = 0;
-        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null }, surplusQc: { busy: false, again: false, verify: 0, timer: null }, dyeKpi: { busy: false, again: false, verify: 0, timer: null } };
+        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null }, surplusQc: { busy: false, again: false, verify: 0, timer: null }, dyeKpi: { busy: false, again: false, verify: 0, timer: null }, planKpi: { busy: false, again: false, verify: 0, timer: null } };
         function slHashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
         function slStable(v) {
             if (Array.isArray(v)) return '[' + v.map(slStable).join(',') + ']';
@@ -29777,10 +29931,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // 2026-12-15: KPI แผนกย้อม — ค่าที่กรอกรายเดือน (ข้อ 4–7) + หมายเหตุสาเหตุ/การแก้ไข (id คงที่ dk_YYYY-MM)
             dyeKpi: {
                 label: 'KPI แผนกย้อม (ค่าที่กรอกรายเดือน)',
-                cols: () => ({ months: dkEnsure() }),
-                set: c => { dyeKpiManual = c.months; },
-                save: () => dkSaveLocal(),
+                cols: () => ({ months: dkEnsure('dye') }),
+                set: c => { DK_DATA.dye = c.months; },
+                save: () => dkSaveLocal('dye'),
                 rerender: () => { try { if (currentDyeingKpiTab === 'score') renderDyeingScoreTab(); } catch (e) { /* not mounted */ } },
+                count: c => c.months.length + ' เดือน',
+                dedupe: () => { }
+            },
+            // 2026-12-15: KPI แผนกวางแผน (id ต่อเดือนคงที่ pk_YYYY-MM)
+            planKpi: {
+                label: 'KPI แผนกวางแผน (ค่าที่กรอกรายเดือน)',
+                cols: () => ({ months: dkEnsure('plan') }),
+                set: c => { DK_DATA.plan = c.months; },
+                save: () => dkSaveLocal('plan'),
+                rerender: () => { try { if (currentPlanningKpiTab === 'score') renderPlanScoreTab(); } catch (e) { /* not mounted */ } },
                 count: c => c.months.length + ' เดือน',
                 dedupe: () => { }
             }
