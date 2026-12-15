@@ -845,6 +845,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <button onclick="setWeavingSubTab('log')" id="weavingSubTabBtn-log" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                     <i class="fa-solid fa-table-list"></i> บันทึกการทอรายวัน
                 </button>
+                <button onclick="setWeavingSubTab('score')" id="weavingSubTabBtn-score" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-bullseye"></i> KPI แผนก (Scorecard)
+                </button>
             </div>
 
             <!-- NEW (2026-09-16): "บอร์ด" / "รายงาน KPI" sub-tab bars for 4 departments — same
@@ -1397,6 +1400,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                  either entry path keeps ทอได้กี่ตารางเมตรแล้ว (order.weaving.sqmWoven) and % เทียบเกรด in
                  sync (see recomputeWeavingSqmFromLog()). Shown only when แผนกทอ → "บันทึกการทอรายวัน"
                  sub-tab is active — see setWeavingSubTab() / updateBoardColumnVisibility(). -->
+            <!-- NEW (2026-12-15): KPI แผนกทอ (Scorecard) ตามไฟล์ KPI SUMMARY 2025 Tufting — 7 ข้อ น้ำหนักรวม 100 ให้คะแนน 0–4 (STEP RATE) -->
+            <div id="weavingScoreContainer" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-bullseye mr-2 text-indigo-600"></i> KPI แผนกทอ <span class="ml-1 text-[11px] font-normal text-slate-500">(รายงานสรุปผลการปฏิบัติงาน — KPI SUMMARY)</span></h3>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <select id="wkYear" onchange="renderWeaveScoreTab()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
+                            <button type="button" onclick="slSyncManual('weaveKpi')" class="shrink-0 bg-white border border-sky-500 text-sky-700 hover:bg-sky-50 font-medium px-3 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> ซิงก์ Google Sheet</button>
+                            <button type="button" onclick="exportWeaveScore()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> ส่งออก Excel</button>
+                            <span data-sl-status="weaveKpi" class="text-[10px] text-slate-400"></span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed"><b>ทุกแผนกเริ่มนับตั้งแต่ ก.ย. 2569</b> (เดือนก่อนหน้าแสดง "-" ไม่คำนวณและไม่รวมในคะแนนปี) · ช่องสีเขียวอมฟ้า = ค่าอัตโนมัติจากระบบ (พิมพ์ทับได้ → เป็นสีส้ม · ลบเพื่อกลับไปใช้ค่าอัตโนมัติ) · ช่องสีเหลือง = กรอกเองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) ·
+                        ข้อ 1 = จาก "บันทึกการทอรายวัน" (ตร.ม., คน×ชม., เกรด — เกรดว่างใช้เกรดของ M/O) เทียบมาตรฐานเกรด A .42 · B .39 · C .30 · C+ .25 · D .20 · D+ .15 · E .12 · X .09 · Z .04 ตร.ม./คน/ชม. ตามไฟล์ KPI · ข้อ 2 = ตัวหารคือจำนวน M/O, S/O ที่เริ่มทอในเดือน กรอกจำนวนพรมที่ Reject เอง · ข้อ 3 = ไหมย้อมเพิ่ม (บันทึก "ไหมสั่งย้อมเพิ่ม") ÷ ไหมเข้าทอของงานที่เริ่มทอในเดือน · ข้อ 4–7 กรอกเอง</p>
+                </div>
+                <div id="wkCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div id="wkTable" class="overflow-x-auto"></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-magnifying-glass-chart mr-2 text-indigo-600"></i> รายละเอียดรายเดือน + สาเหตุ/การแก้ไข</h3>
+                        <select id="wkDetailMonth" onchange="renderWeaveScoreDetail()" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
+                    </div>
+                    <div id="wkDetail"></div>
+                </div>
+            </div>
+
             <div id="weavingLogContainer" class="hidden space-y-4">
                 <div id="weavingLogFormCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-4">
                     <div class="flex items-center justify-between">
@@ -1760,7 +1791,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <span data-sl-status="planKpi" class="text-[10px] text-slate-400"></span>
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ช่องสีเขียวอมฟ้า = ค่าอัตโนมัติจากระบบ (พิมพ์ทับได้ → เป็นสีส้ม · ลบเพื่อกลับไปใช้ค่าอัตโนมัติ) · ช่องสีเหลือง = กรอกเองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) ·
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed"><b>ทุกแผนกเริ่มนับตั้งแต่ ก.ย. 2569</b> (เดือนก่อนหน้าแสดง "-" ไม่คำนวณและไม่รวมในคะแนนปี) · ช่องสีเขียวอมฟ้า = ค่าอัตโนมัติจากระบบ (พิมพ์ทับได้ → เป็นสีส้ม · ลบเพื่อกลับไปใช้ค่าอัตโนมัติ) · ช่องสีเหลือง = กรอกเองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) ·
                         ข้อ 1, 5 = M/O, S/O ที่ส่งทันกำหนดส่ง (นับตามเดือนของกำหนดส่ง ตามกติกาเดียวกับรายงาน "ส่งมอบทั้งหมด") · ข้อ 2 = จำนวนใบสั่งผลิตที่เปิดในเดือน (ตัวหาร) — กรอกจำนวนที่ผิดพลาดเอง · ข้อ 3, 4 = ไหมเหลือ / Surplus ที่ใช้ ÷ ไหมที่เข้าทอ (ตามเดือนที่เปิด M/O, S/O) · ข้อ 6 = ไหมย้อมเพิ่มที่สถานที่ไม่ใช่ "สยาม" ÷ ไหมเข้าทอของงานที่จ้างทอนอก · ข้อ 7–10 กรอกเอง</p>
                 </div>
                 <div id="pkCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -2134,7 +2165,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <button type="button" onclick="exportDyeingScore()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> ส่งออก Excel</button>
                             </div>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ข้อ 1–3 คำนวณอัตโนมัติจาก "บันทึกสั่งย้อม" (ย้อมภายในบริษัท จัดเดือนตามวันที่กำหนดเสร็จตามแผน — รายการที่ยังไม่ถึงกำหนดและยังไม่เสร็จจะยังไม่นับ) · ข้อ 4–7 กรอกในช่องสีเหลืองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) · คะแนน 0–4 ตามเกณฑ์ STEP RATE ในไฟล์ KPI · คะแนนถ่วงน้ำหนัก = น้ำหนัก × คะแนน ÷ 4 · <span data-sl-status="dyeKpi" class="text-[10px] text-slate-400"></span></p>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed"><b>ทุกแผนกเริ่มนับตั้งแต่ ก.ย. 2569</b> (เดือนก่อนหน้าแสดง "-" ไม่คำนวณและไม่รวมในคะแนนปี) · ข้อ 1–3 คำนวณอัตโนมัติจาก "บันทึกสั่งย้อม" (ย้อมภายในบริษัท จัดเดือนตามวันที่กำหนดเสร็จตามแผน — รายการที่ยังไม่ถึงกำหนดและยังไม่เสร็จจะยังไม่นับ) · ข้อ 4–7 กรอกในช่องสีเหลืองรายเดือน (บันทึกอัตโนมัติและซิงก์ข้ามเครื่อง) · คะแนน 0–4 ตามเกณฑ์ STEP RATE ในไฟล์ KPI · คะแนนถ่วงน้ำหนัก = น้ำหนัก × คะแนน ÷ 4 · <span data-sl-status="dyeKpi" class="text-[10px] text-slate-400"></span></p>
                     </div>
                     <div id="dkCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -4929,7 +4960,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-180';
+        const APP_BUILD = 'QCDashboard-182';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -15464,14 +15495,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // แผนกขาย above, gated on BOTH boardDepartmentFilter === 'weaving' AND the inner sub-tab
             // pill (weavingActiveSubTab, see setWeavingSubTab()) being on 'log'.
             const isWeaving = boardDepartmentFilter === 'weaving';
-            const isWeavingLog = isWeaving && typeof weavingActiveSubTab !== 'undefined' && weavingActiveSubTab === 'log';
+            const isWeavingLog = isWeaving && typeof weavingActiveSubTab !== 'undefined' && (weavingActiveSubTab === 'log' || weavingActiveSubTab === 'score');
+            const isWeavingScore = isWeaving && typeof weavingActiveSubTab !== 'undefined' && weavingActiveSubTab === 'score';
             const salesContainer = document.getElementById('salesFormContainer');
             const searchCard = document.getElementById('boardSearchCard');
             const weavingSubTabBar = document.getElementById('weavingSubTabBar');
             const weavingLogContainer = document.getElementById('weavingLogContainer');
             if (salesContainer) salesContainer.classList.toggle('hidden', !isSales);
             if (weavingSubTabBar) weavingSubTabBar.classList.toggle('hidden', !isWeaving);
-            if (weavingLogContainer) weavingLogContainer.classList.toggle('hidden', !isWeavingLog);
+            if (weavingLogContainer) weavingLogContainer.classList.toggle('hidden', !isWeavingLog || isWeavingScore);
+            const weavingScoreContainer = document.getElementById('weavingScoreContainer');
+            if (weavingScoreContainer) weavingScoreContainer.classList.toggle('hidden', !isWeavingScore);
 
             // NEW (2026-09-16): same idea for the 4 department KPI report tabs (see setDeptKpiSubTab()
             // above) — each shows its own sub-tab-bar only while its department is the selected board
@@ -21164,12 +21198,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // weavingLogContainer/boardColumnsGrid/boardSearchCard based on this value.
         let weavingActiveSubTab = 'board';
         function setWeavingSubTab(tab) {
-            weavingActiveSubTab = (tab === 'log') ? 'log' : 'board';
+            weavingActiveSubTab = (tab === 'log' || tab === 'score') ? tab : 'board';
             const activeClasses = ['bg-indigo-600', 'text-white', 'shadow-sm'];
             const inactiveClasses = ['bg-slate-100', 'text-slate-600', 'hover:bg-slate-200'];
             [
                 { el: document.getElementById('weavingSubTabBtn-board'), isActive: weavingActiveSubTab === 'board' },
-                { el: document.getElementById('weavingSubTabBtn-log'), isActive: weavingActiveSubTab === 'log' }
+                { el: document.getElementById('weavingSubTabBtn-log'), isActive: weavingActiveSubTab === 'log' },
+                { el: document.getElementById('weavingSubTabBtn-score'), isActive: weavingActiveSubTab === 'score' }
             ].forEach(({ el, isActive }) => {
                 if (!el) return;
                 if (isActive) { el.classList.remove(...inactiveClasses); el.classList.add(...activeClasses); }
@@ -21180,6 +21215,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             // so it needs to also switch the outer department filter, not just this inner pill.
             if (boardDepartmentFilter !== 'weaving') {
                 setBoardDepartmentTab('weaving');
+                if (weavingActiveSubTab === 'score') renderWeaveScoreTab();
                 return; // setBoardDepartmentTab() -> updateBoardColumnVisibility() already re-runs with the new sub-tab
             }
             updateBoardColumnVisibility();
@@ -21191,6 +21227,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 populateWeavingLogMoSoOptions();
                 renderWeavingLogTable();
             }
+            if (weavingActiveSubTab === 'score') renderWeaveScoreTab();
         }
 
         // =========================================================================================
@@ -26422,6 +26459,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ============================================================================================
         const DK_GRADES = ['UNACCEPT', 'FAIL', 'PASS', 'GOOD', 'EXCELLENT'];
         const DK_GRADE_CLS = ['bg-rose-100 text-rose-700 border-rose-200', 'bg-orange-100 text-orange-700 border-orange-200', 'bg-amber-100 text-amber-700 border-amber-200', 'bg-sky-100 text-sky-700 border-sky-200', 'bg-emerald-100 text-emerald-700 border-emerald-200'];
+        // 2026-12-15: "KPI ทุกแผนกให้เริ่มเดือน กันยายน 2569" — Scorecard ทุกแผนกเริ่มนับตั้งแต่ ก.ย. 2026 (พ.ศ. 2569); เดือนก่อนหน้าไม่คำนวณ/ไม่รวมในคะแนนปี
+        const DK_START_MONTH = '2026-09';
         const DK_GRAND_RULE = 'รวม ≥ 80% = EXCELLENT · 70–80 = GOOD · 60–70 = PASS · 50–60 = FAIL · < 50 = UNACCEPT (เป้า 70%)';
         // ตัวช่วยสร้างฟังก์ชันให้คะแนน
         const dkHi = (t4, t3, t2, t1) => x => x >= t4 ? 4 : x >= t3 ? 3 : x >= t2 ? 2 : x >= t1 ? 1 : 0;   // ยิ่งมากยิ่งดี
@@ -26573,11 +26612,82 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 + dkListHtml('ไหมย้อมเพิ่มของงานทอนอกบริษัท', au.extraRows, ['M/O, S/O', 'code', 'สถานที่', 'วันที่', 'นน. (กก.)'],
                     r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.code)}</td><td class="px-2 py-1">${escapeHtml(r.loc)}</td><td class="px-2 py-1 tabular-nums">${r.date}</td><td class="px-2 py-1 tabular-nums">${f2(r.kg)}</td></tr>`, 'ไม่มี');
         }
+        // ---- แผนกทอ (2026-12-15: "kpi แผนกทอตามfile แนบ" — 05_KPI SUMMARY 2025 Tufting) -----------------------------
+        // 7 ข้อ น้ำหนักรวม 100: 1 ประสิทธิภาพการทอโดยรวม (40) · 2 Reject จากการทอ (25) · 3 ไม่มีย้อมไหมเพิ่ม (10, CUT OFF)
+        // · 4 งบ (5) · 5 อบรม (5) · 6 CAR/PAR (10) · 7 โครงการ (5). ข้อ 1–3 คำนวณจากบันทึกการทอรายวัน (order.weaving.dailyLog).
+        // มาตรฐานประสิทธิภาพต่อเกรด (ตร.ม./คน/ชม.) ตามไฟล์ KPI: A .42 · B .39 · C .30 · C+ .25 · D .20 · D+ .15 · E .12 · X .09 · Z .04
+        const DKW_STD = { 'A': 0.42, 'B': 0.39, 'C': 0.30, 'C+': 0.25, 'D': 0.20, 'D+': 0.15, 'E': 0.12, 'X': 0.09, 'Z': 0.04 };
+        const DKW_GRADE_ORDER = ['A', 'B', 'C', 'C+', 'D', 'D+', 'E', 'X', 'Z'];
+        const DK_DEFS_WEAVE = (() => {
+            const m = dkManualDefs({ dept: 'weave', project: 7, budget: 4, train: 5, car: 6, wProject: 5 });
+            return [
+                { no: 1, name: 'ประสิทธิภาพการทอพรมโดยรวม', sub: '(Σ พื้นที่ทอแต่ละเกรด × % ประสิทธิภาพของเกรด ÷ พื้นที่ทอรวม — % ประสิทธิภาพ = (ตร.ม. ÷ คน×ชม.) ÷ มาตรฐานเกรด)', unit: '%', target: 97, tnote: '≥ 97%', weight: 40, auto: true, aKey: 'o1a', bKey: 'o1b', aLabel: 'พื้นที่ทอ × % ประสิทธิภาพของเกรด (ตร.ม.)', bLabel: 'พื้นที่ทอรวมทุกเกรด (ตร.ม.)', aUnit: 'ตร.ม.', dec: 2, wide: true, rule: 'x > 98 = 4 · 95–98 = 3 · 90–95 = 2 · 80–90 = 1 · < 80 = 0', score: dkHi(98.0000001, 95, 90, 80) },
+                { no: 2, name: 'Reject จากการทอพรม', sub: '(จำนวนพรมที่ Reject ÷ งานที่สั่งผลิตทั้งหมด — กรอกจำนวน Reject เอง)', unit: '%', target: 1, tnote: '≤ 1%', weight: 25, auto: true, aManual: true, aKey: 'rejects', bKey: 'o2b', aLabel: 'จำนวนพรมที่ Reject', bLabel: 'จำนวนงานที่สั่งผลิตทั้งหมด (M/O+S/O ที่เริ่มทอในเดือน)', aUnit: 'รายการ', dec: 0, rule: 'x < 0.5 = 4 · 0.5–0.8 = 3 · 0.8–1 = 2 · 1–2 = 1 · > 2 = 0', score: x => x < 0.5 ? 4 : x < 0.8 ? 3 : x < 1 ? 2 : x <= 2 ? 1 : 0 },
+                { no: 3, name: 'ไม่มีการย้อมไหมเพิ่ม', sub: '(ไหมที่ย้อมเพิ่ม ÷ ไหมที่เข้าทอ) — CUT OFF', unit: '%', target: 2, tnote: '≤ 2%', weight: 10, auto: true, aKey: 'o3a', bKey: 'o3b', aLabel: 'น้ำหนักไหมที่ย้อมเพิ่ม', bLabel: 'น้ำหนักไหมที่เข้าทอ', aUnit: 'กก.', dec: 2, rule: 'ไม่เกิน 2% = 2 (PASS) · เกิน = 0 (CUT OFF)', score: x => x <= 2 ? 2 : 0 },
+                m.budget, m.train, m.car, m.project
+            ];
+        })();
+        function dkWeaveGrade(entry, order) {
+            const norm = (g) => { const s = String(g || '').toUpperCase().replace(/เกรด|GRADE/g, '').replace(/\s+/g, ''); const mm = s.match(/^(C\+|D\+|[ABCDEXZ])/); return mm && DKW_STD[mm[1]] ? mm[1] : ''; };
+            let g = norm(entry.grade);
+            if (!g) { try { g = norm(kpiDueEffective(order).grade.v); } catch (e) { g = ''; } }
+            return g;
+        }
+        function dkAutoWeave(year) {
+            const out = {};
+            const ISO = /^\d{4}-\d{2}-\d{2}$/;
+            const mk = (m) => out[m] || (out[m] = { grades: {}, area: 0, hours: 0, weighted: 0, noGrade: 0, orders: [], into: 0, extraKg: 0 });
+            productionOrders.forEach(order => {
+                const log = Array.isArray((order.weaving || {}).dailyLog) ? order.weaving.dailyLog : [];
+                let first = '';
+                log.forEach(en => {
+                    const d = normalizeDateString(en && en.date) || '';
+                    if (!ISO.test(d)) return;
+                    if (!first || d < first) first = d;
+                    if (d.slice(0, 4) !== String(year)) return;
+                    const sq = Number(en.sqm) || 0, hr = Number(en.hours) || 0;
+                    if (sq <= 0) return;
+                    const m = mk(d.slice(0, 7)), g = dkWeaveGrade(en, order);
+                    if (!g || hr <= 0) { m.noGrade += sq; return; }
+                    const c = m.grades[g] || (m.grades[g] = { area: 0, hours: 0 });
+                    c.area += sq; c.hours += hr;
+                });
+                if (first && first.slice(0, 4) === String(year)) {            // งานนับในเดือนที่เริ่มทอ (ข้อ 2, 3)
+                    const m = mk(first.slice(0, 7)), dd = order.dyeing || {};
+                    const into = Number(dd.totalIntoWeavingKg) || 0;
+                    let ex = 0; (Array.isArray(dd.extraDyeingLog) ? dd.extraDyeingLog : []).forEach(it => { ex += Number(it && it.orderedKg) || 0; });
+                    m.orders.push({ moSo: order.moSo, customer: order.customerName || '', start: first, into, extraKg: ex });
+                    m.into += into; m.extraKg += ex;
+                }
+            });
+            Object.keys(out).forEach(k => {
+                const m = out[k];
+                DKW_GRADE_ORDER.forEach(g => {
+                    const c = m.grades[g]; if (!c) return;
+                    c.prod = c.area / c.hours; c.eff = c.prod / DKW_STD[g] * 100;
+                    m.area += c.area; m.hours += c.hours; m.weighted += c.area * c.eff / 100;   // Σ พื้นที่ × (% ประสิทธิภาพ ÷ 100)
+                });
+                m.eff = m.area > 0 ? m.weighted / m.area * 100 : null;
+                m.vals = { 1: { a: m.weighted, b: m.area }, 2: { a: null, b: m.orders.length }, 3: { a: m.extraKg, b: m.into } };
+            });
+            return out;
+        }
+        function dkDetailWeave(au) {
+            if (!au) return '<p class="text-[11px] text-slate-400 mb-3">เดือนนี้ยังไม่มีบันทึกการทอรายวัน</p>';
+            const f2 = (n) => dkFmt(n, 2);
+            const gradeRows = DKW_GRADE_ORDER.filter(g => au.grades[g]).map(g => ({ g, c: au.grades[g] }));
+            return `<p class="text-[11px] text-slate-500 mb-2">ทอรวม <b>${f2(au.area)}</b> ตร.ม. · ${f2(au.hours)} คน×ชม. · ประสิทธิภาพรวม <b>${au.eff === null ? '-' : f2(au.eff) + '%'}</b> · เริ่มทอในเดือน ${au.orders.length} M/O, S/O · ไหมเข้าทอ ${f2(au.into)} กก. · ย้อมเพิ่ม ${f2(au.extraKg)} กก.${au.noGrade > 0 ? ` · <span class="text-amber-600">ไม่นับ ${f2(au.noGrade)} ตร.ม. (ไม่มีเกรดหรือไม่มีชั่วโมง)</span>` : ''}</p>`
+                + dkListHtml('สรุปประสิทธิภาพการทอพรมตามเกรด', gradeRows, ['เกรด', 'มาตรฐาน (ตร.ม./คน/ชม.)', 'พื้นที่ (ตร.ม.)', '% สัดส่วนพื้นที่', 'เวลา (คน×ชม.)', 'Productivity', '% ประสิทธิภาพ', '% เทียบตามสัดส่วน'],
+                    r => `<tr><td class="px-2 py-1 font-semibold">${r.g}</td><td class="px-2 py-1 tabular-nums">${DKW_STD[r.g]}</td><td class="px-2 py-1 tabular-nums">${f2(r.c.area)}</td><td class="px-2 py-1 tabular-nums">${f2(r.c.area / au.area * 100)}</td><td class="px-2 py-1 tabular-nums">${f2(r.c.hours)}</td><td class="px-2 py-1 tabular-nums">${dkFmt(r.c.prod, 3)}</td><td class="px-2 py-1 tabular-nums ${r.c.eff >= 97 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${f2(r.c.eff)}</td><td class="px-2 py-1 tabular-nums">${f2(r.c.area / au.area * r.c.eff)}</td></tr>`, 'ไม่มี')
+                + dkListHtml('M/O, S/O ที่เริ่มทอในเดือนนี้ (ไหมเข้าทอ / ย้อมเพิ่ม)', au.orders.slice().sort((a, b) => b.extraKg - a.extraKg), ['M/O, S/O', 'ลูกค้า', 'เริ่มทอ', 'ไหมเข้าทอ (กก.)', 'ย้อมเพิ่ม (กก.)'],
+                    r => `<tr><td class="px-2 py-1 font-semibold">${escapeHtml(r.moSo)}</td><td class="px-2 py-1">${escapeHtml(r.customer)}</td><td class="px-2 py-1 tabular-nums">${r.start}</td><td class="px-2 py-1 tabular-nums">${f2(r.into)}</td><td class="px-2 py-1 tabular-nums ${r.extraKg > 0 ? 'text-rose-600 font-semibold' : ''}">${f2(r.extraKg)}</td></tr>`, 'ไม่มี');
+        }
         const DK_DEPTS = {
             dye: { pfx: 'dk', store: 'qc_dye_kpi_v1', sl: 'dyeKpi', idp: 'dk_', th: 'แผนกย้อม', defs: DK_DEFS_DYE, auto: dkAutoDye, detail: dkDetailDye, file: 'KPI-แผนกย้อม' },
-            plan: { pfx: 'pk', store: 'qc_plan_kpi_v1', sl: 'planKpi', idp: 'pk_', th: 'แผนกวางแผน', defs: DK_DEFS_PLAN, auto: dkAutoPlan, detail: dkDetailPlan, file: 'KPI-แผนกวางแผน' }
+            plan: { pfx: 'pk', store: 'qc_plan_kpi_v1', sl: 'planKpi', idp: 'pk_', th: 'แผนกวางแผน', defs: DK_DEFS_PLAN, auto: dkAutoPlan, detail: dkDetailPlan, file: 'KPI-แผนกวางแผน' },
+            weave: { pfx: 'wk', store: 'qc_weave_kpi_v1', sl: 'weaveKpi', idp: 'wk_', th: 'แผนกทอ', defs: DK_DEFS_WEAVE, auto: dkAutoWeave, detail: dkDetailWeave, file: 'KPI-แผนกทอ' }
         };
-        const DK_DATA = { dye: null, plan: null };
+        const DK_DATA = { dye: null, plan: null, weave: null };
         function dkEnsure(dept) {
             dept = dept || 'dye';
             if (DK_DATA[dept]) return DK_DATA[dept];
@@ -26611,10 +26721,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const per = [];
             for (let mi = 1; mi <= 12; mi++) {
                 const key = `${year}-${String(mi).padStart(2, '0')}`;
-                const au = auto[key] || null, rec = dkRec(dept, key, false) || {};
+                const off = key < DK_START_MONTH;     // ก่อนเดือนเริ่มใช้ KPI — ไม่คำนวณ ไม่นับ
+                const au = off ? null : (auto[key] || null), rec = off ? {} : (dkRec(dept, key, false) || {});
                 const k = {};
-                defs.forEach((d, i) => { k[i] = { a: pick(d, rec, au, 'a'), b: d.bKey ? pick(d, rec, au, 'b') : { v: null, src: '' } }; });
-                per.push({ key, mi, k });
+                defs.forEach((d, i) => { k[i] = off ? { a: { v: null, src: '' }, b: { v: null, src: '' } } : { a: pick(d, rec, au, 'a'), b: d.bKey ? pick(d, rec, au, 'b') : { v: null, src: '' } }; });
+                per.push({ key, mi, k, off });
             }
             const sum = (i, from, to, f) => per.filter(p => p.mi >= from && p.mi <= to).reduce((s, p) => s + (p.k[i][f].v || 0), 0);
             const has = (i, from, to, f) => per.some(p => p.mi >= from && p.mi <= to && p.k[i][f].v !== null);
@@ -26682,11 +26793,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function dkYearList(dept) {
             const ys = new Set([String(new Date().getFullYear())]);
             productionOrders.forEach(o => {
+                (((o.weaving || {}).dailyLog) || []).forEach(it => { const d = normalizeDateString(it && it.date); if (d) ys.add(d.slice(0, 4)); });
                 (((o.dyeing || {}).dyeOrderLog) || []).forEach(it => { const d = normalizeDateString(it && (it.plannedDate || it.actualDate)); if (d) ys.add(d.slice(0, 4)); });
                 const k = normalizeDateString(o.dueDate) || boardOrderMonthKey(o); if (k) ys.add(String(k).slice(0, 4));
             });
             dkEnsure(dept).forEach(r => { if (r && r.month) ys.add(r.month.slice(0, 4)); });
-            return [...ys].filter(y => /^\d{4}$/.test(y) && y !== '2000').sort();
+            return [...ys].filter(y => /^\d{4}$/.test(y) && y !== '2000' && y >= DK_START_MONTH.slice(0, 4)).sort();
         }
         function dkEl(dept, name) { return document.getElementById(DK_DEPTS[dept].pfx + name); }
         function dkCurrentYear(dept) {
@@ -26721,6 +26833,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     + kcard(0) + kcard(1) + kcard(2);
             }
             const th = (t, cls) => `<th class="px-2 py-1.5 text-center whitespace-nowrap ${cls || ''}">${t}</th>`;
+            const offCell = '<td class="px-1 py-0.5 text-center text-slate-300 bg-slate-50" title="ก่อนเดือนเริ่มใช้ KPI (ก.ย. 2569)">-</td>';
             // ช่องกรอก/แสดงค่า: auto = เขียวอมฟ้า (พิมพ์ทับได้) · ov = ส้ม (พิมพ์ทับอยู่) · man = เหลือง (กรอกเอง)
             const cell = (d, month, f, c) => {
                 const field = f === 'a' ? d.aKey : d.bKey;
@@ -26733,15 +26846,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 return `<td class="px-1 py-0.5 text-right"><input type="number" step="any" data-dk-in="${month}|${field}" data-autoval="${autoV}" value="${v}" title="${tip}" onchange="dkSetCell('${dept}','${month}','${field}',this)" class="${d.wide ? 'w-20' : 'w-14'} px-1 py-0.5 text-right text-xs border rounded focus:outline-none focus:ring-1 focus:ring-amber-400 tabular-nums ${cls}"></td>`;
             };
             let html = `<table class="w-full text-xs"><thead class="bg-slate-100 text-slate-600 text-[11px]"><tr>
-                <th class="px-2 py-1.5 text-left min-w-[15rem] sticky left-0 bg-slate-100 z-10">KPI / รายการ</th>${th('หน่วย')}${R.per.map(p => th(THAI_MONTH_ABBR[p.mi])).join('')}${th('รวมปี', 'bg-indigo-50 text-indigo-700')}</tr></thead><tbody>`;
+                <th class="px-2 py-1.5 text-left min-w-[15rem] sticky left-0 bg-slate-100 z-10">KPI / รายการ</th>${th('หน่วย')}${R.per.map(p => th(THAI_MONTH_ABBR[p.mi], p.off ? 'text-slate-300' : '')).join('')}${th('รวมปี', 'bg-indigo-50 text-indigo-700')}</tr></thead><tbody>`;
             defs.forEach((d, i) => {
                 html += `<tr class="bg-indigo-50/60 border-t-2 border-indigo-100"><td colspan="15" class="px-2 py-1.5 sticky left-0"><span class="font-bold text-indigo-900">${d.no}. ${escapeHtml(d.name)}</span> <span class="text-slate-500">${escapeHtml(d.sub)}</span> <span class="ml-2 text-[10px] text-slate-500">เป้า ${escapeHtml(d.tnote)} · น้ำหนัก <b>${d.weight}</b> · <span title="เกณฑ์คะแนน">${escapeHtml(d.rule)}</span>${d.auto ? ' · <span class="text-teal-700">คำนวณอัตโนมัติ</span>' : ''}</span></td></tr>`;
                 html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">${escapeHtml(d.aLabel)}</td><td class="px-2 py-1 text-center text-slate-400">${d.aUnit}</td>`
-                    + R.per.map((p, mi) => cell(d, p.key, 'a', p.k[i].a)).join('')
+                    + R.per.map((p, mi) => p.off ? offCell : cell(d, p.key, 'a', p.k[i].a)).join('')
                     + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[i].a, d.dec)}</td></tr>`;
                 if (d.bLabel) {
                     html += `<tr><td class="px-2 py-1 sticky left-0 bg-white text-slate-600">${escapeHtml(d.bLabel)}</td><td class="px-2 py-1 text-center text-slate-400">${d.aUnit}</td>`
-                        + R.per.map(p => cell(d, p.key, 'b', p.k[i].b)).join('')
+                        + R.per.map(p => p.off ? offCell : cell(d, p.key, 'b', p.k[i].b)).join('')
                         + `<td class="px-2 py-1 text-right tabular-nums font-semibold bg-indigo-50/40">${dkFmt(R.annual[i].b, d.dec)}</td></tr>`;
                 }
                 if (d.half) {
@@ -26770,9 +26883,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const ms = dkEl(dept, 'DetailMonth');
             if (ms) {
                 const keep = ms.value;
-                ms.innerHTML = R.per.map(p => `<option value="${p.key}">${THAI_MONTH_ABBR[p.mi]} ${y}</option>`).join('');
+                ms.innerHTML = R.per.filter(p => !p.off).map(p => `<option value="${p.key}">${THAI_MONTH_ABBR[p.mi]} ${y}</option>`).join('');
                 const withData = R.per.filter(p => R.auto[p.key]).map(p => p.key);
-                ms.value = R.per.some(p => p.key === keep) ? keep : (withData[withData.length - 1] || R.per[new Date().getMonth()].key);
+                const valid = R.per.filter(p => !p.off);
+                ms.value = valid.some(p => p.key === keep) ? keep : (withData.filter(k => k >= DK_START_MONTH).slice(-1)[0] || (valid.find(p => p.mi === new Date().getMonth() + 1) || valid[0]).key);
             }
             dkRenderDetail(dept, R);
         }
@@ -26817,6 +26931,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 if (dept === 'dye') {
                     au.late.forEach(r => det.push(['ย้อมไม่ทันแผน', m, r.moSo, r.code, r.planned, r.actual, r.days, v(r.kg)]));
                     au.rejectRows.forEach(r => det.push(['Reject', m, r.moSo, r.code, r.type, r.date, '', v(r.kg)]));
+                } else if (dept === 'weave') {
+                    DKW_GRADE_ORDER.filter(g => au.grades[g]).forEach(g => { const c = au.grades[g]; det.push(['ประสิทธิภาพตามเกรด', m, 'เกรด ' + g, 'มาตรฐาน ' + DKW_STD[g], 'พื้นที่ ' + v(c.area) + ' ตร.ม. / ' + v(c.hours) + ' ชม.', '% ประสิทธิภาพ ' + v(c.eff), '', '']); });
+                    au.orders.forEach(r => det.push(['เริ่มทอ (ไหมเข้าทอ / ย้อมเพิ่ม)', m, r.moSo, r.customer, r.start, 'เข้าทอ ' + v(r.into) + ' กก.', '', v(r.extraKg)]));
                 } else {
                     au.lateMo.forEach(r => det.push(['M/O ส่งไม่ทัน', m, r.moSo, r.customer, r.due, r.note, '', '']));
                     au.lateSo.forEach(r => det.push(['S/O ส่งไม่ทัน', m, r.moSo, r.customer, r.due, r.note, '', '']));
@@ -26838,6 +26955,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function renderPlanScoreTab(keepFocus) { dkRender('plan', keepFocus); }
         function renderPlanScoreDetail() { dkRenderDetail('plan'); }
         function exportPlanScore() { dkExport('plan'); }
+        function renderWeaveScoreTab(keepFocus) { dkRender('weave', keepFocus); }
+        function renderWeaveScoreDetail() { dkRenderDetail('weave'); }
+        function exportWeaveScore() { dkExport('weave'); }
 
         function dyeInOutRows() {
             const out = [];
@@ -29817,7 +29937,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         const SL_META_KEY = 'qc_shared_meta_v1';
         let slMeta = null, slApplying = false, slLastAll = 0;
-        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null }, surplusQc: { busy: false, again: false, verify: 0, timer: null }, dyeKpi: { busy: false, again: false, verify: 0, timer: null }, planKpi: { busy: false, again: false, verify: 0, timer: null } };
+        const SL_STATE = { finStaff: { busy: false, again: false, verify: 0, timer: null }, stock: { busy: false, again: false, verify: 0, timer: null }, surplusQc: { busy: false, again: false, verify: 0, timer: null }, dyeKpi: { busy: false, again: false, verify: 0, timer: null }, planKpi: { busy: false, again: false, verify: 0, timer: null }, weaveKpi: { busy: false, again: false, verify: 0, timer: null } };
         function slHashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
         function slStable(v) {
             if (Array.isArray(v)) return '[' + v.map(slStable).join(',') + ']';
@@ -29945,6 +30065,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 set: c => { DK_DATA.plan = c.months; },
                 save: () => dkSaveLocal('plan'),
                 rerender: () => { try { if (currentPlanningKpiTab === 'score') renderPlanScoreTab(); } catch (e) { /* not mounted */ } },
+                count: c => c.months.length + ' เดือน',
+                dedupe: () => { }
+            },
+            // 2026-12-15: KPI แผนกทอ (id ต่อเดือนคงที่ wk_YYYY-MM)
+            weaveKpi: {
+                label: 'KPI แผนกทอ (ค่าที่กรอกรายเดือน)',
+                cols: () => ({ months: dkEnsure('weave') }),
+                set: c => { DK_DATA.weave = c.months; },
+                save: () => dkSaveLocal('weave'),
+                rerender: () => { try { if (typeof weavingActiveSubTab !== 'undefined' && weavingActiveSubTab === 'score') renderWeaveScoreTab(); } catch (e) { /* not mounted */ } },
                 count: c => c.months.length + ' เดือน',
                 dedupe: () => { }
             }
