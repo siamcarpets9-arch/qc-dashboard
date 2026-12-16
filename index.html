@@ -1819,7 +1819,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <div class="p-4 bg-indigo-50/50 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div>
                             <h3 class="font-bold text-indigo-900 text-sm"><i class="fa-solid fa-scale-balanced mr-2 text-indigo-600"></i> สรุปไหมสั่งย้อม (รวมย้อมเพิ่ม / ย้อมแก้ / ไหมด่าง)</h3>
-                            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">1 แถวต่อ M/O, S/O — <b>กางแสดงทุกสีไว้ให้ ตาม Code สีของ "แบบสี" (ใบคำนวณแผนกวางแผน) พร้อมเลขที่สีและ %</b> (ไม่มีแบบสี = ≈% ตามยอดใบสั่งย้อม; ชนิดไหมแสดงเมื่อมี) · (ย้อมใน / ย้อมนอก / ย้อมเพิ่ม / แก้สี / ไหมด่าง ต่อสี; กดที่แถวเพื่อพับ) · ใบสั่งย้อม − Surplus = ย้อมสุทธิ · <b>รวมทั้งหมด = ย้อมสุทธิ + ย้อมเพิ่ม + ย้อมแก้สี + ไหมด่าง</b> · ย้อมแก้สี/ไหมด่าง/ย้อมเพิ่ม แยกจากช่องหมายเหตุของบันทึกสั่งย้อม (แผนกย้อม) · ย้อมเพิ่มใช้ค่าที่มากกว่าระหว่าง "ไหมสั่งย้อมเพิ่ม" ของแผนกวางแผน กับแถวย้อมเพิ่มในบันทึกย้อม (กันนับซ้ำ) · เลือกเดือนที่แถบเดือนด้านบน</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">1 แถวต่อ M/O, S/O — <b>กางแสดงทุกสีไว้ให้ ตาม Code สีของ "แบบสี" (ใบคำนวณแผนกวางแผน) พร้อมเลขที่สีและ %</b> (ไม่มีแบบสี = ≈% ตามยอดใบสั่งย้อม; ชนิดไหมแสดงเมื่อมี) · (ย้อมใน / ย้อมนอก / ย้อมเพิ่ม / แก้สี / ไหมด่าง ต่อสี; กดที่แถวเพื่อพับ) · ใบสั่งย้อม = <b>นน.ในใบสั่งย้อม (Kg.) จากรายงานแผนกย้อม</b> (สีเขียวน้ำเงิน; สีที่ยังไม่มีในรายงาน = ยอดตามแผน; Batch หลายรอบนับครั้งเดียว) − Surplus = ย้อมสุทธิ · <b>รวมทั้งหมด = ย้อมสุทธิ + ย้อมเพิ่ม + ย้อมแก้สี + ไหมด่าง</b> · ย้อมแก้สี/ไหมด่าง/ย้อมเพิ่ม แยกจากช่องหมายเหตุของบันทึกสั่งย้อม (แผนกย้อม) · ย้อมเพิ่มใช้ค่าที่มากกว่าระหว่าง "ไหมสั่งย้อมเพิ่ม" ของแผนกวางแผน กับแถวย้อมเพิ่มในบันทึกย้อม (กันนับซ้ำ) · เลือกเดือนที่แถบเดือนด้านบน</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <input type="text" id="kpiYsSearch" oninput="renderKpiYarnSummary()" placeholder="ค้นหา M/O, ลูกค้า, PO, Code สี..." class="text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg w-full sm:w-56">
@@ -4990,7 +4990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-189';
+        const APP_BUILD = 'QCDashboard-191';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -9100,6 +9100,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         // FIX (2026-10-14): แถวที่เคยนำเข้าผิดคอลัมน์ (หมายเหตุกลายเป็นตัวเลข เช่น 7.523 ซึ่งจริงๆ คือ นน.โอนจากใบเบิก) → ล้างทิ้งเมื่อนำเข้าใหม่
                         const staleNumericRemark = row._importKey && /^\d+(\.\d+)?$/.test(String(row.remark || '').trim());
                         row.remark = mergedRemark || (staleNumericRemark ? '' : (row.remark || ''));
+                        // FIX (2026-12-16): แถวที่นำเข้าไว้ตั้งแต่ก่อนแยกกลุ่ม แก้สี/ไหมด่าง (รวมทุกแถวของสีเดียวกันในเดือน แล้วใส่หมายเหตุ "แก้สี") เมื่อนำเข้าซ้ำ
+                        // หมายเหตุเก่าค้างอยู่ → ยอดย้อมปกติถูกนับเป็น "แก้สี" (เช่น TH206/26 BEIGE) — ล้างคำว่า แก้สี/ด่าง ออกจากแถวที่ไม่ใช่กลุ่มนั้น
+                        if (row._importKey && !mergedRemark) {
+                            let rk = String(row.remark || '');
+                            if (!g.isFix) rk = rk.replace(/แก้\s*(ไข)?\s*สี/g, '');
+                            if (!g.isStreaky) rk = rk.replace(/ด่าง/g, '');
+                            row.remark = rk.replace(/\s*·\s*·\s*/g, ' · ').replace(/^[\s·]+|[\s·]+$/g, '');
+                        }
                         if (g.ext) { row.vendor = g.ext.vendor; row.slipNo = g.ext.slipNo; }
                         row._importKey = importKey;
                         usedThisRound.add(idx);
@@ -25745,7 +25753,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     if (colors.has(exact)) key = exact;
                     else for (const k of order_) { const g = colors.get(k); if (g.base === base && (!sc.fam || !g.fam || g.fam === sc.fam)) { key = k; break; } }   // ชนิดไม่ทราบ = เข้ากลุ่มสีเดียวกัน
                     if (!key) key = exact;
-                    if (!colors.has(key)) { colors.set(key, { key, base, fam: sc.fam, code: sc.label, yarn: '', yDesign: false, inDesign: false, nums: [], pct: null, inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
+                    if (!colors.has(key)) { colors.set(key, { key, base, fam: sc.fam, code: sc.label, yarn: '', yDesign: false, inDesign: false, nums: [], pct: null, repSum: 0, repBatch: 0, inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
                     const g = colors.get(key); if (!g.fam && sc.fam) g.fam = sc.fam; if (sc.yarn && (!g.yarn || (g.yDesign && !isDesign))) { g.yarn = sc.yarn; g.yDesign = !!isDesign; }
                     return g;
                 };
@@ -25775,7 +25783,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     if (fl.fix) { if (ext) c.fixOut += kg; else c.fixIn += kg; details.push(Object.assign({ type: 'ย้อมแก้สี', cls: 'text-violet-700' }, base)); }
                     else if (fl.streaky) { if (ext) c.stkOut += kg; else c.stkIn += kg; details.push(Object.assign({ type: 'ไหมด่าง', cls: 'text-rose-700' }, base)); }
                     else if (fl.extra) { if (ext) c.exLogOut += kg; else c.exLogIn += kg; details.push(Object.assign({ type: 'ย้อมเพิ่ม (บันทึกย้อม)', cls: 'text-amber-700' }, base)); }
-                    else { const a = Number(it.actualTransferKg) || 0; if (ext) c.nOut += a; else c.nIn += a; }
+                    else {
+                        const a = Number(it.actualTransferKg) || 0; if (ext) c.nOut += a; else c.nIn += a;
+                        // NEW (2026-12-16): "นน.ในใบสั่งย้อม (Kg.)" จากรายงานแผนกย้อม (dyeOrderLog.orderKg) = ยอดใบสั่งย้อมของสีนั้น
+                        // แถวที่ย้อมหลาย Batch (หมายเหตุ "Batch 1/3, 2/3, 3/3") รายงานใส่ยอดสั่งเดิมซ้ำทุกรอบ → นับครั้งเดียว (orderKg ÷ จำนวนรอบ แล้วเอาค่ามากสุด); แถวอื่นรวมกัน
+                        const ok = Number(it.orderKg) || 0;
+                        if (ok > 0) { if (/\d+\s*\/\s*\d+/.test(String(it.remark || ''))) c.repBatch = Math.max(c.repBatch, ok / Math.max(1, rounds)); else c.repSum += ok; }
+                    }
                 });
                 planEx.forEach(it => {
                     const c = getC(it.code, it.yarnType, '#ex');
@@ -25787,9 +25801,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     const exLogT = c.exLogIn + c.exLogOut, exPlanT = c.exPlanIn + c.exPlanOut; // กันนับซ้ำ: ใช้แหล่งที่ยอดมากกว่า (รวมใน+นอก) ทั้งก้อน แล้วแบ่งใน/นอกตามแหล่งนั้น
                     const exIn = exPlanT >= exLogT ? c.exPlanIn : c.exLogIn, exOut = exPlanT >= exLogT ? c.exPlanOut : c.exLogOut;
                     const dyedN = c.nIn + c.nOut;
-                    const net = c.inPlan ? Math.max(0, c.ordered - c.surplus) : dyedN;
+                    const rep = c.repSum + c.repBatch;                       // ยอดใบสั่งย้อมจากรายงานแผนกย้อม
+                    const ordered = rep > 0 ? rep : c.ordered, src = rep > 0 ? 'report' : (c.ordered > 0 ? 'plan' : '');
+                    const net = ordered > 0 ? Math.max(0, ordered - c.surplus) : dyedN;
                     const extra = exIn + exOut, fix = c.fixIn + c.fixOut, stk = c.stkIn + c.stkOut;
-                    return { code: c.code, yarn: c.yarn, inPlan: c.inPlan, inDesign: c.inDesign, nums: c.nums, pct: c.pct, ordered: c.ordered, surplus: c.surplus, net, nIn: c.nIn, nOut: c.nOut, exIn, exOut, extra, fixIn: c.fixIn, fixOut: c.fixOut, fix, stkIn: c.stkIn, stkOut: c.stkOut, stk, total: net + extra + fix + stk, exLog: c.exLogIn + c.exLogOut, exPlan: c.exPlanIn + c.exPlanOut };
+                    return { code: c.code, yarn: c.yarn, inPlan: c.inPlan, inDesign: c.inDesign, nums: c.nums, pct: c.pct, ordered, planKg: c.ordered, repKg: rep, src, surplus: c.surplus, net, nIn: c.nIn, nOut: c.nOut, exIn, exOut, extra, fixIn: c.fixIn, fixOut: c.fixOut, fix, stkIn: c.stkIn, stkOut: c.stkOut, stk, total: net + extra + fix + stk, exLog: c.exLogIn + c.exLogOut, exPlan: c.exPlanIn + c.exPlanOut };
                 }).filter(c => c.inDesign || c.ordered > 0 || c.net > 0 || c.extra > 0 || c.fix > 0 || c.stk > 0 || c.nIn > 0 || c.nOut > 0);
                 if (!cl.some(c => c.ordered > 0 || c.net > 0 || c.extra > 0 || c.fix > 0 || c.stk > 0 || c.nIn > 0 || c.nOut > 0)) return;   // แบบสีอย่างเดียว ไม่มีข้อมูลสั่งย้อม = ไม่แสดง
                 const ordTot = cl.reduce((t, c) => t + c.ordered, 0);
@@ -25797,7 +25813,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const S = k => cl.reduce((s, c) => s + (c[k] || 0), 0);
                 const net = S('net'), extra = S('extra'), fix = S('fix'), stk = S('stk');
                 out.push({ order, orderIndex, hasDesign, moSo: order.moSo, customer: order.customerName || '', po: order.customerPO || '', colors: cl,
-                    orderedKg: S('ordered'), surplusKg: S('surplus'), netKg: net, nInKg: S('nIn'), nOutKg: S('nOut'), extraKg: extra, extraInKg: S('exIn'), extraOutKg: S('exOut'), extraLogKg: S('exLog'), extraPlanKg: S('exPlan'),
+                    orderedKg: S('ordered'), planKgTot: S('planKg'), surplusKg: S('surplus'), netKg: net, nInKg: S('nIn'), nOutKg: S('nOut'), extraKg: extra, extraInKg: S('exIn'), extraOutKg: S('exOut'), extraLogKg: S('exLog'), extraPlanKg: S('exPlan'),
                     fixKg: fix, fixInKg: S('fixIn'), fixOutKg: S('fixOut'), streakyKg: stk, totalKg: net + extra + fix + stk, addPct: net > 0 ? (extra + fix + stk) / net * 100 : null, details });
             });
             out.sort((a, b) => compareMoSoRun(a.moSo, b.moSo) || String(a.customer).localeCompare(String(b.customer)));
@@ -25848,7 +25864,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const showYarn = r.colors.some(c => c.yarn);
                 const pctTxt = c => c.pctShow === null || c.pctShow === undefined ? '<span class="text-slate-300">-</span>' : (c.pctDesign ? `<span class="font-semibold text-indigo-700">${f(c.pctShow)}%</span>` : `<span class="text-slate-400" title="ไม่มีแบบสี — คิดจากสัดส่วนยอดใบสั่งย้อม">≈${f(c.pctShow)}%</span>`);
                 const colorRows = r.colors.map(c => `<tr class="border-t border-slate-100"><td class="px-2 py-1 text-slate-400">${c.nums.length ? c.nums.join(',') : ''}</td><td class="px-2 py-1 font-semibold whitespace-nowrap">${escapeHtml(c.code)}${r.hasDesign && !c.inDesign ? ' <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-amber-50 text-amber-700 border border-amber-200">นอกแบบสี</span>' : (!c.inPlan ? ' <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-slate-100 text-slate-500 border border-slate-200">' + (c.inDesign ? 'ยังไม่มีใบสั่งย้อม' : 'นอกใบสั่ง') + '</span>' : '')}</td><td class="px-2 py-1 text-right">${pctTxt(c)}</td>${showYarn ? `<td class="px-2 py-1 text-slate-500">${escapeHtml(c.yarn)}</td>` : ''}
-                    <td class="px-2 py-1 text-right">${c.inPlan ? f(c.ordered) : '-'}</td><td class="px-2 py-1 text-right text-sky-700">${c.surplus ? f(c.surplus) : '-'}</td><td class="px-2 py-1 text-right font-semibold">${f(c.net)}</td>
+                    <td class="px-2 py-1 text-right" title="${c.src === 'report' ? 'นน.ในใบสั่งย้อมจากรายงานแผนกย้อม' + (c.planKg > 0 ? ' (ยอดตามแผน ' + f(c.planKg) + ' กก.)' : ' (ไม่มีในแผน)') : (c.src === 'plan' ? 'ยังไม่มีในรายงานย้อม — ใช้ยอดตามแผน' : '')}">${c.ordered > 0 ? (c.src === 'report' ? '<span class="text-teal-700 font-semibold">' + f(c.ordered) + '</span>' : f(c.ordered)) : '-'}</td><td class="px-2 py-1 text-right text-sky-700">${c.surplus ? f(c.surplus) : '-'}</td><td class="px-2 py-1 text-right font-semibold">${f(c.net)}</td>
                     <td class="px-2 py-1 text-right text-emerald-700">${dash(c.nIn)}</td><td class="px-2 py-1 text-right text-teal-700">${dash(c.nOut)}</td>
                     <td class="px-2 py-1 text-right text-amber-700">${dash(c.exIn)}</td><td class="px-2 py-1 text-right text-amber-700">${dash(c.exOut)}</td>
                     <td class="px-2 py-1 text-right text-violet-700">${dash(c.fixIn)}</td><td class="px-2 py-1 text-right text-violet-700">${dash(c.fixOut)}</td>
@@ -25871,8 +25887,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const aoa = [['M/O, S/O', 'ประเภท', 'ลูกค้า', 'PO', 'จำนวนสี', 'ใบสั่งย้อม (กก.)', 'ใช้ Surplus (กก.)', 'ย้อมสุทธิ (กก.)', 'ย้อมในแล้ว (กก.)', 'ย้อมนอกแล้ว (กก.)', 'ย้อมเพิ่ม (กก.)', 'ย้อมเพิ่ม-ใน', 'ย้อมเพิ่ม-นอก', 'ย้อมแก้สี (กก.)', 'แก้สี-ใน', 'แก้สี-นอก', 'ไหมด่าง (กก.)', 'รวมไหมสั่งย้อมทั้งหมด (กก.)', '% เพิ่ม+แก้ ÷ สุทธิ']];
             rows.forEach(r => aoa.push([r.moSo, typeOf(r), r.customer, r.po, r.colors.length, r2(r.orderedKg), r2(r.surplusKg), r2(r.netKg), r2(r.nInKg), r2(r.nOutKg), r2(r.extraKg), r2(r.extraInKg), r2(r.extraOutKg), r2(r.fixKg), r2(r.fixInKg), r2(r.fixOutKg), r2(r.streakyKg), r2(r.totalKg), r.addPct === null ? '' : Math.round(r.addPct * 100) / 100]));
             aoa.push(['รวม', '', '', '', rows.reduce((s, r) => s + r.colors.length, 0), ...['orderedKg', 'surplusKg', 'netKg', 'nInKg', 'nOutKg', 'extraKg', 'extraInKg', 'extraOutKg', 'fixKg', 'fixInKg', 'fixOutKg', 'streakyKg', 'totalKg'].map(k => r2(rows.reduce((s, r) => s + (r[k] || 0), 0))), '']);
-            const col = [['M/O, S/O', 'ประเภท', 'ลูกค้า', 'เลขที่สี (แบบสี)', 'Code สี (ตามแบบสี)', '% แบบสี', 'ชนิดไหม', 'อยู่ในใบสั่งย้อม', 'ใบสั่งย้อม (กก.)', 'ใช้ Surplus (กก.)', 'ย้อมสุทธิ (กก.)', 'ย้อมใน (กก.)', 'ย้อมนอก (กก.)', 'ย้อมเพิ่ม-ใน', 'ย้อมเพิ่ม-นอก', 'แก้สี-ใน', 'แก้สี-นอก', 'ไหมด่าง (กก.)', 'รวมสี (กก.)']];
-            rows.forEach(r => r.colors.forEach(c => col.push([r.moSo, typeOf(r), r.customer, c.nums.join(','), c.code, c.pctShow === null || c.pctShow === undefined ? '' : Math.round(c.pctShow * 100) / 100, c.yarn, c.inPlan ? 'ใช่' : 'ไม่', r2(c.ordered), r2(c.surplus), r2(c.net), r2(c.nIn), r2(c.nOut), r2(c.exIn), r2(c.exOut), r2(c.fixIn), r2(c.fixOut), r2(c.stk), r2(c.total)])));
+            const col = [['M/O, S/O', 'ประเภท', 'ลูกค้า', 'เลขที่สี (แบบสี)', 'Code สี (ตามแบบสี)', '% แบบสี', 'ชนิดไหม', 'อยู่ในใบสั่งย้อม', 'ใบสั่งย้อม (กก.) [จากรายงานย้อม]', 'ยอดตามแผน (กก.)', 'ใช้ Surplus (กก.)', 'ย้อมสุทธิ (กก.)', 'ย้อมใน (กก.)', 'ย้อมนอก (กก.)', 'ย้อมเพิ่ม-ใน', 'ย้อมเพิ่ม-นอก', 'แก้สี-ใน', 'แก้สี-นอก', 'ไหมด่าง (กก.)', 'รวมสี (กก.)']];
+            rows.forEach(r => r.colors.forEach(c => col.push([r.moSo, typeOf(r), r.customer, c.nums.join(','), c.code, c.pctShow === null || c.pctShow === undefined ? '' : Math.round(c.pctShow * 100) / 100, c.yarn, c.inPlan ? 'ใช่' : 'ไม่', r2(c.ordered), r2(c.planKg), r2(c.surplus), r2(c.net), r2(c.nIn), r2(c.nOut), r2(c.exIn), r2(c.exOut), r2(c.fixIn), r2(c.fixOut), r2(c.stk), r2(c.total)])));
             const det = [['M/O, S/O', 'ประเภท', 'Code สี', 'วันที่', 'นน. (กก.)', 'รอบ', 'ย้อมที่', 'หมายเหตุ']];
             rows.forEach(r => r.details.forEach(d => det.push([r.moSo, d.type, d.code, d.date, r2(d.kg), d.rounds, d.where, d.remark])));
             const wb = XLSX.utils.book_new();
