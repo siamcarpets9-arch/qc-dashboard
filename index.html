@@ -4990,7 +4990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-186';
+        const APP_BUILD = 'QCDashboard-187';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -25709,7 +25709,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function kpiYsIsOpen(moSo) { return kpiYsAllOpen ? !kpiYsOpen.has('!' + moSo) : kpiYsOpen.has(moSo); }
         function kpiYsBuildRows() {
             const out = [];
-            const baseKey = v => normalizeDyeColorCodeKey(String(v || '').replace(/\s+\/\s+.*$/, ''));
+            // รวม "สีเดียวกัน" เป็น 1 แถว: Code สีเดียวกัน (ตัดท้าย -ชื่อไหม เช่น 5001-BBVC → 5001, ตัดจุด ".." ท้ายรหัส) + ชนิดไหมตระกูลเดียวกัน (BBVC, WO, ...); ไหมคนละชนิด = แยกแถว
+            const yarnFam = y => String(y || '').toUpperCase().replace(/LOT\.?\s*\d+\s*-\s*\d+/g, ' ').replace(/\d+\s*\/\s*\d+/g, ' ').replace(/\bKGS?\b/g, ' ').replace(/WOOL/g, 'WO').replace(/[^A-Z0-9฀-๿]/g, '');
+            const yarnCnt = y => { const m = String(y || '').match(/(\d+)\s*\/\s*(\d+)/); return m ? m[1] + '/' + m[2] : ''; };
+            const splitCode = (rawCode, yarnTxt) => {
+                let code = String(rawCode || '').trim(), yarn = String(yarnTxt || '').trim();
+                const pm = code.match(/^(.*?)\s+\/\s+(.+)$/); if (pm) { code = pm[1].trim(); if (!yarn) yarn = pm[2].trim(); }
+                let suffix = '';
+                const sm = code.match(/^(.*[^\s-])-([A-Za-z][A-Za-z0-9]+)$/);
+                if (sm && !/^(CUT|LOOP)$/i.test(sm[2]) && (!yarn || yarn.toUpperCase().includes(sm[2].toUpperCase()))) { code = sm[1]; suffix = sm[2].toUpperCase(); }
+                let fam = yarnFam(yarn); if (!fam && suffix) fam = yarnFam(suffix);
+                return { base: normalizeDyeColorCodeKey(code.replace(/[.\s]+$/, '')), fam, cnt: yarnCnt(yarn), yarn, label: String(rawCode || '').trim().replace(/\s+\/\s+.*$/, '') || '-' };
+            };
             productionOrders.forEach((order, orderIndex) => {
                 if (!order || typeof order !== 'object') return;
                 const dye = order.dyeing || {};
@@ -25717,22 +25728,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const log = (Array.isArray(dye.dyeOrderLog) ? dye.dyeOrderLog : []).filter(r => r && typeof r === 'object');
                 const planEx = (Array.isArray(dye.extraDyeingLog) ? dye.extraDyeingLog : []).filter(r => r && typeof r === 'object');
                 const colors = new Map(); const order_ = [];
-                const getC = (key, label) => {
-                    if (!colors.has(key)) { colors.set(key, { key, code: label, yarn: '', inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
-                    return colors.get(key);
+                const getC = (rawCode, yarnTxt, fallbackKey) => {
+                    const sc = splitCode(rawCode, yarnTxt);
+                    const base = sc.base || fallbackKey || '#';
+                    let key = null;
+                    const exact = base + '|' + sc.fam + '|' + sc.cnt;
+                    if (colors.has(exact)) key = exact;
+                    else {
+                        // หากลุ่มที่ Code สีเดียวกัน + ไหมตระกูลเดียวกัน (ไม่ระบุขนาดเส้น/ไม่ระบุชนิดไหม = เข้ากลุ่มที่มีอยู่)
+                        for (const k of order_) { const g = colors.get(k); if (g.base !== base) continue; if (!sc.fam || !g.fam || g.fam === sc.fam || (Math.min(g.fam.length, sc.fam.length) >= 2 && (g.fam.includes(sc.fam) || sc.fam.includes(g.fam)))) { if (!sc.cnt || !g.cnt || g.cnt === sc.cnt) { key = k; break; } } }
+                    }
+                    if (!key) key = exact;
+                    const label = sc.label, yarn = sc.yarn;
+                    if (!colors.has(key)) { colors.set(key, { key, base, fam: sc.fam, cnt: sc.cnt, code: label, yarn: '', inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
+                    const g = colors.get(key); if (!g.fam && sc.fam) g.fam = sc.fam; if (!g.cnt && sc.cnt) g.cnt = sc.cnt; if (!g.yarn && yarn) g.yarn = yarn;
+                    return g;
                 };
                 plan.forEach((r, i) => {
-                    const key = baseKey(r.colorCode) || ('#' + (r.id || i));
-                    const c = getC(key, String(r.colorCode || '').trim().replace(/\s+\/\s+.*$/, '') || '-');
+                    const c = getC(r.colorCode, r.yarnType, '#' + (r.id || i));
                     const kg = Number(r.kg) || 0; c.inPlan = true; c.ordered += kg; if (r.useSurplus) c.surplus += Math.min(kg, Number(r.surplusKg) || 0);
                     c.where.add(getDyeRowWhere(order, r));
-                    const pm = String(r.colorCode || '').match(/\s+\/\s+(.+)$/); const y = String(r.yarnType || (pm ? pm[1] : '')).trim(); if (y && !c.yarn.split(' + ').includes(y)) c.yarn = c.yarn ? c.yarn + ' + ' + y : y;
                 });
                 const details = [];
                 log.forEach(it => {
-                    const key = baseKey(it.colorCode) || '#log';
-                    const c = getC(key, String(it.colorCode || '').trim().replace(/\s+\/\s+.*$/, '') || '-');
-                    if (!c.yarn && it.yarnType) c.yarn = String(it.yarnType);
+                    const c = getC(it.colorCode, it.yarnType, '#log');
                     const fl = dyeFixFlags(it), ext = isOutsourcedDyeRow(it), rounds = dyeFixRounds(it);
                     const kg = kpiYsRowKg(it);
                     const base = { code: c.code, date: it.actualDate || it.orderDate || '', kg, rounds, where: ext ? 'ย้อมนอก' : 'ย้อมใน', remark: it.remark || '' };
@@ -25742,9 +25761,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     else { const a = Number(it.actualTransferKg) || 0; if (ext) c.nOut += a; else c.nIn += a; }
                 });
                 planEx.forEach(it => {
-                    const key = baseKey(it.code) || '#ex';
-                    const c = getC(key, String(it.code || '').trim() || '-');
-                    if (!c.yarn && it.yarnType) c.yarn = String(it.yarnType);
+                    const c = getC(it.code, it.yarnType, '#ex');
                     const kg = Number(it.orderedKg) || 0, loc = String(it.location || '').trim(), out = !!loc && !/^(สยาม|siam)/i.test(loc);
                     if (out) c.exPlanOut += kg; else c.exPlanIn += kg;
                     details.push({ type: 'ย้อมเพิ่ม (สั่งจากแผน)', cls: 'text-amber-700', code: c.code, date: it.date || '', kg, rounds: 1, where: loc || 'สยาม', remark: it.yarnType || '' });
