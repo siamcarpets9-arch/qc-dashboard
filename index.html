@@ -4990,7 +4990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-187';
+        const APP_BUILD = 'QCDashboard-188';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -25709,17 +25709,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function kpiYsIsOpen(moSo) { return kpiYsAllOpen ? !kpiYsOpen.has('!' + moSo) : kpiYsOpen.has(moSo); }
         function kpiYsBuildRows() {
             const out = [];
-            // รวม "สีเดียวกัน" เป็น 1 แถว: Code สีเดียวกัน (ตัดท้าย -ชื่อไหม เช่น 5001-BBVC → 5001, ตัดจุด ".." ท้ายรหัส) + ชนิดไหมตระกูลเดียวกัน (BBVC, WO, ...); ไหมคนละชนิด = แยกแถว
-            const yarnFam = y => String(y || '').toUpperCase().replace(/LOT\.?\s*\d+\s*-\s*\d+/g, ' ').replace(/\d+\s*\/\s*\d+/g, ' ').replace(/\bKGS?\b/g, ' ').replace(/WOOL/g, 'WO').replace(/[^A-Z0-9฀-๿]/g, '');
-            const yarnCnt = y => { const m = String(y || '').match(/(\d+)\s*\/\s*(\d+)/); return m ? m[1] + '/' + m[2] : ''; };
+            // รวม "สีเดียวกัน" เป็น 1 แถว: Code สีเดียวกัน (ตัดท้าย -ชื่อไหม เช่น 5001-BBVC → 5001, ตัดจุด ".." ท้ายรหัส) — แยกแถวเฉพาะ "ชนิดไหม" 5 กลุ่ม: wool / nylon / prism / bamboo / viscose
+            // (ไม่สนใจเลข LOT / ขนาดเส้น / ยี่ห้อ; ชนิดไม่ทราบ = เข้ากลุ่มสีเดียวกัน)
+            const yarnFam = y => {
+                const u = String(y || '').toUpperCase();
+                if (!u.trim()) return '';
+                if (/PRISM|พริซึม|พริสซึม/.test(u)) return 'prism';
+                if (/NYLON|ไนลอน|(^|[^A-Z])(NY|PA)(?![A-Z])/.test(u)) return 'nylon';
+                if (/WOOL|ขนแกะ|ขนสัตว์|AMW|(^|[^A-Z])WO(?![A-Z])/.test(u)) return 'wool';
+                if (/BAMBOO|ไผ่|BBVC|(^|[^A-Z])BB(?![A-Z])/.test(u)) return 'bamboo';
+                if (/VISCOSE|วิสโคส|RAYON|เรยอน|(^|[^A-Z])(VC|VIS|VS)(?![A-Z])/.test(u)) return 'viscose';
+                return '';
+            };
             const splitCode = (rawCode, yarnTxt) => {
                 let code = String(rawCode || '').trim(), yarn = String(yarnTxt || '').trim();
                 const pm = code.match(/^(.*?)\s+\/\s+(.+)$/); if (pm) { code = pm[1].trim(); if (!yarn) yarn = pm[2].trim(); }
                 let suffix = '';
                 const sm = code.match(/^(.*[^\s-])-([A-Za-z][A-Za-z0-9]+)$/);
-                if (sm && !/^(CUT|LOOP)$/i.test(sm[2]) && (!yarn || yarn.toUpperCase().includes(sm[2].toUpperCase()))) { code = sm[1]; suffix = sm[2].toUpperCase(); }
+                if (sm && !/^(CUT|LOOP)$/i.test(sm[2]) && (!yarn || yarn.toUpperCase().includes(sm[2].toUpperCase()) || yarnFam(sm[2]))) { code = sm[1]; suffix = sm[2]; }
                 let fam = yarnFam(yarn); if (!fam && suffix) fam = yarnFam(suffix);
-                return { base: normalizeDyeColorCodeKey(code.replace(/[.\s]+$/, '')), fam, cnt: yarnCnt(yarn), yarn, label: String(rawCode || '').trim().replace(/\s+\/\s+.*$/, '') || '-' };
+                return { base: normalizeDyeColorCodeKey(code.replace(/[.\s]+$/, '')), fam, yarn, label: String(rawCode || '').trim().replace(/\s+\/\s+.*$/, '') || '-' };
             };
             productionOrders.forEach((order, orderIndex) => {
                 if (!order || typeof order !== 'object') return;
@@ -25732,16 +25741,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     const sc = splitCode(rawCode, yarnTxt);
                     const base = sc.base || fallbackKey || '#';
                     let key = null;
-                    const exact = base + '|' + sc.fam + '|' + sc.cnt;
+                    const exact = base + '|' + sc.fam;
                     if (colors.has(exact)) key = exact;
-                    else {
-                        // หากลุ่มที่ Code สีเดียวกัน + ไหมตระกูลเดียวกัน (ไม่ระบุขนาดเส้น/ไม่ระบุชนิดไหม = เข้ากลุ่มที่มีอยู่)
-                        for (const k of order_) { const g = colors.get(k); if (g.base !== base) continue; if (!sc.fam || !g.fam || g.fam === sc.fam || (Math.min(g.fam.length, sc.fam.length) >= 2 && (g.fam.includes(sc.fam) || sc.fam.includes(g.fam)))) { if (!sc.cnt || !g.cnt || g.cnt === sc.cnt) { key = k; break; } } }
-                    }
+                    else for (const k of order_) { const g = colors.get(k); if (g.base === base && (!sc.fam || !g.fam)) { key = k; break; } }   // ชนิดไม่ทราบ = เข้ากลุ่มสีเดียวกัน
                     if (!key) key = exact;
-                    const label = sc.label, yarn = sc.yarn;
-                    if (!colors.has(key)) { colors.set(key, { key, base, fam: sc.fam, cnt: sc.cnt, code: label, yarn: '', inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
-                    const g = colors.get(key); if (!g.fam && sc.fam) g.fam = sc.fam; if (!g.cnt && sc.cnt) g.cnt = sc.cnt; if (!g.yarn && yarn) g.yarn = yarn;
+                    if (!colors.has(key)) { colors.set(key, { key, base, fam: sc.fam, code: sc.label, yarn: '', inPlan: false, ordered: 0, surplus: 0, where: new Set(), nIn: 0, nOut: 0, exLogIn: 0, exLogOut: 0, exPlanIn: 0, exPlanOut: 0, fixIn: 0, fixOut: 0, stkIn: 0, stkOut: 0 }); order_.push(key); }
+                    const g = colors.get(key); if (!g.fam && sc.fam) g.fam = sc.fam; if (!g.yarn && sc.yarn) g.yarn = sc.yarn;
                     return g;
                 };
                 plan.forEach((r, i) => {
