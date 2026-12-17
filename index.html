@@ -4990,7 +4990,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-192';
+        const APP_BUILD = 'QCDashboard-193';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -13484,7 +13484,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         let currentDetailOrderIndex = null; // which order's cross-department detail modal is currently open, if any
 
-        function persistOrderChange(order) {
+        function persistOrderChange(order, noExtraSync) {
+            if (!noExtraSync) { try { syncExtraDyeFromDyeLog(order); } catch (e) { console.error(e); } }   // 2026-12-17: ย้อมเพิ่มจากรายงานแผนกย้อม → ไหมสั่งย้อมเพิ่มของแผนกวางแผน
             order.lastUpdated = new Date().toISOString().split('T')[0];
             saveOrdersToLocal();
             syncOrderToSheet(order);
@@ -25902,7 +25903,70 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             XLSX.writeFile(wb, 'สรุปไหมสั่งย้อม.xlsx');
         }
 
+        // =========================================================================================
+        // NEW (2026-12-17): "ถ้ามีการย้อมเพิ่ม ให้เอาข้อมูลจากรายงานแผนกย้อม มาใส่ในข้อมูลแผนกวางแผนที่ ไหมสั่งย้อมเพิ่ม"
+        //   แถวย้อมเพิ่มในบันทึกสั่งย้อม (แผนกย้อม: isExtra หรือหมายเหตุมี "ย้อมเพิ่ม"; ไม่นับแถวที่เป็นแก้สี/ไหมด่าง) → สร้าง/อัปเดตแถวใน order.dyeing.extraDyeingLog
+        //   (ตาราง "ไหมสั่งย้อมเพิ่ม" ของแผนกวางแผน) อัตโนมัติ: วันที่ส่งย้อมเพิ่ม=วันที่ย้อม/วันที่สั่ง · สถานที่=สยาม หรือผู้รับจ้าง · NO.=เลขสี · CODE · ชนิดไหม ·
+        //   ยอดย้อมเพิ่ม=นน.ในใบสั่งย้อม · น้ำหนักก่อนย้อม=นน.โอนจากใบเบิก · หลังย้อม=นน.โอนจริง · วันที่ย้อม · หมายเหตุ
+        //   - ผูกกันด้วย dyeSourceKey (= extraSyncId ที่ฝังในแถวบันทึกย้อม) → นำเข้า/แก้ซ้ำไม่เกิดแถวซ้ำ; แถวย้อมเพิ่มเดิมที่แผนกวางแผนคีย์ไว้แล้ว (Code + น้ำหนักตรงกัน) จะถูกผูกแทนการสร้างซ้ำ
+        //   - แถวที่แผนกวางแผนแก้เอง (dyeLock) ไม่ถูกเขียนทับ; ลบแถวอัตโนมัติ = ไม่สร้างกลับ (extraSyncSkip); แถวย้อมเพิ่มที่หายไปจากบันทึกย้อม → แถวอัตโนมัติถูกลบ
+        // =========================================================================================
+        function syncExtraDyeFromDyeLog(order) {
+            if (!order || !order.dyeing || typeof order.dyeing !== 'object') return false;
+            const log = Array.isArray(order.dyeing.dyeOrderLog) ? order.dyeing.dyeOrderLog : [];
+            let ex = Array.isArray(order.dyeing.extraDyeingLog) ? order.dyeing.extraDyeingLog : null;
+            let changed = false;
+            const near = (a, b) => Math.abs((Number(a) || 0) - (Number(b) || 0)) < 0.011;
+            const keysNow = new Set();
+            log.forEach(it => {
+                if (!it || typeof it !== 'object') return;
+                const fl = dyeFixFlags(it);
+                if (!fl.extra || fl.fix || fl.streaky || it.extraSyncSkip) return;
+                if (!(String(it.colorCode || '').trim())) return;
+                if (!it.extraSyncId) { it.extraSyncId = 'dx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); changed = true; }
+                const key = it.extraSyncId; keysNow.add(key);
+                const ext = isOutsourcedDyeRow(it);
+                const remark = String(it.remark || '').replace(/Batch[^·]*·?/i, '').replace(/ย้อมเพิ่ม/g, '').replace(/\s*·\s*$/,'').trim();
+                const want = {
+                    date: it.actualDate || it.orderDate || '', location: ext ? (it.vendor || 'จ้างย้อมภายนอก') : 'สยาม', no: it.colorNo === undefined ? '' : it.colorNo,
+                    code: String(it.colorCode || '').trim(), yarnType: [it.yarnType, it.lotNo].map(v => String(v || '').trim()).filter(Boolean).join(' · '),
+                    orderedKg: Number(it.orderKg) || Number(it.requisitionKg) || Number(it.actualTransferKg) || 0,
+                    beforeKg: Number(it.requisitionKg) || '', afterKg: Number(it.actualTransferKg) || '', dyedDate: it.actualDate || '',
+                    note: 'ย้อมเพิ่ม' + (remark ? ' · ' + remark : '')
+                };
+                if (!ex) { ex = order.dyeing.extraDyeingLog = []; changed = true; }
+                let row = ex.find(r => r && r.dyeSourceKey === key);
+                if (!row) {
+                    // แถวที่แผนกวางแผนคีย์ไว้เอง/มาจากบันทึกทอ (Code เดียวกัน + ยอดตรงกัน) → ผูกแทนการสร้างซ้ำ
+                    const ck = normalizeDyeColorCodeKey(want.code);
+                    row = ex.find(r => r && !r.dyeSourceKey && normalizeDyeColorCodeKey(r.code) === ck && near(r.orderedKg, want.orderedKg));
+                    if (row) { row.dyeSourceKey = key; row.dyeAuto = false; changed = true; }
+                }
+                if (!row) {
+                    ex.push(Object.assign({ surplusKg: 0 }, want, { dyeSourceKey: key, dyeAuto: true }));
+                    changed = true; return;
+                }
+                if (row.dyeAuto && !row.dyeLock) {
+                    Object.keys(want).forEach(k => { if (String(row[k] === undefined ? '' : row[k]) !== String(want[k])) { row[k] = want[k]; changed = true; } });
+                } else {
+                    ['yarnType', 'beforeKg', 'afterKg', 'dyedDate', 'date'].forEach(k => { if ((row[k] === '' || row[k] === undefined || row[k] === null || row[k] === 0) && want[k] !== '' && want[k] !== 0) { row[k] = want[k]; changed = true; } });
+                }
+            });
+            if (ex) {
+                const before = ex.length;
+                const kept = ex.filter(r => !(r && r.dyeAuto && r.dyeSourceKey && !r.dyeLock && !keysNow.has(r.dyeSourceKey)));
+                if (kept.length !== before) { order.dyeing.extraDyeingLog = kept; changed = true; }
+            }
+            return changed;
+        }
+        function syncExtraDyeFromDyeLogAll() {
+            let n = 0;
+            productionOrders.forEach(o => { try { if (syncExtraDyeFromDyeLog(o)) { n++; persistOrderChange(o, true); } } catch (e) { console.error(e); } });
+            return n;
+        }
+
         function renderKpiExtraDyeingLog() {
+            try { syncExtraDyeFromDyeLogAll(); } catch (e) { console.error(e); }
             const selectWrap = document.getElementById('kpiExtraDyePeriodSelectWrap');
             if (selectWrap) selectWrap.innerHTML = periodDropdownHtml('kpiExtraDyePeriodSelect', 'setKpiExtraDyePeriod', kpiExtraDyePeriodGranularity);
 
@@ -25934,7 +25998,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
             const rowHtml = ({ order, orderIndex, item, itemIndex }) => `
                 <tr class="hover:bg-slate-50/80">
-                    <td class="px-2 py-1.5">${dt(orderIndex, itemIndex, 'date', item.date)}</td>
+                    <td class="px-2 py-1.5">${dt(orderIndex, itemIndex, 'date', item.date)}${item.dyeSourceKey ? '<div class="text-[9px] text-teal-600 mt-0.5 whitespace-nowrap"><i class="fa-solid fa-link"></i> จากรายงานแผนกย้อม</div>' : ''}</td>
                     <td class="px-2 py-1.5">${t(orderIndex, itemIndex, 'location', item.location, 'w-16')}</td>
                     <td class="px-2 py-1.5 font-semibold ${moSoTextColorClass(order)} whitespace-nowrap">${escapeHtml(order.moSo)}</td>
                     <td class="px-2 py-1.5 text-right">${n(orderIndex, itemIndex, 'no', item.no, 'w-10')}</td>
@@ -25975,7 +26039,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function removeExtraDyeingLogItem(orderIndex, itemIndex) {
             const order = productionOrders[orderIndex];
             if (!order || !order.dyeing || !Array.isArray(order.dyeing.extraDyeingLog)) return;
-            order.dyeing.extraDyeingLog.splice(itemIndex, 1);
+            const gone = order.dyeing.extraDyeingLog.splice(itemIndex, 1)[0];
+            if (gone && gone.dyeSourceKey) (order.dyeing.dyeOrderLog || []).forEach(it => { if (it && it.extraSyncId === gone.dyeSourceKey) it.extraSyncSkip = true; });   // ลบเอง = ไม่สร้างกลับ
             persistOrderChange(order);
             renderKpiExtraDyeingLog();
         }
@@ -25983,7 +26048,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function updateExtraDyeingLogItemField(orderIndex, itemIndex, field, value) {
             const order = productionOrders[orderIndex];
             if (!order || !order.dyeing || !Array.isArray(order.dyeing.extraDyeingLog) || !order.dyeing.extraDyeingLog[itemIndex]) return;
-            order.dyeing.extraDyeingLog[itemIndex][field] = value;
+            const row = order.dyeing.extraDyeingLog[itemIndex];
+            row[field] = value;
+            if (row.dyeAuto) row.dyeLock = true;   // แผนกวางแผนแก้เอง → ไม่ให้รายงานแผนกย้อมเขียนทับ
             persistOrderChange(order);
         }
 
