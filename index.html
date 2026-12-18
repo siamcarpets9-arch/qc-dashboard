@@ -263,6 +263,19 @@
            สีน้ำเงินเหมือนในภาพ ที่เหลือเว้นว่างให้กรอกด้วยมือ. */
         .mo-page { position: relative; width: 406mm; height: 281mm; overflow: hidden; box-sizing: border-box; font-size: 12px; line-height: 1.15; zoom: 0.955; }   /* -166: ย่อ 4.5% ให้พอดีพื้นที่พิมพ์หลังเว้นขอบซ้าย 25.4mm (420−25.4−5 = 389.6mm ≥ 406×0.955 = 387.7mm) */
         .mo-page + .mo-page { page-break-before: always; }
+        /* 2026-12-18 (-195): หน้าสรุปผลิตจริง ต่อท้ายใบ M/O (A3) / S/O (A4) */
+        .au-page { font-family: 'Prompt', sans-serif; color: #000; box-sizing: border-box; }
+        .au-page .au-title { font-size: 1.6em; font-weight: 800; text-align: center; margin-bottom: 2mm; border-bottom: 2px solid #000; padding-bottom: 1mm; }
+        .au-page .au-grid { display: grid; gap: 3mm; }
+        .au-mo { font-size: 15px; padding: 4mm; } .au-mo .au-grid { grid-template-columns: 1fr 1fr; }
+        .au-so { font-size: 8.8px; } .au-so .au-box { margin-bottom: 1.6mm !important; padding: 1mm 1.6mm !important; } .au-so .au-tbl th, .au-so .au-tbl td { padding: .2mm 1mm !important; } .au-so .au-title { margin-bottom: 1mm !important; } .au-so .au-grid { grid-template-columns: 1fr; }
+        .au-page .au-box { border: 1px solid #000; padding: 1.5mm 2mm; margin-bottom: 2.5mm; break-inside: avoid; }
+        .au-page .au-box h3 { font-size: 1.08em; font-weight: 700; margin: 0 0 1mm; border-bottom: 1px solid #000; padding-bottom: .5mm; }
+        .au-page .au-tbl { width: 100%; border-collapse: collapse; }
+        .au-page .au-tbl th, .au-page .au-tbl td { border: 1px solid #444; padding: .5mm 1.2mm; vertical-align: top; }
+        .au-page .au-tbl th { background: #eee; font-weight: 700; }
+        .au-page .au-r { text-align: right; }
+
         .mo-pageno { text-align: right; font-size: 11px; height: 5mm; }
         .mo-header-row { display: flex; align-items: center; justify-content: center; gap: 5mm; height: 14mm; }
         .mo-header-row img { height: 13mm; }
@@ -3737,6 +3750,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <input type="file" id="importDyeingFileInput" accept=".xlsx,.xls" onchange="handleDyeingExcelFile(this)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-violet-50 file:text-violet-700 file:text-xs file:font-medium hover:file:bg-violet-100 cursor-pointer">
             <div id="importDyeingStatus" class="text-xs text-slate-500 hidden"></div>
             <div id="importDyeingPreview" class="overflow-y-auto flex-grow -mr-1 pr-1 space-y-1.5 hidden"></div>
+            <details class="border border-slate-200 rounded-lg" ontoggle="if (this.open) renderDyeImportHistory()">
+                <summary class="px-3 py-2 text-xs font-semibold text-slate-600 cursor-pointer select-none"><i class="fa-solid fa-clock-rotate-left mr-1 text-rose-500"></i>ประวัติการอัปโหลด — อัปโหลดข้อมูลผิด? ลบชุดนั้นแล้วอัปโหลดใหม่</summary>
+                <div id="importDyeingHistory" class="px-3 pb-3 pt-1 space-y-1.5 max-h-56 overflow-y-auto"></div>
+            </details>
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button id="importDyeingConfirmBtn" onclick="confirmDyeingImport()" class="hidden flex bg-violet-600 hover:bg-violet-700 text-white font-medium px-4 py-2 rounded-xl shadow transition duration-200 text-sm items-center gap-1.5">
                     <i class="fa-solid fa-check"></i> ยืนยันนำเข้า
@@ -4990,7 +5007,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-193';
+        const APP_BUILD = 'QCDashboard-195';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -7373,7 +7390,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
             `;
 
-            return `<div class="so-print-sheet">${page1}${page2}</div>`;
+            return `<div class="so-print-sheet">${page1}${page2}${auShouldAppend(order) ? buildActualUsePrintHTML(order, 'so') : ''}</div>`;
         }
 
         function printSampleOrder(orderIndex) {
@@ -7687,7 +7704,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
             `;
 
-            return `<div class="mo-print-sheet">${page1}${page2}</div>`;
+            return `<div class="mo-print-sheet">${page1}${page2}${auShouldAppend(order) ? buildActualUsePrintHTML(order, 'mo') : ''}</div>`;
         }
 
         // NEW (2026-12-10, -166): "ตัวอักษรในแบบ M/O (ช่องรายละเอียด/Details) ให้ใหญ่กว่านี้" — เริ่มที่ 19px แล้วลดทีละ 0.5px จนข้อความพอดีช่อง
@@ -7703,6 +7720,362 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 });
             } finally { Object.keys(prev).forEach(k => { root.style[k] = prev[k]; }); }
         }
+        // =========================================================================================
+        // NEW (2026-12-18, build 195): สรุปผลิตจริง (Actual Production Summary) — หน้าต่อท้ายใบ M/O, S/O
+        // เมื่อผลิตพรมเสร็จ: ไหมเข้าจอทอ/ใช้จริง/คงเหลือ (→ Surplus), คนทอ + ชั่วโมง, คนทากาว + ชั่วโมง,
+        // พื้นที่รวม, กาวที่ใช้, ผ้าตาข่าย, ผ้าใบ (+เย็บต่อ), ขนาดทากาว, พับ/ปล่อยขอบ, ผล QC.
+        // ดึงอัตโนมัติจาก weaving.dailyLog / finishing.efficiencyLog+glueUsageLog / computeCanvasForOrder / qcData
+        // ช่องที่กรอกเอง (order.actualUse) จะทับค่าอัตโนมัติ — เก็บใน order JSON (ไม่ต้องแก้ Apps Script).
+        // =========================================================================================
+        function auDefaults() {
+            return { done: false, weaveStaff: { count: '', hours: '', names: '' }, glueStaff: { count: '', hours: '', names: '' },
+                yarnOver: {}, glues: [], mesh: [], canvas: [], canvasSpliced: false, glueSize: { w: '', l: '', area: '' },
+                edge: '', surplusSent: null, note: '' };
+        }
+        function normalizeActualUse(raw) {
+            const d = auDefaults();
+            if (!raw || typeof raw !== 'object') return d;
+            const arr = (x) => Array.isArray(x) ? x.filter(r => r && typeof r === 'object').map(r => Object.assign({}, r)) : [];
+            const obj = (x, base) => Object.assign({}, base, (x && typeof x === 'object') ? x : {});
+            return {
+                done: raw.done === true || raw.done === 'true',
+                weaveStaff: obj(raw.weaveStaff, d.weaveStaff), glueStaff: obj(raw.glueStaff, d.glueStaff),
+                yarnOver: obj(raw.yarnOver, {}), glues: arr(raw.glues), mesh: arr(raw.mesh), canvas: arr(raw.canvas),
+                canvasSpliced: raw.canvasSpliced === true || raw.canvasSpliced === 'true',
+                glueSize: obj(raw.glueSize, d.glueSize),
+                edge: (raw.edge === 'binding' || raw.edge === 'wallToWall') ? raw.edge : '',
+                surplusSent: raw.surplusSent && typeof raw.surplusSent === 'object' ? raw.surplusSent : null,
+                note: String(raw.note || '')
+            };
+        }
+        function auGet(order) {
+            if (!order.actualUse || typeof order.actualUse !== 'object' || !order.actualUse.weaveStaff) order.actualUse = normalizeActualUse(order.actualUse);
+            return order.actualUse;
+        }
+        function auNum(v) { const n = parseFloat(String(v === undefined || v === null ? '' : v).replace(/,/g, '')); return isNaN(n) ? null : n; }
+        function auBlank(v) { return v === undefined || v === null || String(v).trim() === ''; }
+        function auF(n, d) { if (n === null || n === undefined || n === '' || isNaN(Number(n))) return ''; return Number(n).toLocaleString(undefined, { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
+
+        function auYarnRows(order) {
+            const au = auGet(order);
+            const wlog = (order.weaving && Array.isArray(order.weaving.dailyLog)) ? order.weaving.dailyLog : [];
+            const map = new Map();
+            wlog.forEach(l => (Array.isArray(l.yarnColors) ? l.yarnColors : []).forEach(y => {
+                const code = String((y && y.colorCode) || '').trim(); if (!code) return;
+                const c = map.get(code) || { code, inKg: 0, remKg: 0, auto: true };
+                c.inKg += Number(y.qtyInKg) || 0; c.remKg += Number(y.remainingKg) || 0; map.set(code, c);
+            }));
+            Object.keys(au.yarnOver || {}).forEach(code => { if (!map.has(code)) map.set(code, { code, inKg: 0, remKg: 0, auto: false }); });
+            return Array.from(map.values()).map(c => {
+                const o = (au.yarnOver || {})[c.code] || {};
+                const inKg = !auBlank(o.inKg) && auNum(o.inKg) !== null ? auNum(o.inKg) : c.inKg;
+                const remKg = !auBlank(o.remKg) && auNum(o.remKg) !== null ? auNum(o.remKg) : c.remKg;
+                const usedKg = !auBlank(o.usedKg) && auNum(o.usedKg) !== null ? auNum(o.usedKg) : Math.round((inKg - remKg) * 100) / 100;
+                return { code: c.code, inKg, usedKg, remKg, auto: c.auto, over: !!(o.inKg !== undefined || o.remKg !== undefined || o.usedKg !== undefined) };
+            }).sort((a, b) => a.code.localeCompare(b.code));
+        }
+        function auStaffBlock(names, staffHours, clockHours, ov, fallbackCount) {
+            const uniq = Array.from(new Set(names.map(n => String(n).trim()).filter(Boolean)));
+            const ovNames = String(ov.names || '').split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
+            const finalNames = ovNames.length ? ovNames : uniq;
+            let count = auNum(ov.count); if (count === null || ov.count === '') count = finalNames.length || fallbackCount || 0;
+            let hours = auNum(ov.hours); if (hours === null || ov.hours === '') hours = Math.round(staffHours * 100) / 100;
+            const perPerson = count > 0 ? Math.round(hours / count * 100) / 100 : 0;
+            return { names: finalNames, count, hours, perPerson, clockHours: Math.round(clockHours * 100) / 100,
+                autoCount: uniq.length, autoHours: Math.round(staffHours * 100) / 100 };
+        }
+        function auCompute(order) {
+            const au = auGet(order);
+            const wlog = (order.weaving && Array.isArray(order.weaving.dailyLog)) ? order.weaving.dailyLog : [];
+            const wNames = [], wStaffMax = wlog.reduce((m, l) => Math.max(m, Number(l.regular && l.regular.staffCount) || 0), 0);
+            let wHours = 0, wClock = 0, wArea = 0;
+            wlog.forEach(l => { (l.employees || []).forEach(n => wNames.push(n)); wHours += Number(l.hours) || 0; wClock += (Number(l.regular && l.regular.hours) || 0) + (Number(l.ot && l.ot.hours) || 0); wArea += Number(l.sqm) || 0; });
+            const weave = auStaffBlock(wNames, wHours, wClock, au.weaveStaff, wStaffMax);
+            weave.areaDone = Math.round(wArea * 100) / 100;
+            const fin = order.finishing || {};
+            const flog = Array.isArray(fin.efficiencyLog) ? fin.efficiencyLog : [];
+            const fNames = []; let fHours = 0, fClock = 0, fArea = 0;
+            flog.forEach(it => { (Array.isArray(it.employees) ? it.employees : []).forEach(n => fNames.push(n));
+                fHours += Number(it.staffHours) || ((Array.isArray(it.employees) ? it.employees.length : 0) * (Number(it.hours) || 0));
+                fClock += Number(it.hours) || 0; fArea += Number(it.areaSqm) || 0; });
+            const glue = auStaffBlock(fNames, fHours, fClock, au.glueStaff, 0);
+            glue.areaDone = Math.round(fArea * 100) / 100;
+            // กาว: กรอกเอง > ดึงจาก glueUsageLog
+            const types = (productionSettings.finishing && productionSettings.finishing.glueTypes) || [];
+            const gl = Array.isArray(fin.glueUsageLog) ? fin.glueUsageLog : [];
+            const autoGlues = types.map(t => ({ name: t.label || t.key, kg: Math.round(gl.reduce((s, it) => s + (Number(it[t.key]) || 0), 0) * 100) / 100 })).filter(g => g.kg > 0);
+            const glueStdKg = Math.round(gl.reduce((s, it) => s + (Number(it.standardKg) || 0), 0) * 100) / 100;
+            const glues = au.glues.length ? au.glues.map(g => ({ name: g.name || '', kg: auNum(g.kg) || 0 })) : autoGlues;
+            const glueKgTotal = Math.round(glues.reduce((s, g) => s + (Number(g.kg) || 0), 0) * 100) / 100;
+            // ผ้าตาข่าย / ผ้าใบ
+            const rowArea = (r) => { const w = auNum(r.width), l = auNum(r.length), q = auNum(r.qty); return (w && l) ? Math.round(w * l * (q && q > 0 ? q : 1) * 100) / 100 : 0; };
+            const mesh = au.mesh.map(r => Object.assign({}, r, { area: rowArea(r) }));
+            let canvasAuto = false, canvas;
+            if (au.canvas.length) canvas = au.canvas.map(r => Object.assign({}, r, { area: rowArea(r) }));
+            else {
+                canvasAuto = true; canvas = [];
+                try { const cc = computeCanvasForOrder(order); (cc.byRoll || []).forEach(b => { const len = Math.round((Number(b.length) || 0) * 100) / 100; canvas.push({ width: b.roll || '', length: len, qty: 1, area: Math.round((Number(b.area) || 0) * 100) / 100 }); }); } catch (e) {}
+            }
+            const meshTotal = Math.round(mesh.reduce((s, r) => s + r.area, 0) * 100) / 100;
+            const canvasTotal = Math.round(canvas.reduce((s, r) => s + r.area, 0) * 100) / 100;
+            // ขนาดทากาว
+            const gw = auNum(au.glueSize.w), gL = auNum(au.glueSize.l);
+            let glueArea = auNum(au.glueSize.area); if (glueArea === null) glueArea = (gw && gL) ? Math.round(gw * gL * 100) / 100 : null;
+            // ขอบ
+            const spc = order.specs || {};
+            const edgeAuto = (spc.edge && spc.edge.binding) ? 'binding' : ((spc.edge && spc.edge.wallToWall) ? 'wallToWall' : '');
+            const edge = au.edge || edgeAuto;
+            const totalSqm = Number(order.totalSqm) || 0;
+            const qc = (Array.isArray(qcData) ? qcData : []).filter(it => (it.moSo || '').trim() === (order.moSo || '').trim())
+                .sort((a, b) => (a.date < b.date ? -1 : (a.date > b.date ? 1 : 0)));
+            const yarn = auYarnRows(order);
+            const yTot = yarn.reduce((t, r) => ({ inKg: t.inKg + r.inKg, usedKg: t.usedKg + r.usedKg, remKg: t.remKg + r.remKg }), { inKg: 0, usedKg: 0, remKg: 0 });
+            ['inKg', 'usedKg', 'remKg'].forEach(k => { yTot[k] = Math.round(yTot[k] * 100) / 100; });
+            return { au, yarn, yTot, weave, glue, glues, glueKgTotal, glueStdKg, mesh, meshTotal, canvas, canvasAuto, canvasTotal,
+                glueW: gw, glueL: gL, glueArea, edge, edgeAuto, totalSqm: totalSqm || fArea || wArea, qc };
+        }
+        function auEdgeLabel(e) { return e === 'binding' ? 'พับขอบ' : (e === 'wallToWall' ? 'ปล่อยขอบ' : ''); }
+
+        // ---------- หน้าพิมพ์ (ต่อท้าย M/O A3 / S/O A4 หรือพิมพ์เดี่ยว) ----------
+        function buildActualUsePrintHTML(order, kind) {
+            const d = auCompute(order);
+            const e = (s) => escapeHtml(String(s === undefined || s === null ? '' : s));
+            const ck = (on) => `<span style="display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;vertical-align:-0.5mm;margin:0 1mm 0 0;text-align:center;line-height:3mm;font-size:0.9em;">${on ? '✓' : ''}</span>`;
+            const yarnRows = d.yarn.map((r, i) => `<tr><td>${i + 1}</td><td>${e(r.code)}</td><td class="au-r">${auF(r.inKg)}</td><td class="au-r">${auF(r.usedKg)}</td><td class="au-r">${auF(r.remKg)}</td></tr>`).join('')
+                || `<tr><td colspan="5" style="text-align:center;color:#666;">ยังไม่มีข้อมูลไหมในบันทึกการทอ — กรอกในหน้ารายละเอียดออเดอร์</td></tr>`;
+            const glueRows = d.glues.map(g => `<tr><td>${e(g.name)}</td><td class="au-r">${auF(g.kg)}</td></tr>`).join('') || `<tr><td colspan="2" style="text-align:center;color:#666;">-</td></tr>`;
+            const dimRows = (rows) => rows.map(r => `<tr><td class="au-r">${auF(r.width)}</td><td class="au-r">${auF(r.length)}</td><td class="au-r">${r.qty ? auF(r.qty, 0) : '1'}</td><td class="au-r">${auF(r.area)}</td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:#666;">-</td></tr>`;
+            const qcRows = d.qc.map(it => `<tr><td style="white-space:nowrap;">${e(it.date)}</td><td>${e(it.department)}</td><td>${e(buildQcSummaryText(it))}</td><td style="text-align:center;font-weight:700;">${e(it.status)}</td><td>${e(it.inspector)}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:#666;">ยังไม่มีผลตรวจ QC</td></tr>`;
+            const staffLine = (s) => `<div>จำนวนคน <b>${s.count || '-'}</b> คน · เวลารวม <b>${auF(s.hours)}</b> ชม.(คน) · เฉลี่ยคนละ <b>${auF(s.perPerson)}</b> ชม.</div>${s.names.length ? `<div style="margin-top:.6mm;">รายชื่อ: ${s.names.map(e).join(', ')}</div>` : ''}`;
+            const cls = kind === 'mo' ? 'mo-page au-page au-mo' : 'so-page au-page au-so';
+            return `
+                <div class="${cls}">
+                    <div class="au-title">สรุปการผลิตจริง / Actual Production Summary</div>
+                    <table class="au-tbl" style="margin-bottom:2mm;"><tr>
+                        <td><b>M/O, S/O:</b> ${e(order.moSo)}</td><td><b>ลูกค้า:</b> ${e(order.customerName || order.customer || '')}</td>
+                        <td><b>คุณภาพ:</b> ${e(order.quality)}</td><td><b>พื้นที่รวม:</b> ${auF(d.totalSqm)} ตร.ม.</td>
+                        <td><b>ขอบพรม:</b> ${ck(d.edge === 'binding')}พับขอบ ${ck(d.edge === 'wallToWall')}ปล่อยขอบ</td>
+                    </tr></table>
+                    <div class="au-grid">
+                        <div>
+                            <div class="au-box"><h3>1) ไหมเข้าจอทอ / ใช้จริง / คงเหลือ (กก.)</h3>
+                                <table class="au-tbl"><thead><tr><th style="width:8mm;">#</th><th>Code สี</th><th>ไหมเข้าจอ</th><th>ใช้จริง</th><th>คงเหลือ</th></tr></thead>
+                                <tbody>${yarnRows}</tbody>
+                                <tfoot><tr><th colspan="2" class="au-r">รวม</th><th class="au-r">${auF(d.yTot.inKg)}</th><th class="au-r">${auF(d.yTot.usedKg)}</th><th class="au-r">${auF(d.yTot.remKg)}</th></tr></tfoot></table>
+                                <div style="margin-top:.8mm;">ไหมคงเหลือ → ไหม Surplus: ${d.au.surplusSent ? `ส่งแล้ว ${auF(d.au.surplusSent.kg)} กก. (${e(d.au.surplusSent.at)})` : (d.yTot.remKg > 0 ? 'ยังไม่ได้ส่งเข้าไหม Surplus' : '-')}</div>
+                            </div>
+                            <div class="au-box"><h3>2) คนทอ (แผนกทอ)</h3>${staffLine(d.weave)}
+                                <div style="margin-top:.6mm;">พื้นที่ทอรวม ${auF(d.weave.areaDone)} ตร.ม.${d.weave.clockHours ? ` · เวลาเดินเครื่องรวม ${auF(d.weave.clockHours)} ชม.` : ''}</div></div>
+                            <div class="au-box"><h3>3) คนทากาว / ตกแต่ง</h3>${staffLine(d.glue)}
+                                <div style="margin-top:.6mm;">พื้นที่ทากาว/ตกแต่งรวม ${auF(d.glue.areaDone || d.totalSqm)} ตร.ม.${d.glue.clockHours ? ` · เวลานาฬิกา ${auF(d.glue.clockHours)} ชม.` : ''}</div></div>
+                            <div class="au-box"><h3>4) กาวที่ใช้</h3>
+                                <table class="au-tbl"><thead><tr><th>ชนิดกาว</th><th style="width:28mm;">กก.</th></tr></thead><tbody>${glueRows}</tbody>
+                                <tfoot><tr><th class="au-r">รวม</th><th class="au-r">${auF(d.glueKgTotal)}</th></tr></tfoot></table>
+                                ${d.glueStdKg > 0 ? `<div style="margin-top:.6mm;">กาวตามมาตรฐาน ${auF(d.glueStdKg)} กก.</div>` : ''}
+                                <div style="margin-top:.6mm;">ขนาดทากาว: ${d.glueW && d.glueL ? `${auF(d.glueW)} × ${auF(d.glueL)} ม.` : '…………'} = <b>${d.glueArea !== null ? auF(d.glueArea) : '………'}</b> ตร.ม.</div></div>
+                        </div>
+                        <div>
+                            <div class="au-box"><h3>5) ผ้าตาข่าย (Scrim)</h3>
+                                <table class="au-tbl"><thead><tr><th>กว้าง (ม.)</th><th>ยาว (ม.)</th><th>จำนวน</th><th>ตร.ม.</th></tr></thead><tbody>${dimRows(d.mesh)}</tbody>
+                                <tfoot><tr><th colspan="3" class="au-r">รวม</th><th class="au-r">${auF(d.meshTotal)}</th></tr></tfoot></table></div>
+                            <div class="au-box"><h3>6) ผ้าใบ (Canvas) ${ck(d.au.canvasSpliced)}เย็บต่อกัน</h3>
+                                <table class="au-tbl"><thead><tr><th>หน้า (ม.)</th><th>ยาว (ม.)</th><th>จำนวน</th><th>ตร.ม.</th></tr></thead><tbody>${dimRows(d.canvas)}</tbody>
+                                <tfoot><tr><th colspan="3" class="au-r">พื้นที่ผ้าใบทั้งหมด</th><th class="au-r">${auF(d.canvasTotal)}</th></tr></tfoot></table>
+                                ${d.canvasAuto && d.canvas.length ? '<div style="margin-top:.6mm;color:#555;">(คำนวณจากขนาดชิ้นงาน)</div>' : ''}</div>
+                            <div class="au-box"><h3>7) ผลตรวจ QC ของ M/O นี้</h3>
+                                <table class="au-tbl"><thead><tr><th style="width:20mm;">วันที่</th><th style="width:24mm;">แผนก</th><th>สรุปผลตรวจ</th><th style="width:16mm;">ผล</th><th style="width:22mm;">ผู้ตรวจ</th></tr></thead><tbody>${qcRows}</tbody></table></div>
+                            ${d.au.note ? `<div class="au-box"><h3>หมายเหตุ</h3><div style="white-space:pre-wrap;">${e(d.au.note)}</div></div>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-around;margin-top:${kind === 'mo' ? 8 : 3}mm;text-align:center;">
+                        <div>……………………………<br>ผู้สรุป (แผนกวางแผน)</div><div>……………………………<br>หัวหน้าแผนกผลิต</div><div>……………………………<br>ผู้อนุมัติ</div>
+                    </div>
+                    <div style="text-align:right;font-size:0.8em;color:#666;margin-top:2mm;">พิมพ์เมื่อ ${new Date().toLocaleString('th-TH')}</div>
+                </div>`;
+        }
+        function auShouldAppend(order) { return !!(order && order.actualUse && order.actualUse.done); }
+        function printActualUse(orderIndex) {
+            const order = productionOrders[orderIndex];
+            if (!order) return;
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = `<div class="so-print-sheet">${buildActualUsePrintHTML(order, 'so')}</div>`;
+            document.body.classList.add('print-single-mode');
+            showToast('กำลังเปิดหน้าต่างพิมพ์สรุปผลิตจริง (A4)... เลือก "Save as PDF" เพื่อบันทึกเป็นไฟล์ PDF', 'fa-print', 'text-sky-400');
+            setTimeout(() => window.print(), 150);
+        }
+
+        // ---------- ฟอร์มในหน้ารายละเอียดออเดอร์ ----------
+        function renderActualUseSection(order, orderIndex) {
+            const d = auCompute(order), au = d.au, e = escapeHtml;
+            const oi = orderIndex;
+            const inp = (val, onch, ph, w, extra) => `<input type="text" value="${e(val === null || val === undefined ? '' : String(val))}" placeholder="${e(ph || '')}" onchange="${onch}" class="border border-slate-200 rounded px-1.5 py-1 text-xs ${w || 'w-20'} ${extra || ''}">`;
+            const th = (t, c) => `<th class="px-2 py-1 text-[10px] font-semibold text-slate-500 ${c || 'text-right'}">${t}</th>`;
+            const yarnRows = d.yarn.map(r => `
+                <tr class="border-t border-slate-100">
+                    <td class="px-2 py-1 text-xs font-semibold text-slate-700">${e(r.code)}${r.auto ? '' : ' <span class="text-[9px] text-amber-600">(เพิ่มเอง)</span>'}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.inKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','inKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.usedKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','usedKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.remKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','remKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-center">${(r.over || !r.auto) ? `<button onclick="auYarnReset(${oi},'${e(r.code).replace(/'/g, "\\'")}')" class="text-[10px] text-slate-400 hover:text-rose-500" title="${r.auto ? 'ล้างค่าที่กรอกเอง กลับไปใช้ค่าอัตโนมัติ' : 'ลบแถว'}"><i class="fa-solid fa-rotate-left"></i></button>` : ''}</td>
+                </tr>`).join('') || `<tr><td colspan="5" class="px-2 py-3 text-center text-[11px] text-slate-400">ยังไม่มีข้อมูลไหมจากบันทึกการทอ — กด "+ เพิ่มสี" เพื่อกรอกเอง</td></tr>`;
+            const staffBlock = (title, key, s, auto) => `
+                <div class="border border-slate-200 rounded-xl p-3 bg-white">
+                    <div class="text-xs font-bold text-slate-700 mb-1.5">${title}</div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                        จำนวนคน ${inp(au[key].count, `auSet(${oi},'${key}.count',this.value)`, 'ระบบ: ' + auto.autoCount, 'w-16 text-right')}
+                        เวลารวม (ชม.-คน) ${inp(au[key].hours, `auSet(${oi},'${key}.hours',this.value)`, 'ระบบ: ' + auF(auto.autoHours), 'w-20 text-right')}
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">คนละ ${auF(s.perPerson)} ชม.</span>
+                    </div>
+                    <div class="mt-1.5 text-[11px] text-slate-500">รายชื่อ: ${s.names.length ? e(s.names.join(', ')) : '-'}</div>
+                    <input type="text" value="${e(au[key].names || '')}" placeholder="พิมพ์รายชื่อเอง (คั่นด้วย ,) — เว้นว่าง = ใช้จากระบบ" onchange="auSet(${oi},'${key}.names',this.value)" class="mt-1 w-full border border-slate-200 rounded px-1.5 py-1 text-[11px]">
+                </div>`;
+            const dimTable = (list, rows, title, extraHead) => `
+                <div class="border border-slate-200 rounded-xl p-3 bg-white">
+                    <div class="flex items-center justify-between mb-1.5"><div class="text-xs font-bold text-slate-700">${title}</div>${extraHead || ''}</div>
+                    <table class="w-full"><thead><tr>${th('กว้าง/หน้า (ม.)')}${th('ยาว (ม.)')}${th('จำนวน')}${th('ตร.ม.')}<th></th></tr></thead><tbody>
+                    ${rows.map((r, i) => `<tr class="border-t border-slate-100">
+                        <td class="px-1 py-1 text-right">${inp(r.width, `auRowSet(${oi},'${list}',${i},'width',this.value)`, '', 'w-16 text-right')}</td>
+                        <td class="px-1 py-1 text-right">${inp(r.length, `auRowSet(${oi},'${list}',${i},'length',this.value)`, '', 'w-16 text-right')}</td>
+                        <td class="px-1 py-1 text-right">${inp(r.qty, `auRowSet(${oi},'${list}',${i},'qty',this.value)`, '1', 'w-12 text-right')}</td>
+                        <td class="px-2 py-1 text-right text-xs font-semibold text-slate-700">${auF(r.area)}</td>
+                        <td class="px-1 py-1 text-center">${au[list].length ? `<button onclick="auRowDel(${oi},'${list}',${i})" class="text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="px-2 py-2 text-center text-[11px] text-slate-400">ยังไม่มีรายการ</td></tr>`}
+                    </tbody></table>
+                    <button onclick="auRowAdd(${oi},'${list}')" class="mt-1.5 text-[11px] text-indigo-600 hover:underline"><i class="fa-solid fa-plus mr-1"></i>เพิ่มแถว</button>
+                </div>`;
+            const gluesShown = au.glues.length ? au.glues : d.glues;
+            return `
+                <details id="auSection" class="bg-white border border-slate-200 rounded-2xl p-4 mt-3" ${au.done ? 'open' : ''}>
+                    <summary class="cursor-pointer text-sm font-bold text-slate-700"><i class="fa-solid fa-clipboard-check text-emerald-500 mr-1.5"></i>สรุปผลิตจริง (ต่อท้ายใบ M/O, S/O)${au.done ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold">ผลิตเสร็จแล้ว</span>' : ''}</summary>
+                    <div class="mt-3 space-y-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><input type="checkbox" ${au.done ? 'checked' : ''} onchange="auSet(${oi},'done',this.checked)"> ผลิตพรมเสร็จแล้ว — แนบหน้าสรุปผลิตจริงตอนพิมพ์ใบ M/O, S/O</label>
+                            <button onclick="printActualUse(${oi})" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i>พิมพ์สรุปผลิตจริง (A4)</button>
+                        </div>
+                        <p class="text-[10px] text-slate-400">ค่าที่ขึ้นเองมาจากบันทึกการทอ / ตกแต่ง / การคำนวณผ้าใบ / ผล QC — ช่องที่กรอกเองจะทับค่าอัตโนมัติ (ช่อง placeholder แสดงค่าจากระบบ)</p>
+                        <div class="border border-slate-200 rounded-xl p-3 bg-white">
+                            <div class="flex items-center justify-between mb-1.5"><div class="text-xs font-bold text-slate-700">1) ไหมเข้าจอทอ / ใช้จริง / คงเหลือ (กก.)</div>
+                                <button onclick="auYarnAdd(${oi})" class="text-[11px] text-indigo-600 hover:underline"><i class="fa-solid fa-plus mr-1"></i>เพิ่มสี</button></div>
+                            <table class="w-full"><thead><tr>${th('Code สี', 'text-left')}${th('ไหมเข้าจอ')}${th('ใช้จริง')}${th('คงเหลือ')}<th></th></tr></thead><tbody>${yarnRows}</tbody>
+                            <tfoot><tr class="border-t-2 border-slate-200 bg-slate-50"><td class="px-2 py-1 text-xs font-bold text-slate-700">รวม</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.inKg)}</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.usedKg)}</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.remKg)}</td><td></td></tr></tfoot></table>
+                            <div class="mt-2 flex flex-wrap items-center gap-2">
+                                <button onclick="auSendSurplus(${oi})" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold"><i class="fa-solid fa-box-archive mr-1"></i>ส่งยอดเหลือเข้าไหม Surplus</button>
+                                <span class="text-[10px] text-slate-400">${au.surplusSent ? `ส่งล่าสุด ${auF(au.surplusSent.kg)} กก. (${e(au.surplusSent.at)}) · ` : ''}ระบบจะเพิ่มเฉพาะส่วนต่างที่ยังไม่อยู่ในสมุด Surplus ของ M/O + สีนั้น (บันทึกการทอที่ส่งเข้าไปแล้วจะไม่ซ้ำ)</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${staffBlock('2) คนทอ', 'weaveStaff', d.weave, d.weave)}
+                            ${staffBlock('3) คนทากาว / ตกแต่ง', 'glueStaff', d.glue, d.glue)}
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-3 bg-white">
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                                <div class="text-xs font-bold text-slate-700">พื้นที่รวม ${auF(d.totalSqm)} ตร.ม.</div>
+                                <div>ขอบพรม:
+                                    <select onchange="auSet(${oi},'edge',this.value)" class="border border-slate-200 rounded px-1.5 py-1 text-xs">
+                                        <option value="" ${!au.edge ? 'selected' : ''}>ตามสเปก${d.edgeAuto ? ' (' + auEdgeLabel(d.edgeAuto) + ')' : ''}</option>
+                                        <option value="binding" ${au.edge === 'binding' ? 'selected' : ''}>พับขอบ</option>
+                                        <option value="wallToWall" ${au.edge === 'wallToWall' ? 'selected' : ''}>ปล่อยขอบ</option>
+                                    </select></div>
+                                <div>ขนาดทากาว ${inp(au.glueSize.w, `auSet(${oi},'glueSize.w',this.value)`, 'กว้าง', 'w-16 text-right')} × ${inp(au.glueSize.l, `auSet(${oi},'glueSize.l',this.value)`, 'ยาว', 'w-16 text-right')} ม. = ${inp(au.glueSize.area, `auSet(${oi},'glueSize.area',this.value)`, d.glueArea !== null ? auF(d.glueArea) : 'ตร.ม.', 'w-20 text-right')} ตร.ม.</div>
+                            </div>
+                            <div class="mt-2 text-xs font-bold text-slate-700">4) กาวที่ใช้ ${au.glues.length ? '' : '<span class="text-[10px] font-normal text-slate-400">(ดึงจากบันทึกกาวของแผนกตกแต่ง — แก้ไขได้ด้านล่าง)</span>'}</div>
+                            <table class="w-full mt-1"><tbody>
+                                ${gluesShown.map((g, i) => `<tr><td class="px-1 py-1">${inp(g.name, `auGlueSet(${oi},${i},'name',this.value)`, 'ชนิดกาว', 'w-44')}</td><td class="px-1 py-1">${inp(g.kg, `auGlueSet(${oi},${i},'kg',this.value)`, 'กก.', 'w-20 text-right')} กก.</td><td class="px-1 py-1">${au.glues.length ? `<button onclick="auRowDel(${oi},'glues',${i})" class="text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}</td></tr>`).join('') || '<tr><td class="text-[11px] text-slate-400 px-1 py-1">ยังไม่มีข้อมูลกาว</td></tr>'}
+                            </tbody></table>
+                            <div class="flex items-center gap-3 mt-1"><button onclick="auGlueAdd(${oi})" class="text-[11px] text-indigo-600 hover:underline"><i class="fa-solid fa-plus mr-1"></i>เพิ่มชนิดกาว</button><span class="text-[11px] text-slate-500">รวม ${auF(d.glueKgTotal)} กก.</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${dimTable('mesh', d.mesh, '5) ผ้าตาข่าย — ขนาดที่ใช้ → รวม ' + auF(d.meshTotal) + ' ตร.ม.')}
+                            ${dimTable('canvas', d.canvas, '6) ผ้าใบ — หน้า × ยาว → รวม ' + auF(d.canvasTotal) + ' ตร.ม.', `<div class="flex items-center gap-2"><label class="flex items-center gap-1 text-[11px] text-slate-600"><input type="checkbox" ${au.canvasSpliced ? 'checked' : ''} onchange="auSet(${oi},'canvasSpliced',this.checked)"> เย็บต่อกัน</label><button onclick="auCanvasFromCalc(${oi})" class="text-[10px] text-indigo-600 hover:underline" title="ล้างค่าที่กรอกเอง แล้วใช้ค่าคำนวณจากขนาดชิ้นงาน">ใช้ค่าคำนวณ</button></div>`)}
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-3 bg-white">
+                            <div class="text-xs font-bold text-slate-700 mb-1.5">7) ผลตรวจ QC (${d.qc.length} รายการ — จะพิมพ์ลงหน้าสรุปอัตโนมัติ)</div>
+                            ${d.qc.length ? `<ul class="text-[11px] text-slate-600 space-y-0.5">${d.qc.map(it => `<li><span class="text-slate-400">${e(it.date)}</span> · <b>${e(it.department)}</b> · ${e(buildQcSummaryText(it))} · <span class="font-semibold ${it.status === 'PASS' ? 'text-emerald-600' : (it.status === 'FAIL' ? 'text-rose-600' : 'text-amber-600')}">${e(it.status)}</span></li>`).join('')}</ul>` : '<div class="text-[11px] text-slate-400">ยังไม่มีผลตรวจ QC</div>'}
+                        </div>
+                        <textarea rows="2" placeholder="หมายเหตุ (จะพิมพ์ลงหน้าสรุปผลิตจริง)" onchange="auSet(${oi},'note',this.value)" class="w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs">${e(au.note)}</textarea>
+                    </div>
+                </details>`;
+        }
+        function auRefresh(orderIndex) {
+            const order = productionOrders[orderIndex]; const el = document.getElementById('auSection');
+            if (!order || !el) return;
+            const wasOpen = el.open;
+            const tmp = document.createElement('div'); tmp.innerHTML = renderActualUseSection(order, orderIndex);
+            const nu = tmp.firstElementChild; if (wasOpen) nu.open = true;
+            el.replaceWith(nu);
+        }
+        function auCommit(orderIndex) {
+            const order = productionOrders[orderIndex]; if (!order) return;
+            persistOrderChange(order); auRefresh(orderIndex);
+        }
+        function auSet(orderIndex, path, value) {
+            const order = productionOrders[orderIndex]; if (!order) return;
+            const au = auGet(order); const parts = path.split('.');
+            if (parts.length === 2) au[parts[0]][parts[1]] = value; else au[parts[0]] = value;
+            auCommit(orderIndex);
+        }
+        function auYarnSet(orderIndex, code, field, value) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (!au.yarnOver[code]) au.yarnOver[code] = {};
+            au.yarnOver[code][field] = String(value).trim(); auCommit(orderIndex);
+        }
+        function auYarnReset(orderIndex, code) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            delete au.yarnOver[code]; auCommit(orderIndex);
+        }
+        function auYarnAdd(orderIndex) {
+            const order = productionOrders[orderIndex]; if (!order) return;
+            const code = (prompt('Code สีที่ต้องการเพิ่ม (ไหมที่ไม่ได้บันทึกในบันทึกการทอ)') || '').trim(); if (!code) return;
+            const au = auGet(order); if (!au.yarnOver[code]) au.yarnOver[code] = { inKg: '0', remKg: '0' }; auCommit(orderIndex);
+        }
+        function auRowAdd(orderIndex, list) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (list === 'canvas' && !au.canvas.length) { au.canvas = auCompute(order).canvas.map(r => ({ width: r.width, length: r.length, qty: r.qty })); }
+            au[list].push({ width: '', length: '', qty: '1' }); auCommit(orderIndex);
+        }
+        function auRowSet(orderIndex, list, idx, field, value) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (list === 'canvas' && !au.canvas.length) { au.canvas = auCompute(order).canvas.map(r => ({ width: r.width, length: r.length, qty: r.qty })); }
+            if (!au[list][idx]) au[list][idx] = {}; au[list][idx][field] = String(value).trim(); auCommit(orderIndex);
+        }
+        function auRowDel(orderIndex, list, idx) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            au[list].splice(idx, 1); auCommit(orderIndex);
+        }
+        function auCanvasFromCalc(orderIndex) {
+            const order = productionOrders[orderIndex]; if (!order) return; auGet(order).canvas = []; auCommit(orderIndex);
+        }
+        function auGlueAdd(orderIndex) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (!au.glues.length) au.glues = auCompute(order).glues.map(g => ({ name: g.name, kg: String(g.kg) }));
+            au.glues.push({ name: '', kg: '' }); auCommit(orderIndex);
+        }
+        function auGlueSet(orderIndex, idx, field, value) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (!au.glues.length) au.glues = auCompute(order).glues.map(g => ({ name: g.name, kg: String(g.kg) }));
+            if (!au.glues[idx]) au.glues[idx] = { name: '', kg: '' }; au.glues[idx][field] = String(value).trim(); auCommit(orderIndex);
+        }
+        // ส่งยอดเหลือเข้าสมุดไหม Surplus — เพิ่มเฉพาะส่วนต่างจากที่มีอยู่แล้วของ M/O + สีนั้น (กันซ้ำกับที่บันทึกการทอส่งไปแล้ว)
+        function auSendSurplus(orderIndex) {
+            const order = productionOrders[orderIndex]; if (!order) return;
+            const d = auCompute(order); let added = 0, cnt = 0, already = 0;
+            d.yarn.forEach(r => {
+                if (!(r.remKg > 0)) return;
+                const exist = surplusYarnLedger.filter(x => String(x.moSo || '').trim() === String(order.moSo || '').trim() && String(x.colorCode || '').trim() === r.code)
+                    .reduce((s, x) => s + (Number(x.weightInKg) || 0), 0);
+                const delta = Math.round((r.remKg - exist) * 100) / 100;
+                if (delta > 0.004) {
+                    surplusYarnLedger.push({ id: 'surplus_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), monthLabel: weavingDateToMonthLabel(new Date().toISOString().slice(0, 10)),
+                        weightInKg: delta, moSo: order.moSo, colorCode: r.code, note: `โอนจากสรุปผลิตจริง ${order.moSo || ''}`, actualUseSource: true });
+                    added += delta; cnt++;
+                } else already += Math.min(r.remKg, exist);
+            });
+            if (cnt === 0) { showToast(d.yTot.remKg > 0 ? 'ยอดเหลือทุกสีอยู่ในสมุดไหม Surplus แล้ว — ไม่มีอะไรต้องเพิ่ม' : 'ไม่มีไหมคงเหลือให้ส่ง', 'fa-circle-info', 'text-sky-400'); return; }
+            saveSurplusLedgerToLocal(); if (typeof renderKpiSurplusLedger === 'function') renderKpiSurplusLedger();
+            const au = auGet(order); au.surplusSent = { kg: Math.round(added * 100) / 100, at: new Date().toLocaleDateString('th-TH') };
+            auCommit(orderIndex);
+            showToast(`ส่งไหมเหลือเข้า Surplus แล้ว ${cnt} สี รวม ${auF(added)} กก.`, 'fa-box-archive', 'text-amber-400');
+        }
+
         function printManufacturingOrderForm(orderIndex) {
             const order = productionOrders[orderIndex];
             if (!order) return;
@@ -8870,9 +9243,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return { order, orderIndex: productionOrders.length - 1 };
         }
 
+        let pendingDyeingFileName = '';
         function handleDyeingExcelFile(input) {
             const file = input.files && input.files[0];
             if (!file) return;
+            pendingDyeingFileName = file.name || '';
             const status = document.getElementById('importDyeingStatus');
             const preview = document.getElementById('importDyeingPreview');
             const confirmBtn = document.getElementById('importDyeingConfirmBtn');
@@ -8961,6 +9336,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // recorded total for a color that happens to keep being dyed into the following month.
         function confirmDyeingImport() {
             if (!pendingDyeingImport) return;
+            // NEW (2026-12-18): ทุกแถวที่นำเข้าติดป้ายชุดอัปโหลด (importBatchId/ไฟล์/เวลา) → ลบทั้งชุดแล้วอัปโหลดใหม่ได้ ดู "ประวัติการอัปโหลด" ในหน้าต่างนำเข้ารายงานย้อม
+            const importBatchId = 'ib_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+            const importBatchAt = new Date().toISOString();
+            const importBatchFile = pendingDyeingFileName || '';
             // NEW (2026-10-08): ใบ Packing Slip ไหมจ้างย้อม → แปลงตามน้ำหนักที่ผู้ใช้ตรวจ/แก้ในพรีวิว แล้วเข้า flow เดียวกัน
             const isOutsourcedImport = !!pendingDyeingImport.siam; // ไหมจ้างย้อมภายนอก → แยกอยู่แท็บ "ไหมจ้างย้อม" ไม่ปนกับ KPI แผนกย้อม
             const byMoSo = pendingDyeingImport.siam ? materializeSiamImport(pendingDyeingImport.siam) : pendingDyeingImport.byMoSo;
@@ -9083,6 +9462,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     }
                     if (idx !== -1) {
                         const row = log[idx];
+                        // แถวที่ยังไม่เคยนำเข้า (คีย์เอง/แผนสร้างไว้) → เก็บค่าเดิมไว้ ลบชุดอัปโหลดแล้วคืนค่าเดิมได้
+                        if (!row.importBatchId && !row._importKey && row._preImport === undefined) {
+                            const pre = {}; ['colorNo', 'colorCode', 'yarnType', 'lotNo', 'hang', 'dyeTubNo', 'isExtra', 'rounds', 'actualTransferKg', 'requisitionKg', 'orderKg', 'orderDate', 'actualDate', 'remark', 'vendor', 'slipNo', 'reqAuto'].forEach(k => { pre[k] = row[k]; });
+                            row._preImport = pre;
+                        } else if (!row.importBatchId && row._importKey && row._preImport === undefined) row.importCreated = true;   // นำเข้าไว้ก่อนมีประวัติ
                         row.colorNo = g.colorNo || row.colorNo || '';
                         row.colorCode = g.colorCode || row.colorCode || '';
                         row.yarnType = g.yarnType || row.yarnType || '';
@@ -9110,6 +9494,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         }
                         if (g.ext) { row.vendor = g.ext.vendor; row.slipNo = g.ext.slipNo; }
                         row._importKey = importKey;
+                        row.importBatchId = importBatchId; row.importFile = importBatchFile; row.importAt = importBatchAt;
                         usedThisRound.add(idx);
                     } else {
                         log.push({
@@ -9120,6 +9505,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             ...(autoReq !== null && !hasRequisitionKg ? { reqAuto: true } : {}),
                             plannedDate: '', actualDate, dueDate: order.dueDate || '',
                             hang: g.hang || '', remark: mergedRemark, _importKey: importKey, rounds: g.rounds,
+                            importBatchId, importFile: importBatchFile, importAt: importBatchAt, importCreated: true,
                             ...(g.ext ? { vendor: g.ext.vendor, slipNo: g.ext.slipNo } : {}),
                             isDamaged: false // no source in the Excel report — stays a manual flag, see toggleDyeOrderLogDamaged()
                         });
@@ -9193,8 +9579,89 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             } else {
                 status.textContent = 'ไม่มี M/O, S/O ที่นำเข้าได้ (ไม่พบในระบบทั้งหมด)';
             }
-            pendingDyeingImport = null;
+            pendingDyeingImport = null; pendingDyeingFileName = '';
             document.getElementById('importDyeingFileInput').value = '';
+            try { renderDyeImportHistory(); } catch (e) { console.error(e); }
+        }
+
+        // =========================================================================================
+        // NEW (2026-12-18): "ถ้ามีการ UPLOAD ข้อมูลผิด ให้สามารถลบและ UPLOAD ใหม่ได้" — ประวัติการอัปโหลดรายงานย้อม/Packing Slip + ลบทั้งชุด
+        //   ลบชุด: แถวที่สร้างจากการอัปโหลดนั้น → ลบ; แถวเดิมที่ถูกอัปโหลดทับ → คืนค่าเดิม; แถวย้อมเพิ่มที่ซิงก์ไปแผนกวางแผน (ไหมสั่งย้อมเพิ่ม) หายตามอัตโนมัติ
+        //   ข้อมูลที่นำเข้าไว้ก่อนมีประวัติ (ไม่มีป้ายชุด) → ลบเป็นรายเดือนได้
+        // =========================================================================================
+        function dyeImportBatches() {
+            const batches = new Map(), legacy = new Map();
+            productionOrders.forEach(o => {
+                (((o || {}).dyeing || {}).dyeOrderLog || []).forEach(it => {
+                    if (!it || typeof it !== 'object') return;
+                    if (it.importBatchId) {
+                        const b = batches.get(it.importBatchId) || { id: it.importBatchId, file: it.importFile || '', at: it.importAt || '', rows: 0, ext: 0, orders: new Set() };
+                        b.rows++; if (isOutsourcedDyeRow(it)) b.ext++; b.orders.add(o.moSo); batches.set(it.importBatchId, b);
+                    } else if (it._importKey) {
+                        const m = String(it._importKey).split('|')[2] || '?';
+                        const b = legacy.get(m) || { month: m, rows: 0, orders: new Set() };
+                        b.rows++; b.orders.add(o.moSo); legacy.set(m, b);
+                    }
+                });
+            });
+            return { batches: Array.from(batches.values()).sort((a, b) => String(b.at).localeCompare(String(a.at))), legacy: Array.from(legacy.values()).sort((a, b) => String(b.month).localeCompare(String(a.month))) };
+        }
+        function renderDyeImportHistory() {
+            const el = document.getElementById('importDyeingHistory'); if (!el) return;
+            const { batches, legacy } = dyeImportBatches();
+            if (!batches.length && !legacy.length) { el.innerHTML = '<p class="text-[11px] text-slate-400">ยังไม่มีข้อมูลที่อัปโหลดไว้</p>'; return; }
+            const fmt = iso => { try { return new Date(iso).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return iso || ''; } };
+            const moTxt = set => { const a = Array.from(set); return a.slice(0, 6).join(', ') + (a.length > 6 ? ` +${a.length - 6}` : ''); };
+            el.innerHTML = batches.map(b => `<div class="flex items-center justify-between gap-2 text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                    <div class="min-w-0"><div class="font-semibold text-slate-700 truncate"><i class="fa-solid fa-file-excel text-violet-500 mr-1"></i>${escapeHtml(b.file || '(ไม่ทราบชื่อไฟล์)')}${b.ext ? ' <span class="text-sky-600">(ไหมจ้างย้อม)</span>' : ''}</div>
+                    <div class="text-slate-500">${escapeHtml(fmt(b.at))} · ${b.rows} แถว · ${b.orders.size} M/O, S/O <span class="text-slate-400">(${escapeHtml(moTxt(b.orders))})</span></div></div>
+                    <button type="button" onclick="deleteDyeImportBatch('${b.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold border border-rose-200"><i class="fa-solid fa-trash-can mr-1"></i>ลบชุดนี้</button></div>`).join('')
+                + legacy.map(b => `<div class="flex items-center justify-between gap-2 text-[11px] bg-amber-50/60 border border-amber-200 rounded-lg px-3 py-2">
+                    <div class="min-w-0"><div class="font-semibold text-slate-700">นำเข้าไว้ก่อนมีประวัติ — เดือน ${escapeHtml(b.month)}</div>
+                    <div class="text-slate-500">${b.rows} แถว · ${b.orders.size} M/O, S/O <span class="text-slate-400">(${escapeHtml(moTxt(b.orders))})</span></div></div>
+                    <button type="button" onclick="deleteDyeImportLegacyMonth('${escapeHtml(b.month)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold border border-rose-200"><i class="fa-solid fa-trash-can mr-1"></i>ลบทั้งเดือน</button></div>`).join('');
+        }
+        function dyeImportAfterDelete(removed, restored, orderCount, what) {
+            try { renderProductionBoard(); renderProductionTimeline(); renderProductionOverview(); } catch (e) { console.error(e); }
+            try { if (document.getElementById('dyeingKpiSplitContainer')) renderDyeOrderLogTable(); } catch (e) { console.error(e); }
+            try { renderDyeImportHistory(); } catch (e) { console.error(e); }
+            try { if (typeof renderKpiExtraDyeingLog === 'function') renderKpiExtraDyeingLog(); } catch (e) { console.error(e); }
+            try { if (typeof renderKpiYarnSummary === 'function' && document.getElementById('kpiYsSplitContainer')) renderKpiYarnSummary(); } catch (e) { console.error(e); }
+            showToast(`ลบ${what}แล้ว: ลบ ${removed} แถว${restored ? ` · คืนค่าเดิม ${restored} แถว` : ''} (${orderCount} M/O, S/O) — เลือกไฟล์ใหม่เพื่ออัปโหลดได้เลย`, 'fa-trash-can', 'text-emerald-400');
+        }
+        function deleteDyeImportBatch(batchId) {
+            const info = dyeImportBatches().batches.find(b => b.id === batchId); if (!info) { showToast('ไม่พบชุดอัปโหลดนี้แล้ว', 'fa-circle-info', 'text-amber-400'); return; }
+            if (!window.confirm(`ลบข้อมูลที่อัปโหลดจากไฟล์ "${info.file || 'ไม่ทราบชื่อ'}" (${info.rows} แถว, ${info.orders.size} M/O, S/O)?\n\n- แถวที่สร้างจากไฟล์นี้จะถูกลบ (รวมที่แก้เองทีหลัง)\n- แถวเดิมที่ไฟล์นี้อัปโหลดทับ จะคืนค่าเดิม\n- ย้อมเพิ่มที่ส่งไปแผนกวางแผนจากแถวเหล่านี้จะหายตามไป\n\nลบแล้วอัปโหลดใหม่ได้ทันที`)) return;
+            let removed = 0, restored = 0; const touched = new Set();
+            productionOrders.forEach(o => {
+                const d = o && o.dyeing; if (!d || !Array.isArray(d.dyeOrderLog)) return;
+                const keep = [];
+                d.dyeOrderLog.forEach(it => {
+                    if (!it || it.importBatchId !== batchId) { keep.push(it); return; }
+                    touched.add(o);
+                    if (it._preImport && !it.importCreated) {
+                        Object.keys(it._preImport).forEach(k => { if (it._preImport[k] === undefined) delete it[k]; else it[k] = it._preImport[k]; });
+                        ['_preImport', '_importKey', 'importBatchId', 'importFile', 'importAt', 'importCreated', 'extraSyncId', 'extraSyncSkip'].forEach(k => delete it[k]);
+                        keep.push(it); restored++;
+                    } else removed++;
+                });
+                d.dyeOrderLog = keep;
+            });
+            touched.forEach(o => persistOrderChange(o));
+            dyeImportAfterDelete(removed, restored, touched.size, 'ชุดอัปโหลด');
+        }
+        function deleteDyeImportLegacyMonth(month) {
+            const info = dyeImportBatches().legacy.find(b => b.month === month); if (!info) return;
+            if (!window.confirm(`ลบข้อมูลรายงานย้อมที่นำเข้าไว้ก่อนมีประวัติ เดือน ${month} (${info.rows} แถว, ${info.orders.size} M/O, S/O)?\n\nแถวเหล่านี้จะถูกลบ (รวมที่แก้เองทีหลัง) แล้วอัปโหลดใหม่ได้ทันที`)) return;
+            let removed = 0; const touched = new Set();
+            productionOrders.forEach(o => {
+                const d = o && o.dyeing; if (!d || !Array.isArray(d.dyeOrderLog)) return;
+                const before = d.dyeOrderLog.length;
+                d.dyeOrderLog = d.dyeOrderLog.filter(it => !(it && !it.importBatchId && it._importKey && (String(it._importKey).split('|')[2] || '?') === month));
+                if (d.dyeOrderLog.length !== before) { removed += before - d.dyeOrderLog.length; touched.add(o); }
+            });
+            touched.forEach(o => persistOrderChange(o));
+            dyeImportAfterDelete(removed, 0, touched.size, `ข้อมูลเดือน ${month}`);
         }
 
         // NEW (2026-09-16): ใบสั่งจ้างทอ (weaving subcontract order) — printed only for จ้างทอภายนอก
@@ -10769,6 +11236,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 antiSlip: raw.antiSlip === true || raw.antiSlip === 'true' || raw.antiSlip === 1 || raw.antiSlip === '1',
                 tuftBind: raw.tuftBind || '',
                 designNotes: normalizeDesignNotes(raw.designNotes),   // 2026-11-16: กล่องข้อความบนรูปแบบดีไซน์ [{id,text,x,y,w,size,bold}] (x,y,w = % ของรูป; size = % ของความกว้างรูป)
+                actualUse: normalizeActualUse(raw.actualUse),   // 2026-12-18 (-195): สรุปผลิตจริง ต่อท้ายใบ M/O, S/O
                 weaveDirection: (raw.weaveDirection === 'length' || raw.weaveDirection === 'width') ? raw.weaveDirection : '',   // 2026-11-16: ทิศทางการทอพรม ('' ไม่ระบุ | 'length' ตามด้านยาว | 'width' ตามด้านกว้าง)
                 sproutingLabel: raw.sproutingLabel || '',
                 productionInstruction: raw.productionInstruction || '',
@@ -23860,7 +24328,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             document.getElementById('orderDetailBody').innerHTML =
                 planningControlHtml +
                 `<div id="orderDetailMasterFieldsBlock" class="space-y-3">${orderSizeItemsHtml}${orderDesignImageHtml}${orderExtraInfoHtml}${orderSpecificationsHtml}</div>` +
-                stageTabsHtml + stageSectionsHtml + qcHistoryHtml;
+                stageTabsHtml + stageSectionsHtml + renderActualUseSection(order, orderIndex) + qcHistoryHtml;
             applyDeptPermissionGating();
         }
 
