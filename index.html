@@ -263,6 +263,17 @@
            สีน้ำเงินเหมือนในภาพ ที่เหลือเว้นว่างให้กรอกด้วยมือ. */
         .mo-page { position: relative; width: 406mm; height: 281mm; overflow: hidden; box-sizing: border-box; font-size: 12px; line-height: 1.15; zoom: 0.955; }   /* -166: ย่อ 4.5% ให้พอดีพื้นที่พิมพ์หลังเว้นขอบซ้าย 25.4mm (420−25.4−5 = 389.6mm ≥ 406×0.955 = 387.7mm) */
         .mo-page + .mo-page { page-break-before: always; }
+        /* 2026-12-18 (-199): พรีวิวแบบฟอร์ม M/O, S/O บนจอ + ช่องแก้ไข */
+        .mo-prev-wrap { width: 100%; overflow: hidden; background: #e2e8f0; border-radius: 8px; padding: 0; }
+        .mo-prev-inner .mo-page, .mo-prev-inner .so-page { background: #fff; margin: 0 0 14px 0; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+        .mo-prev-inner .so-page { width: 794px; box-sizing: border-box; min-height: 1123px; padding: 10mm 6mm; }
+        .mo-ed { display: inline-block; min-width: 14mm; min-height: 1.1em; background: #eff6ff; outline: 1px dashed #60a5fa; cursor: text; padding: 0 1px; }
+        .mo-ed:focus { background: #dbeafe; outline: 2px solid #2563eb; }
+        .mo-ed-date { font-size: 11px; font-family: inherit; border: 1px dashed #60a5fa; background: #eff6ff; color: #1e3a8a; max-width: 34mm; }
+        .mo-ed-num { width: 100%; box-sizing: border-box; border: 1px dashed #60a5fa; background: #eff6ff; color: #1e3a8a; font-size: 11px; font-weight: 700; text-align: center; padding: 0; font-family: inherit; }
+        .mo-ed-cb { cursor: pointer; } .mo-ed-cb:hover { background: #dbeafe; }
+        @media print { .mo-ed, .mo-ed-date, .mo-ed-num { background: none !important; outline: none !important; border: 0 !important; } }
+
         /* 2026-12-18 (-195): หน้าสรุปผลิตจริง ต่อท้ายใบ M/O (A3) / S/O (A4) */
         .au-page { font-family: 'Prompt', sans-serif; color: #000; box-sizing: border-box; }
         .au-page .au-title { font-size: 1.6em; font-weight: 800; text-align: center; margin-bottom: 2mm; border-bottom: 2px solid #000; padding-bottom: 1mm; }
@@ -5030,7 +5041,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-197';
+        const APP_BUILD = 'QCDashboard-199';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -7267,8 +7278,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // =========================================================================================
         const SIAM_LOGO_JPEG_B64 = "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";
 
-        function buildSampleOrderPrintHTML(order) {
+        function buildSampleOrderPrintHTML(order, opts) {
+            const ED = !!(opts && opts.edit);   // 2026-12-18 (-199): โหมดแก้ไขบนจอ
             const v = (val) => val ? escapeHtml(val) : '';
+            const vf = (key, val, kind, fmt) => moVf(ED, order, key, val, kind, fmt);
 
             // NEW (2026-09-15): fill page 1's "รหัสสี/Code" table from the M/O, S/O's own ใบสั่งย้อมไหม
             // (dyeing order) IF Planning has created one from the yarn calculator (order.dyeing.
@@ -7309,19 +7322,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <table class="so-grid">
                         <tr>
                             <td style="width:62%;"><b>S/O:</b> ${v(order.moSo)}</td>
-                            <td>จำนวนชิ้นทั้งหมด......<span class="so-fill">${v(String(order.totalPieces || ''))}</span>......ชิ้น/Pcs.<br>ลูกค้าแนบมา/Enclosed: <span class="so-fill">${v(order.designRef)}</span></td>
+                            <td>จำนวนชิ้นทั้งหมด......<span class="so-fill">${vf('totalPieces', order.totalPieces)}</span>......ชิ้น/Pcs.<br>ลูกค้าแนบมา/Enclosed: <span class="so-fill">${vf('designRef', order.designRef)}</span></td>
                         </tr>
-                        <tr><td>ลูกค้า/Customer: <span class="so-fill">${v(order.customerName)}</span></td><td rowspan="4" style="vertical-align:top;">${(soSizeText || soTotalSqmText) ? `ขนาด/Size: <span class="so-fill">${v(soSizeText)}</span><br>รวมพื้นที่/Total Area: <span class="so-fill">${soTotalSqmText}</span> ตร.ม./Sq.M.` : ''}</td></tr>
-                        <tr><td>Project: <span class="so-fill">${v(order.customerPO)}</span></td></tr>
-                        <tr><td>คุณภาพ/Quality: <span class="so-fill">${v(order.quality)}</span></td></tr>
+                        <tr><td>ลูกค้า/Customer: <span class="so-fill">${vf('customerName', order.customerName)}</span></td><td rowspan="4" style="vertical-align:top;">${(soSizeText || soTotalSqmText) ? `ขนาด/Size: <span class="so-fill">${v(soSizeText)}</span><br>รวมพื้นที่/Total Area: <span class="so-fill">${soTotalSqmText}</span> ตร.ม./Sq.M.` : ''}</td></tr>
+                        <tr><td>Project: <span class="so-fill">${vf('customerPO', order.customerPO)}</span></td></tr>
+                        <tr><td>คุณภาพ/Quality: <span class="so-fill">${vf('quality', order.quality)}</span></td></tr>
                         <tr><td>&nbsp;</td></tr>
-                        <tr><td>Received Date: <span class="so-fill">${v(order.openDate)}</span></td><td></td></tr>
-                        <tr><td>กำหนดส่งของ/Delivery: <span class="so-fill">${v(order.dueDate)}</span></td><td></td></tr>
+                        <tr><td>Received Date: <span class="so-fill">${vf('openDate', order.openDate, 'date')}</span></td><td></td></tr>
+                        <tr><td>กำหนดส่งของ/Delivery: <span class="so-fill">${vf('dueDate', order.dueDate, 'date')}</span></td><td></td></tr>
                     </table>
                     <table class="so-grid">
                         <tr><td colspan="2" class="so-section-header">แผนกย้อม และแผนกกรอ/Dyeing &amp; Winding Department</td></tr>
-                        <tr><td>ชนิดไหม/Yarn: <span class="so-fill">${v(order.yarnType)}</span></td><td>สิ่งที่แนบให้</td></tr>
-                        <tr><td>จำนวนสี/No. Of Colours......<span class="so-fill">${v(order.colorsCount ? String(order.colorsCount) + (order.colorsRef ? ' (' + order.colorsRef + ')' : '') : '')}</span>......สี POM:.......................</td><td>อ้างถึง/As per: <span class="so-fill">${v(order.refNote)}</span></td></tr>
+                        <tr><td>ชนิดไหม/Yarn: <span class="so-fill">${vf('yarnType', order.yarnType)}</span></td><td>สิ่งที่แนบให้</td></tr>
+                        <tr><td>จำนวนสี/No. Of Colours......<span class="so-fill">${v(order.colorsCount ? String(order.colorsCount) + (order.colorsRef ? ' (' + order.colorsRef + ')' : '') : '')}</span>......สี POM:.......................</td><td>อ้างถึง/As per: <span class="so-fill">${vf('refNote', order.refNote)}</span></td></tr>
                     </table>
                     <table class="so-grid so-color-table">
                         <thead>
@@ -7355,7 +7368,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <div class="so-page-number">หน้าที่ 2/2</div>
                     <table class="so-grid">
                         <tr><td colspan="3" class="so-section-header">แผนกศิลป์/Design Department</td></tr>
-                        <tr><td style="width:55%;">อ้างถึง/As Per: <span class="so-fill">${v(order.designRef)}</span></td><td colspan="2" style="width:22.5%;">ผู้ปฎิบัติ</td></tr>
+                        <tr><td style="width:55%;">อ้างถึง/As Per: <span class="so-fill">${vf('designRef', order.designRef)}</span></td><td colspan="2" style="width:22.5%;">ผู้ปฎิบัติ</td></tr>
                         <tr><td>สิ่งที่แนบมาให้</td><td style="width:22.5%;">ขยายแบบ</td><td></td></tr>
                         <tr><td rowspan="3">รายละเอียดพิเศษ:</td><td>วาดจอ/ปั๊มแบบ</td><td></td></tr>
                         <tr><td>ใส่เบอร์สี</td><td></td></tr>
@@ -7390,21 +7403,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </table>
                     <table class="so-grid">
                         <tr>
-                            <td>CUSTOMER: <span class="so-fill">${v(order.customerName)}</span></td>
-                            <td>Project#: <span class="so-fill">${v(order.customerPO)}</span></td>
+                            <td>CUSTOMER: <span class="so-fill">${vf('customerName', order.customerName)}</span></td>
+                            <td>Project#: <span class="so-fill">${vf('customerPO', order.customerPO)}</span></td>
                             <td>S/O#: <span class="so-fill">${v(order.moSo)}</span></td>
                         </tr>
                     </table>
                     <table class="so-grid">
                         <tr><td colspan="3" class="so-section-header">QUALITY CONTROL</td></tr>
                         <tr>
-                            <td style="width:38%;">1.วัตถุดิบ/Raw Material<br>&nbsp;&nbsp;Yarn Type: <span class="so-fill">${v(order.yarnType)}</span></td>
+                            <td style="width:38%;">1.วัตถุดิบ/Raw Material<br>&nbsp;&nbsp;Yarn Type: <span class="so-fill">${vf('yarnType', order.yarnType)}</span></td>
                             <td rowspan="2" style="width:24%;">APPROVED BY</td>
-                            <td style="width:38%;">3. Latexing: <span class="so-fill">${v(order.latexing)}</span>${order.antiSlip ? '<br>&nbsp;&nbsp;<b>☑ ปะยางกันลื่น</b>' + (computeAntiSlip(order).rolls > 0 ? ' (' + computeAntiSlip(order).rolls.toFixed(2) + ' ม้วน)' : '') : ''}</td>
+                            <td style="width:38%;">3. Latexing: <span class="so-fill">${vf('latexing', order.latexing)}</span>${order.antiSlip ? '<br>&nbsp;&nbsp;<b>☑ ปะยางกันลื่น</b>' + (computeAntiSlip(order).rolls > 0 ? ' (' + computeAntiSlip(order).rolls.toFixed(2) + ' ม้วน)' : '') : ''}</td>
                         </tr>
                         <tr>
-                            <td>2.ทอ/Tufting<br>&nbsp;&nbsp;Design: <span class="so-fill">${v(order.designRef)}</span><br>&nbsp;&nbsp;Tufting Spec: <span class="so-fill">${v(order.tuftingSpec)}</span><br>&nbsp;&nbsp;Surface: <span class="so-fill">${v(order.surface)}</span><br>&nbsp;&nbsp;Texture: <span class="so-fill">${v(order.texture)}</span><br>&nbsp;&nbsp;Color&amp; Color Placement: <span class="so-fill">${v(order.colorPlacement)}</span></td>
-                            <td>4. ตกแต่ง/Finishing<br>&nbsp;&nbsp;Size<br>&nbsp;&nbsp;Tuft Bind: <span class="so-fill">${v(order.tuftBind)}</span><br>&nbsp;&nbsp;Sprounting:<br>&nbsp;&nbsp;Label: <span class="so-fill">${v(order.sproutingLabel)}</span></td>
+                            <td>2.ทอ/Tufting<br>&nbsp;&nbsp;Design: <span class="so-fill">${vf('designRef', order.designRef)}</span><br>&nbsp;&nbsp;Tufting Spec: <span class="so-fill">${vf('tuftingSpec', order.tuftingSpec)}</span><br>&nbsp;&nbsp;Surface: <span class="so-fill">${vf('surface', order.surface)}</span><br>&nbsp;&nbsp;Texture: <span class="so-fill">${vf('texture', order.texture)}</span><br>&nbsp;&nbsp;Color&amp; Color Placement: <span class="so-fill">${vf('colorPlacement', order.colorPlacement)}</span></td>
+                            <td>4. ตกแต่ง/Finishing<br>&nbsp;&nbsp;Size<br>&nbsp;&nbsp;Tuft Bind: <span class="so-fill">${vf('tuftBind', order.tuftBind)}</span><br>&nbsp;&nbsp;Sprounting:<br>&nbsp;&nbsp;Label: <span class="so-fill">${vf('sproutingLabel', order.sproutingLabel)}</span></td>
                         </tr>
                     </table>
                     <div class="so-signature-row">
@@ -7415,7 +7428,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
             `;
 
-            return `<div class="so-print-sheet">${page1}${page2}${auShouldAppend(order) ? buildActualUsePrintHTML(order, 'so') : ''}</div>`;
+            return `<div class="so-print-sheet">${page1}${page2}${(!ED && auShouldAppend(order)) ? buildActualUsePrintHTML(order, 'so') : ''}</div>`;
         }
 
         function printSampleOrder(orderIndex) {
@@ -7447,10 +7460,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return log.reduce((sum, item) => sum + (Number(item[glueKey]) || 0), 0);
         }
 
-        function buildManufacturingOrderPrintHTML(order) {
+        function buildManufacturingOrderPrintHTML(order, opts) {
+            const ED = !!(opts && opts.edit);   // 2026-12-18 (-199): โหมดแก้ไขบนจอ (ช่องคลิกแก้ได้) — พิมพ์ปกติ = false
+            const oiEd = productionOrders.indexOf(order);
             const v = (val) => (val === null || val === undefined || val === '') ? '' : escapeHtml(String(val));
+            const vf = (key, val, kind, fmt) => moVf(ED, order, key, val, kind, fmt);
             const cb = (checked) => `<span class="mo-checkbox${checked ? ' mo-checked' : ''}"></span>`;
-            const opt = (checked, label) => `<span class="mo-opt">${cb(checked)}${label}</span>`;
+            const opt = (checked, label, g, k) => (ED && g) ? `<span class="mo-opt mo-ed-cb" onclick="moEdSpec(${oiEd},'${g}','${k}',${!checked})" title="คลิกเพื่อติ๊ก/ยกเลิก">${cb(checked)}${label}</span>` : `<span class="mo-opt">${cb(checked)}${label}</span>`;
             const kgText = (n) => (Number(n) || 0) > 0 ? (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
             const fmtDMY = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(s || ''); };
 
@@ -7507,6 +7523,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 else { c.dyedKg += Number(e.orderKg) || 0; c.intoLoomKg += Number(e.actualTransferKg) || 0; }
             });
             const colors = Array.from(colorMap.values());
+            // 2026-12-18 (-199): ช่อง "ใช้จริง/Actual Used" + "เวลาที่ใช้ในการผลิตจริง" หน้า 2 — จากสรุปผลิตจริง (order.actualUse); พิมพ์ปกติแสดงเมื่อติ๊ก "ผลิตเสร็จแล้ว"
+            const auD = (ED || (order.actualUse && order.actualUse.done)) ? auCompute(order) : null;
+            const qj = (t) => escapeHtml(String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+            const auRowOf = (code) => { if (!auD) return null; const k = normalizeDyeColorCodeKey(code); return auD.yarn.find(r => normalizeDyeColorCodeKey(r.origCode) === k || normalizeDyeColorCodeKey(r.code) === k) || null; };
+            const numCell = (handler, val) => ED ? `<input class="mo-ed-num" value="${val === null || val === undefined ? '' : escapeHtml(String(val))}" onchange="${handler}">` : (Number(val) ? `<span class="mo-fill">${kgText(val)}</span>` : '');
 
             // =============================== หน้า 1 ===============================
             const dyeHeaderRows = `
@@ -7547,26 +7568,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <div style="width:44.2%; border-right:1px solid #000; display:flex; flex-direction:column; box-sizing:border-box;">
                             <div class="mo-r" style="height:6.5mm;">
                                 <div class="mo-c" style="width:39%;">M/O&nbsp;&nbsp;<span class="mo-fill" style="font-size:14px;">${v(order.moSo)}</span></div>
-                                <div class="mo-c" style="flex:1;">อ้างถึง/Ref.S/O:&nbsp;<span class="mo-fill">${v(order.refNote)}</span></div>
+                                <div class="mo-c" style="flex:1;">อ้างถึง/Ref.S/O:&nbsp;<span class="mo-fill">${vf('refNote', order.refNote)}</span></div>
                             </div>
                             <div class="mo-r" style="height:15.5mm;">
                                 <div style="flex:1; display:flex; flex-direction:column; border-right:1px solid #000;">
-                                    <div class="mo-r" style="height:8mm;"><div class="mo-c" style="flex:1;">ลูกค้า/Customer:&nbsp;<span class="mo-fill" style="font-size:13px;">${v(order.customerName)}</span></div></div>
-                                    <div class="mo-r" style="height:7.5mm;"><div class="mo-c" style="flex:1;">Project&nbsp;&nbsp;<span class="mo-fill">${v(order.customerPO)}</span></div></div>
+                                    <div class="mo-r" style="height:8mm;"><div class="mo-c" style="flex:1;">ลูกค้า/Customer:&nbsp;<span class="mo-fill" style="font-size:13px;">${vf('customerName', order.customerName)}</span></div></div>
+                                    <div class="mo-r" style="height:7.5mm;"><div class="mo-c" style="flex:1;">Project&nbsp;&nbsp;<span class="mo-fill">${vf('customerPO', order.customerPO)}</span></div></div>
                                 </div>
                                 <div class="mo-c mo-top" style="width:33%;">Product Code:</div>
                             </div>
                             <div class="mo-r" style="height:38mm; border-bottom:1px solid #000;">
                                 <div style="width:46%; display:flex; flex-direction:column; border-right:1px solid #000;">
                                     <div class="mo-r" style="height:8.5mm;"><div class="mo-c" style="flex:1;">พื้นที่รวม/Quantity:&nbsp;<span class="mo-fill" style="font-size:13px;">${totalSqmText}${totalSqmText ? '&nbsp;ตร.ม. (sq.m.)' : ''}</span></div></div>
-                                    <div class="mo-r" style="height:8.5mm;"><div class="mo-c" style="flex:1;">คุณภาพ/Quality:&nbsp;<span class="mo-fill" style="font-size:11px;">${v(order.quality)}</span></div></div>
-                                    <div class="mo-r" style="height:7mm;"><div class="mo-c" style="flex:1;">Design/PAT.:&nbsp;<span class="mo-fill">${v(order.designRef)}</span></div></div>
-                                    <div class="mo-r" style="height:8mm;"><div class="mo-c" style="flex:1;">กำหนดส่งของ/Delivery:&nbsp;<span class="mo-fill" style="font-size:13px;">${v(fmtDMY(order.dueDate))}</span></div></div>
+                                    <div class="mo-r" style="height:8.5mm;"><div class="mo-c" style="flex:1;">คุณภาพ/Quality:&nbsp;<span class="mo-fill" style="font-size:11px;">${vf('quality', order.quality)}</span></div></div>
+                                    <div class="mo-r" style="height:7mm;"><div class="mo-c" style="flex:1;">Design/PAT.:&nbsp;<span class="mo-fill">${vf('designRef', order.designRef)}</span></div></div>
+                                    <div class="mo-r" style="height:8mm;"><div class="mo-c" style="flex:1;">กำหนดส่งของ/Delivery:&nbsp;<span class="mo-fill" style="font-size:13px;">${vf('dueDate', order.dueDate, 'date', fmtDMY)}</span></div></div>
                                     <div class="mo-r" style="height:6mm;"><div class="mo-c" style="flex:1;">จำนวนสี/No.of Colors:&nbsp;<span class="mo-fill">${v(order.colorsCount ? String(order.colorsCount) + (order.colorsRef ? ' (อ้างถึง: ' + order.colorsRef + ')' : '') : '')}</span></div></div>
                                 </div>
                                 <div style="flex:1; padding:1mm 1.6mm;">
                                     <div style="font-size:14px;">จำนวนชิ้น/No.of Pcs.&nbsp;<span class="mo-fill" style="font-size:17px;">${v(pcsText)}</span>&nbsp;&nbsp;&nbsp;&nbsp;รายละเอียด/Details:</div>
-                                    <div class="mo-fill mo-details-fit" style="margin-top:1mm; font-size:19px; line-height:1.3; height:26mm; overflow:hidden;">${sizeLinesHtml}${order.carpetSizeNote ? `<div style="white-space:pre-wrap;${sizeLinesHtml ? ' margin-top:0.8mm;' : ''}">${v(order.carpetSizeNote)}</div>` : ''}</div>
+                                    <div class="mo-fill mo-details-fit" style="margin-top:1mm; font-size:19px; line-height:1.3; height:26mm; overflow:hidden;">${sizeLinesHtml}${(order.carpetSizeNote || ED) ? `<div style="white-space:pre-wrap;${sizeLinesHtml ? ' margin-top:0.8mm;' : ''}">${vf('carpetSizeNote', order.carpetSizeNote, 'multi')}</div>` : ''}</div>
                                 </div>
                             </div>
                             <table class="mo-t" style="width:100%; flex:none;">
@@ -7578,19 +7599,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <!-- ===== ขวา: SPECIFICATIONS + ตารางเริ่ม/เสร็จ/ลายเซ็นต์ + Remark ===== -->
                         <div style="width:55.8%; display:flex; flex-direction:column; box-sizing:border-box;">
                             <div class="mo-r mo-center" style="height:6.5mm; align-items:center; font-weight:700; justify-content:center;">SPECIFICATIONS:</div>
-                            <div class="mo-r" style="height:9mm;"><div class="mo-c" style="width:12mm;">TYPE:</div><div class="mo-c mo-opts" style="flex:1;">${opt(sp('tuftMethod', 'handtufted'), 'ทอมือ Handtufted')}${opt(sp('tuftMethod', 'passtufted'), 'ทอจักร Passtufted')}</div></div>
-                            <div class="mo-r" style="height:8mm;"><div class="mo-c" style="width:23mm; white-space:nowrap;">Yarn Spec :</div><div class="mo-c mo-opts" style="flex:1; column-gap:6mm;">${opt(sp('material', 'wo'), 'WO')}${opt(sp('material', 'wn'), 'WN')}${opt(sp('material', 'ab'), 'AB')}${opt(sp('material', 'nylon'), 'NYLON')}${opt(sp('material', 'other'), 'อื่นๆ /Other...' + (yarnSpecText ? `&nbsp;<span class="mo-fill" style="margin-left:1mm;">${v(yarnSpecText)}</span>` : ''))}</div></div>
+                            <div class="mo-r" style="height:9mm;"><div class="mo-c" style="width:12mm;">TYPE:</div><div class="mo-c mo-opts" style="flex:1;">${opt(sp('tuftMethod', 'handtufted'), 'ทอมือ Handtufted', 'tuftMethod', 'handtufted')}${opt(sp('tuftMethod', 'passtufted'), 'ทอจักร Passtufted', 'tuftMethod', 'passtufted')}</div></div>
+                            <div class="mo-r" style="height:8mm;"><div class="mo-c" style="width:23mm; white-space:nowrap;">Yarn Spec :</div><div class="mo-c mo-opts" style="flex:1; column-gap:6mm;">${opt(sp('material', 'wo'), 'WO', 'material', 'wo')}${opt(sp('material', 'wn'), 'WN', 'material', 'wn')}${opt(sp('material', 'ab'), 'AB', 'material', 'ab')}${opt(sp('material', 'nylon'), 'NYLON', 'material', 'nylon')}${opt(sp('material', 'other'), 'อื่นๆ /Other...' + (yarnSpecText ? `&nbsp;<span class="mo-fill" style="margin-left:1mm;">${v(yarnSpecText)}</span>` : ''))}</div></div>
                             <div class="mo-r" style="height:9.3mm;"><div class="mo-c" style="width:23mm; white-space:nowrap;">Pile Texture:</div><div class="mo-c mo-opts" style="flex:1;">${opt(pileCut, 'ขนตัด/CUT')}${opt(pileLoop, 'ขนห่วง/LOOP')}${opt(pileCutLoop, 'ขนตัด&amp;ขนห่วง/CUT&amp;LOOP')}</div></div>
                             <div class="mo-r" style="height:12mm;"><div class="mo-c" style="width:16mm;">Surface:</div><div class="mo-c" style="flex:1; flex-direction:column; align-items:flex-start; justify-content:center; gap:0.8mm;">
-                                <div class="mo-opts">${opt(carved, 'แกะลาย/Carved')}${opt(sp('carveStyle', 'hairline'), 'A)Hairline')}${opt(sp('carveStyle', 'carving'), 'B)Carving')}${opt(sp('carveStyle', 'carvingBeveling'), 'C)Carving&amp;Beveling')}</div>
-                                <div class="mo-opts">${opt(uncarved, 'แต่งเรียบ/Uncarved')}${opt(sp('carveStyle', 'embossing'), 'D)Embossing')}${opt(sp('carveStyle', 'embossingBeveling'), 'E) Embossing&amp;Beveling')}${opt(sp('carveStyle', 'combination'), 'F)Combination')}</div>
+                                <div class="mo-opts">${opt(carved, 'แกะลาย/Carved')}${opt(sp('carveStyle', 'hairline'), 'A)Hairline', 'carveStyle', 'hairline')}${opt(sp('carveStyle', 'carving'), 'B)Carving', 'carveStyle', 'carving')}${opt(sp('carveStyle', 'carvingBeveling'), 'C)Carving&amp;Beveling', 'carveStyle', 'carvingBeveling')}</div>
+                                <div class="mo-opts">${opt(uncarved, 'แต่งเรียบ/Uncarved')}${opt(sp('carveStyle', 'embossing'), 'D)Embossing', 'carveStyle', 'embossing')}${opt(sp('carveStyle', 'embossingBeveling'), 'E) Embossing&amp;Beveling', 'carveStyle', 'embossingBeveling')}${opt(sp('carveStyle', 'combination'), 'F)Combination', 'carveStyle', 'combination')}</div>
                             </div></div>
                             <div class="mo-r" style="height:14mm;"><div class="mo-c" style="width:16mm;">Backing:</div><div class="mo-c" style="flex:1; flex-direction:column; align-items:flex-start; justify-content:center; gap:1.2mm;">
-                                <div class="mo-opts">${opt(sp('backing', 'scrim'), 'ปะตาข่าย/Scrim')}${opt(sp('backing', 'hessian'), 'ปะกระสอบ/Hessien')}${opt(sp('backing', 'canvas'), 'ปะผ้าใบ/Canvas')}</div>
-                                <div class="mo-opts">${opt(sp('edge', 'wallToWall'), 'ปล่อยขอบ/Wall to Wall')}${opt(sp('edge', 'binding'), 'พับขอบ/Binding')}${opt(sp('edge', 'whipping'), 'เย็บขอบ/Whipping')}${opt(sp('edge', 'fringe'), 'ชายครุย/Fringe')}</div>
+                                <div class="mo-opts">${opt(sp('backing', 'scrim'), 'ปะตาข่าย/Scrim', 'backing', 'scrim')}${opt(sp('backing', 'hessian'), 'ปะกระสอบ/Hessien', 'backing', 'hessian')}${opt(sp('backing', 'canvas'), 'ปะผ้าใบ/Canvas', 'backing', 'canvas')}</div>
+                                <div class="mo-opts">${opt(sp('edge', 'wallToWall'), 'ปล่อยขอบ/Wall to Wall', 'edge', 'wallToWall')}${opt(sp('edge', 'binding'), 'พับขอบ/Binding', 'edge', 'binding')}${opt(sp('edge', 'whipping'), 'เย็บขอบ/Whipping', 'edge', 'whipping')}${opt(sp('edge', 'fringe'), 'ชายครุย/Fringe', 'edge', 'fringe')}</div>
                             </div></div>
-                            <div class="mo-r" style="height:9.3mm;"><div class="mo-c" style="width:16mm;">Label:</div><div class="mo-c mo-opts" style="flex:1;">${opt(sp('ownership', 'siamCarpets'), 'ของบริษัท(Siam Carpets)')}${opt(sp('ownership', 'customer'), "ของลูกค้า(Customer's)")}${opt(false, 'พ่น (Stencil)')}</div></div>
-                            <div class="mo-r" style="height:9mm;"><div class="mo-c" style="width:20mm; white-space:nowrap;">Packing :</div><div class="mo-c mo-opts" style="flex:1; column-gap:8mm;">${opt(isExport, 'ส่งต่างประเทศ/Export')}${opt(isDomestic, 'ส่งในประเทศ/Domestic')}</div></div>
+                            <div class="mo-r" style="height:9.3mm;"><div class="mo-c" style="width:16mm;">Label:</div><div class="mo-c mo-opts" style="flex:1;">${opt(sp('ownership', 'siamCarpets'), 'ของบริษัท(Siam Carpets)', 'ownership', 'siamCarpets')}${opt(sp('ownership', 'customer'), "ของลูกค้า(Customer's)", 'ownership', 'customer')}${opt(false, 'พ่น (Stencil)')}</div></div>
+                            <div class="mo-r" style="height:9mm;"><div class="mo-c" style="width:20mm; white-space:nowrap;">Packing :</div><div class="mo-c mo-opts" style="flex:1; column-gap:8mm;">${opt(isExport, 'ส่งต่างประเทศ/Export', 'market', 'export')}${opt(isDomestic, 'ส่งในประเทศ/Domestic', 'market', 'domestic')}</div></div>
 
                             <!-- ตารางเริ่ม/เสร็จ/ลายเซ็นต์ของแผนก -->
                             <table class="mo-t" style="width:100%; flex:none; border-top:0;">
@@ -7624,12 +7645,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <div class="mo-r mo-center" style="height:8mm; align-items:center; font-size:11.5px; border-top:1px solid #000;">Remark/Special Instructions (หมายเหตุ/คำสั่งพิเศษ)</div>
                             <div style="flex:1; position:relative; border-top:1px solid #000;">
                                 ${Array.from({ length: REMARK_LINES }).map((_, i) => `<div class="mo-remark-line" style="height:${(100 / REMARK_LINES).toFixed(3)}%;"></div>`).join('')}
-                                <div class="mo-fill" style="position:absolute; left:1.6mm; right:1.6mm; top:0.6mm; font-size:12px; line-height:7.6mm; white-space:pre-wrap; overflow:hidden; max-height:100%;">${v(remarkText)}</div>
+                                <div class="mo-fill" style="position:absolute; left:1.6mm; right:1.6mm; top:0.6mm; font-size:12px; line-height:7.6mm; white-space:pre-wrap; overflow:hidden; max-height:100%;">${vf('orderRemark', remarkText, 'multi')}</div>
                             </div>
                         </div>
                     </div>
                     <div class="mo-sig-row">
-                        <div>จัดทำโดย<span class="mo-blank" style="min-width:42mm;">${order.openedBy ? `<span class="mo-fill">&nbsp;${v(order.openedBy)}</span>` : ''}</span>&nbsp;วันที่&nbsp;<span class="mo-fill">${v(fmtDMY(order.openDate))}</span>&nbsp;&nbsp;&nbsp;อนุมัติโดย<span class="mo-blank" style="min-width:55mm;"></span>(Sale Manager)</div>
+                        <div>จัดทำโดย<span class="mo-blank" style="min-width:42mm;">${(order.openedBy || ED) ? `<span class="mo-fill">&nbsp;${vf('openedBy', order.openedBy)}</span>` : ''}</span>&nbsp;วันที่&nbsp;<span class="mo-fill">${vf('openDate', order.openDate, 'date', fmtDMY)}</span>&nbsp;&nbsp;&nbsp;อนุมัติโดย<span class="mo-blank" style="min-width:55mm;"></span>(Sale Manager)</div>
                         <div>Completed by <span class="mo-blank" style="min-width:55mm;"></span>&nbsp;(Manufacturing Manager) วันที่ <span class="mo-blank" style="min-width:40mm;"></span></div>
                     </div>
                 </div>
@@ -7640,6 +7661,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const BODY_ROWS = 26;
             const L2 = [32, 70, 90, 68, 67, 63, 57, 55, 48, 82, 55, 47, 51];     // px ในภาพต้นแบบ (รวม 785)
             const DEPT_ROWS = { 1: 'วางแผน/Planning', 2: 'ย้อม/Dyeing', 3: 'กรอ/Winding', 4: 'ตีเกลียว/Twisting', 5: 'ทอ/Tufting', 6: 'ซ่อม/Mending', 7: 'ทากาว/Latexing', 8: 'ตกแต่ง/Finishing', 9: 'ดีไซน์/Design', 10: 'สโตร์/Warehouse', 11: 'รวม/Total', 13: 'อื่นๆ/other' };
+            // เวลาที่ใช้จริง: แถว 5 ทอ/Tufting = คนทอ, แถว 7 ทากาว/Latexing = คนทากาว
+            const timeCells = (i) => { const key = i === 5 ? 'weaveStaff' : (i === 7 ? 'glueStaff' : ''); if (!key || !auD) return '<td></td><td></td><td></td>'; const st = key === 'weaveStaff' ? auD.weave : auD.glue;
+                return `<td>${numCell(`auSet(${oiEd},'${key}.count',this.value)`, st.count || '')}</td><td>${st.perPerson ? `<span class="mo-fill">${kgText(st.perPerson)}</span>` : ''}</td><td>${numCell(`auSet(${oiEd},'${key}.hours',this.value)`, st.hours || '')}</td>`; };
             let body2 = '';
             for (let i = 1; i <= BODY_ROWS; i++) {
                 const c = colors[i - 1];
@@ -7651,8 +7675,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <td>${c ? `<span class="mo-fill">${kgText(c.surplusKg)}</span>` : ''}</td>
                     <td>${c ? `<span class="mo-fill">${kgText(c.extraKg)}</span>` : ''}</td>
                     <td>${c ? `<span class="mo-fill">${kgText(c.intoLoomKg)}</span>` : ''}</td>
-                    <td></td><td></td>
-                    <td class="mo-left">${DEPT_ROWS[i] || ''}</td><td></td><td></td><td></td>
+                    ${(() => { const r = c ? auRowOf(c.code) : null; if (!r) return '<td></td><td></td>';
+                        return `<td>${numCell(`auYarnSet(${oiEd},'${qj(r.key)}','usedKg',this.value)`, ED ? auF(r.usedKg) : r.usedKg)}</td><td>${numCell(`auYarnSet(${oiEd},'${qj(r.key)}','remKg',this.value)`, ED ? auF(r.remKg) : r.remKg)}</td>`; })()}
+                    <td class="mo-left">${DEPT_ROWS[i] || ''}</td>${timeCells(i)}
                 </tr>`;
             }
             const totalPlan = colors.reduce((s, c) => s + c.planKg, 0);
@@ -7682,7 +7707,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <tr style="height:5mm;"><th rowspan="2">No.</th><th rowspan="2">สี/Colour</th><th rowspan="2">จ้างย้อม(ก.ก.)</th><th colspan="2">SIAM CARPETS</th><th rowspan="2">ย้อมเพิ่ม</th><th rowspan="2">ไหมเข้าจอ(ก.ก.)</th><th rowspan="2">ก.ก./Kgs.</th><th rowspan="2">คงเหลือ/Bal.</th><th rowspan="2"></th><th rowspan="2">คน/Man</th><th rowspan="2">ชม./Hour</th><th rowspan="2">Man Hour</th></tr>
                                 <tr style="height:5.5mm;"><th>ย้อม (ก.ก.)</th><th>Surplus</th></tr>
                                 ${body2}
-                                <tr style="height:8mm;"><td colspan="2" class="mo-left">TOTAL</td><td>${tot(totalPlan)}</td><td>${tot(totalDyed)}</td><td>${tot(totalSurplus)}</td><td>${tot(totalExtra)}</td><td>${tot(totalLoom)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                                <tr style="height:8mm;"><td colspan="2" class="mo-left">TOTAL</td><td>${tot(totalPlan)}</td><td>${tot(totalDyed)}</td><td>${tot(totalSurplus)}</td><td>${tot(totalExtra)}</td><td>${tot(totalLoom)}</td><td>${auD && auD.yTot.usedKg > 0 ? `<span class="mo-fill">${kgText(auD.yTot.usedKg)}</span>` : ''}</td><td>${auD && auD.yTot.remKg > 0 ? `<span class="mo-fill">${kgText(auD.yTot.remKg)}</span>` : ''}</td><td></td><td></td><td></td><td></td></tr>
                                 <tr style="height:8mm;"><td colspan="2" class="mo-left">นน./ตร.ม.(Weight/Sq.m.)</td>${'<td></td>'.repeat(11)}</tr>
                                 <tr style="height:8mm;"><td colspan="2" class="mo-left">Spec./ตร.ม.(Spec./Sq.m.)</td>${'<td></td>'.repeat(11)}</tr>
                                 <tr style="height:17mm;"><td colspan="13" style="text-align:right; border-bottom:0; vertical-align:bottom; padding-bottom:2.5mm; font-size:11.5px;">Completed by <span class="mo-blank" style="min-width:48mm;"></span>&nbsp;&nbsp;&nbsp;Planning Mgr. วันที่ <span class="mo-blank" style="min-width:38mm;"></span></td></tr>
@@ -7690,9 +7715,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         </div>
                         <div style="flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
                             <div style="display:flex; height:12.5mm; border-bottom:1px solid #000;">
-                                <div class="mo-c" style="width:69.4%; font-size:11.5px; align-items:center;">CUSTOMER:&nbsp;<span class="mo-fill" style="font-size:12px;">${v(order.customerName)}</span></div>
+                                <div class="mo-c" style="width:69.4%; font-size:11.5px; align-items:center;">CUSTOMER:&nbsp;<span class="mo-fill" style="font-size:12px;">${vf('customerName', order.customerName)}</span></div>
                                 <div style="flex:1; display:flex; flex-direction:column;">
-                                    <div class="mo-r" style="height:50%;"><div class="mo-c" style="flex:1; font-size:10.5px;">PO#&nbsp;<span class="mo-fill" style="font-size:10.5px;">${v(order.customerPO)}</span></div></div>
+                                    <div class="mo-r" style="height:50%;"><div class="mo-c" style="flex:1; font-size:10.5px;">PO#&nbsp;<span class="mo-fill" style="font-size:10.5px;">${vf('customerPO', order.customerPO)}</span></div></div>
                                     <div class="mo-r" style="height:50%; border-bottom:0;"><div class="mo-c" style="flex:1; font-size:10.5px;">M/O#&nbsp;<span class="mo-fill" style="font-size:12px;">${v(order.moSo)}</span></div></div>
                                 </div>
                             </div>
@@ -7703,18 +7728,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <div style="display:flex; height:${(RH * BODY_ROWS).toFixed(1)}mm;">
                                 <div style="width:69.4%; position:relative; border-right:1px solid #000; box-sizing:border-box;">
                                     ${qcLine(1, '1.วัตถุดิบ/Raw Material')}
-                                    ${qcLine(2, 'Yarn Type: <span class="mo-fill">&nbsp;' + v(order.yarnType) + '</span>')}
+                                    ${qcLine(2, 'Yarn Type: <span class="mo-fill">&nbsp;' + vf('yarnType', order.yarnType) + '</span>')}
                                     ${qcLine(3, '2.ทอ/Tufting')}
-                                    ${qcLine(4, 'Design: <span class="mo-fill">&nbsp;' + v(order.designRef) + '</span>')}
-                                    ${qcLine(6, 'Tufting Spec: <span class="mo-fill">&nbsp;' + v(order.tuftingSpec) + '</span>')}
-                                    ${qcLine(9, 'Surface: <span class="mo-fill">&nbsp;' + v(surfaceQc) + '</span>')}
-                                    ${qcLine(10, 'Texture: <span class="mo-fill">&nbsp;' + v(textureQc) + '</span>')}
-                                    ${qcLine(13, 'Color &amp; Color Placement: <span class="mo-fill">&nbsp;' + v(order.colorPlacement) + '</span>')}
-                                    ${qcLine(15, '3. Latexing : <span class="mo-fill">&nbsp;' + v(order.latexing) + '</span>' + (order.antiSlip ? ' <b>☑ ยางกันลื่น' + (computeAntiSlip(order).rolls > 0 ? ' ' + computeAntiSlip(order).rolls.toFixed(2) + ' ม้วน' : '') + '</b>' : ''))}
+                                    ${qcLine(4, 'Design: <span class="mo-fill">&nbsp;' + vf('designRef', order.designRef) + '</span>')}
+                                    ${qcLine(6, 'Tufting Spec: <span class="mo-fill">&nbsp;' + vf('tuftingSpec', order.tuftingSpec) + '</span>')}
+                                    ${qcLine(9, 'Surface: <span class="mo-fill">&nbsp;' + vf('surface', surfaceQc) + '</span>')}
+                                    ${qcLine(10, 'Texture: <span class="mo-fill">&nbsp;' + vf('texture', textureQc) + '</span>')}
+                                    ${qcLine(13, 'Color &amp; Color Placement: <span class="mo-fill">&nbsp;' + vf('colorPlacement', order.colorPlacement) + '</span>')}
+                                    ${qcLine(15, '3. Latexing : <span class="mo-fill">&nbsp;' + vf('latexing', order.latexing) + '</span>' + (order.antiSlip ? ' <b>☑ ยางกันลื่น' + (computeAntiSlip(order).rolls > 0 ? ' ' + computeAntiSlip(order).rolls.toFixed(2) + ' ม้วน' : '') + '</b>' : ''))}
                                     ${qcLine(18, '4. ตกแต่ง /Finishing')}
                                     ${qcLine(19, 'Size: <span class="mo-fill">&nbsp;' + v(refSize) + '</span>')}
-                                    ${qcLine(21, 'Tuft Bind : <span class="mo-fill">&nbsp;' + v(order.tuftBind) + '</span>')}
-                                    ${qcLine(24, 'Sporating : <span class="mo-fill">&nbsp;' + v(order.sproutingLabel) + '</span>')}
+                                    ${qcLine(21, 'Tuft Bind : <span class="mo-fill">&nbsp;' + vf('tuftBind', order.tuftBind) + '</span>')}
+                                    ${qcLine(24, 'Sporating : <span class="mo-fill">&nbsp;' + vf('sproutingLabel', order.sproutingLabel) + '</span>')}
                                 </div>
                                 <div style="flex:1; position:relative;">
                                     ${approveBlock(1, 2)}${approveBlock(3, 14)}${approveBlock(15, 17)}${approveBlock(18, 26)}
@@ -7729,7 +7754,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 </div>
             `;
 
-            return `<div class="mo-print-sheet">${page1}${page2}${auShouldAppend(order) ? buildActualUsePrintHTML(order, 'mo') : ''}</div>`;
+            return `<div class="mo-print-sheet">${page1}${page2}${(!ED && auShouldAppend(order)) ? buildActualUsePrintHTML(order, 'mo') : ''}</div>`;
         }
 
         // NEW (2026-12-10, -166): "ตัวอักษรในแบบ M/O (ช่องรายละเอียด/Details) ให้ใหญ่กว่านี้" — เริ่มที่ 19px แล้วลดทีละ 0.5px จนข้อความพอดีช่อง
@@ -7784,22 +7809,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function auYarnRows(order) {
             const au = auGet(order);
             const wlog = (order.weaving && Array.isArray(order.weaving.dailyLog)) ? order.weaving.dailyLog : [];
-            const map = new Map();
+            const keyOf = (c) => normalizeDyeColorCodeKey(c);
+            const map = new Map();   // key -> { code, inKg, remKg, src }
             wlog.forEach(l => (Array.isArray(l.yarnColors) ? l.yarnColors : []).forEach(y => {
                 const code = String((y && y.colorCode) || '').trim(); if (!code) return;
-                const c = map.get(code) || { code, inKg: 0, remKg: 0, auto: true };
-                c.inKg += Number(y.qtyInKg) || 0; c.remKg += Number(y.remainingKg) || 0; map.set(code, c);
+                const k = keyOf(code);
+                const c = map.get(k) || { code, inKg: 0, remKg: 0, src: 'weave' };
+                c.inKg += Number(y.qtyInKg) || 0; c.remKg += Number(y.remainingKg) || 0; map.set(k, c);
             }));
-            Object.keys(au.yarnOver || {}).forEach(code => { if (!map.has(code)) map.set(code, { code, inKg: 0, remKg: 0, auto: false }); });
-            return Array.from(map.values()).map(c => {
-                const o = (au.yarnOver || {})[c.code] || {};
-                const inKg = !auBlank(o.inKg) && auNum(o.inKg) !== null ? auNum(o.inKg) : c.inKg;
+            // 2026-12-18 (-198): ดึง Code สีจากใบสั่งย้อม/แผนย้อมของ M/O (ถ้ายังไม่มีในบันทึกการทอ) — ตัวเลข kg เว้นให้กรอกเอง
+            const dye = order.dyeing || {};
+            [].concat(Array.isArray(dye.colorOrders) ? dye.colorOrders : [], Array.isArray(dye.dyeOrderLog) ? dye.dyeOrderLog : []).forEach(r => {
+                const code = String((r && r.colorCode) || '').trim(); if (!code) return;
+                const k = keyOf(code); if (!map.has(k)) map.set(k, { code, inKg: 0, remKg: 0, src: 'dye' });
+            });
+            Object.keys(au.yarnOver || {}).forEach(code => { if (!map.has(keyOf(code)) && !(au.yarnOver[code] || {}).hidden) map.set(keyOf(code), { code, inKg: 0, remKg: 0, src: 'manual' }); });
+            const rows = [];
+            map.forEach(c => {
+                // override ถูกเก็บตาม code เดิม (ที่ดึงมา) — name = ชื่อที่แก้ให้ถูก, hidden = ลบแถวนี้
+                const ovKey = Object.keys(au.yarnOver || {}).find(k => keyOf(k) === keyOf(c.code)) || c.code;
+                const o = (au.yarnOver || {})[ovKey] || {};
+                if (o.hidden) return;
                 const hasUsed = !auBlank(o.usedKg) && auNum(o.usedKg) !== null, hasRem = !auBlank(o.remKg) && auNum(o.remKg) !== null;
+                let inKg = !auBlank(o.inKg) && auNum(o.inKg) !== null ? auNum(o.inKg) : c.inKg;
+                // ยังไม่มีไหมเข้าจอ (ไม่มีบันทึกการทอ) แต่คีย์ "ใช้จริง"/"คงเหลือ" → ไหมเข้าจอ = ใช้จริง + คงเหลือ (ไม่ให้ติดลบ)
+                if (inKg === 0 && (auBlank(o.inKg)) && (hasUsed || hasRem)) inKg = Math.round(((hasUsed ? auNum(o.usedKg) : 0) + (hasRem ? auNum(o.remKg) : 0)) * 100) / 100;
                 // แก้ "ใช้จริง" → คงเหลือ = เข้าจอ − ใช้จริง · แก้ "คงเหลือ" → ใช้จริง = เข้าจอ − คงเหลือ (แก้ได้ทุกช่อง ตามจริง)
                 const remKg = hasRem ? auNum(o.remKg) : (hasUsed ? Math.round((inKg - auNum(o.usedKg)) * 100) / 100 : c.remKg);
                 const usedKg = hasUsed ? auNum(o.usedKg) : Math.round((inKg - remKg) * 100) / 100;
-                return { code: c.code, inKg, usedKg, remKg, auto: c.auto, over: !!(o.inKg !== undefined || o.remKg !== undefined || o.usedKg !== undefined) };
-            }).sort((a, b) => a.code.localeCompare(b.code));
+                const shown = String(o.name || '').trim() || c.code;
+                rows.push({ code: shown, key: ovKey, origCode: c.code, inKg, usedKg, remKg, src: c.src, auto: c.src !== 'manual', renamed: shown !== c.code,
+                    over: !!(o.inKg !== undefined || o.remKg !== undefined || o.usedKg !== undefined || o.name) });
+            });
+            return rows.sort((a, b) => a.code.localeCompare(b.code));
         }
         function auStaffBlock(names, staffHours, clockHours, ov, fallbackCount) {
             const uniq = Array.from(new Set(names.map(n => String(n).trim()).filter(Boolean)));
@@ -7937,14 +7979,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const oi = orderIndex;
             const inp = (val, onch, ph, w, extra) => `<input type="text" value="${e(val === null || val === undefined ? '' : String(val))}" placeholder="${e(ph || '')}" onchange="${onch}" class="border border-slate-200 rounded px-1.5 py-1 text-xs ${w || 'w-20'} ${extra || ''}">`;
             const th = (t, c) => `<th class="px-2 py-1 text-[10px] font-semibold text-slate-500 ${c || 'text-right'}">${t}</th>`;
+            const q = (v) => e(String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
             const yarnRows = d.yarn.map(r => `
                 <tr class="border-t border-slate-100">
-                    <td class="px-2 py-1 text-xs font-semibold text-slate-700">${e(r.code)}${r.auto ? '' : ' <span class="text-[9px] text-amber-600">(เพิ่มเอง)</span>'}</td>
-                    <td class="px-1 py-1 text-right">${inp(auF(r.inKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','inKg',this.value)`, '', 'w-20 text-right')}</td>
-                    <td class="px-1 py-1 text-right">${inp(auF(r.usedKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','usedKg',this.value)`, '', 'w-20 text-right')}</td>
-                    <td class="px-1 py-1 text-right">${inp(auF(r.remKg), `auYarnSet(${oi},'${e(r.code).replace(/'/g, "\\'")}','remKg',this.value)`, '', 'w-20 text-right')}</td>
-                    <td class="px-1 py-1 text-center">${(r.over || !r.auto) ? `<button onclick="auYarnReset(${oi},'${e(r.code).replace(/'/g, "\\'")}')" class="text-[10px] text-slate-400 hover:text-rose-500" title="${r.auto ? 'ล้างค่าที่กรอกเอง กลับไปใช้ค่าอัตโนมัติ' : 'ลบแถว'}"><i class="fa-solid fa-rotate-left"></i></button>` : ''}</td>
-                </tr>`).join('') || `<tr><td colspan="5" class="px-2 py-3 text-center text-[11px] text-slate-400">ยังไม่มีข้อมูลไหมจากบันทึกการทอ — กด "+ เพิ่มสี" เพื่อกรอกเอง</td></tr>`;
+                    <td class="px-1 py-1 whitespace-nowrap">${inp(r.code, `auYarnRename(${oi},'${q(r.key)}',this.value)`, 'Code สี', 'w-32 font-semibold')}${r.src === 'dye' ? '<span class="ml-1 text-[9px] text-sky-600">จากใบสั่งย้อม</span>' : (r.src === 'manual' ? '<span class="ml-1 text-[9px] text-amber-600">เพิ่มเอง</span>' : '')}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.inKg), `auYarnSet(${oi},'${q(r.key)}','inKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.usedKg), `auYarnSet(${oi},'${q(r.key)}','usedKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-right">${inp(auF(r.remKg), `auYarnSet(${oi},'${q(r.key)}','remKg',this.value)`, '', 'w-20 text-right')}</td>
+                    <td class="px-1 py-1 text-center whitespace-nowrap">${r.over ? `<button onclick="auYarnReset(${oi},'${q(r.key)}')" class="text-[10px] text-slate-400 hover:text-sky-600 mr-1" title="ล้างค่าที่แก้ กลับไปใช้ค่าจากระบบ"><i class="fa-solid fa-rotate-left"></i></button>` : ''}<button onclick="auYarnDelete(${oi},'${q(r.key)}')" class="text-[10px] text-rose-400 hover:text-rose-600" title="ลบแถวนี้ (code ผิด/ไม่ใช้)"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`).join('') || `<tr><td colspan="5" class="px-2 py-3 text-center text-[11px] text-slate-400">ยังไม่มี Code สีจากบันทึกการทอ/ใบสั่งย้อม — กด "+ เพิ่มสี" เพื่อกรอกเอง</td></tr>`;
             const staffBlock = (title, key, s, auto) => `
                 <div class="border border-slate-200 rounded-xl p-3 bg-white">
                     <div class="text-xs font-bold text-slate-700 mb-1.5">${title}</div>
@@ -8032,7 +8075,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         function auCommit(orderIndex) {
             const order = productionOrders[orderIndex]; if (!order) return;
-            persistOrderChange(order); auRefresh(orderIndex);
+            persistOrderChange(order); auRefresh(orderIndex); moPrevRefresh(orderIndex);
         }
         function auSet(orderIndex, path, value) {
             const order = productionOrders[orderIndex]; if (!order) return;
@@ -8047,18 +8090,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (field === 'usedKg') delete o.remKg; else if (field === 'remKg') delete o.usedKg;
             const v = String(value).trim();
             if (v === '') delete o[field]; else o[field] = v;
-            if (!Object.keys(o).length && !((order.weaving && order.weaving.dailyLog) || []).some(l => (l.yarnColors || []).some(y => String(y.colorCode || '').trim() === code))) o.inKg = '0';
-            else if (!Object.keys(o).length) delete au.yarnOver[code];
+            if (!Object.keys(o).length) delete au.yarnOver[code];
             auCommit(orderIndex);
         }
         function auYarnReset(orderIndex, code) {
             const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
             delete au.yarnOver[code]; auCommit(orderIndex);
         }
+        function auYarnRename(orderIndex, code, value) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            const v = String(value).trim(); if (!au.yarnOver[code]) au.yarnOver[code] = {};
+            if (!v || v === code) delete au.yarnOver[code].name; else au.yarnOver[code].name = v;
+            if (!Object.keys(au.yarnOver[code]).length) { if (auYarnRows(order).some(r => r.key === code && r.src === 'manual')) au.yarnOver[code].inKg = '0'; else delete au.yarnOver[code]; }
+            auCommit(orderIndex);
+        }
+        function auYarnDelete(orderIndex, code) {
+            const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
+            if (!au.yarnOver[code]) au.yarnOver[code] = {};
+            au.yarnOver[code].hidden = true; auCommit(orderIndex);
+        }
         function auYarnAdd(orderIndex) {
             const order = productionOrders[orderIndex]; if (!order) return;
             const code = (prompt('Code สีที่ต้องการเพิ่ม (ไหมที่ไม่ได้บันทึกในบันทึกการทอ)') || '').trim(); if (!code) return;
-            const au = auGet(order); if (!au.yarnOver[code]) au.yarnOver[code] = { inKg: '0', remKg: '0' }; auCommit(orderIndex);
+            const au = auGet(order); const ex = Object.keys(au.yarnOver).find(k => normalizeDyeColorCodeKey(k) === normalizeDyeColorCodeKey(code));
+            if (ex) delete au.yarnOver[ex].hidden; else au.yarnOver[code] = { inKg: '0', remKg: '0' }; auCommit(orderIndex);
         }
         function auRowAdd(orderIndex, list) {
             const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
@@ -8187,6 +8242,79 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(qc), 'ผล QC');
             XLSX.writeFile(wb, 'เก็บข้อมูล M-O S-O.xlsx');
         }
+
+        // =========================================================================================
+        // NEW (2026-12-18, build 199): แสดง "แบบฟอร์ม M/O (หรือ S/O) หน้า 1-2" บนจอในหน้ารายละเอียดออเดอร์ — คลิกช่องแก้ได้
+        // (ใช้ตัวสร้างฟอร์มพิมพ์ตัวเดิม buildManufacturingOrderPrintHTML/buildSampleOrderPrintHTML ด้วย opts.edit=true)
+        // แก้ผ่าน updateOrderField() เหมือนช่องในหน้ารายละเอียดทุกอย่าง · ช่อง "ใช้จริง/เวลาที่ใช้" หน้า 2 ผูกกับสรุปผลิตจริง
+        // =========================================================================================
+        let moPrevOpen = false;
+        function moVf(ED, order, key, val, kind, fmt) {
+            const raw = (val === null || val === undefined) ? '' : String(val);
+            if (!ED) { const shown = fmt ? fmt(raw) : raw; return (shown === '' || shown === null || shown === undefined) ? '' : escapeHtml(String(shown)); }
+            const oi = productionOrders.indexOf(order);
+            if (kind === 'date') {
+                const iso = normalizeDateString(raw) || '';
+                return `<input type="date" class="mo-ed-date" value="${escapeHtml(iso)}" onchange="moEdField(${oi},'${key}',this.value)">`;
+            }
+            const multi = kind === 'multi';
+            return `<span class="mo-ed" contenteditable="${multi ? 'true' : 'plaintext-only'}" data-oi="${oi}" data-k="${key}" data-multi="${multi ? 1 : 0}" onblur="moEdCommit(this)" ${multi ? '' : `onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"`}>${escapeHtml(raw)}</span>`;
+        }
+        function moScrollKeep(fn) {
+            const body = document.getElementById('orderDetailBody');
+            let sc = body; while (sc && sc.scrollHeight <= sc.clientHeight + 1 && sc.parentElement) sc = sc.parentElement;
+            const top = sc ? sc.scrollTop : 0;
+            fn();
+            if (sc) sc.scrollTop = top;
+        }
+        function moEdField(oi, key, value) {
+            if (!productionOrders[oi]) return;
+            moScrollKeep(() => updateOrderField(oi, key, value));
+        }
+        function moEdCommit(el) {
+            const oi = parseInt(el.dataset.oi, 10), key = el.dataset.k, order = productionOrders[oi]; if (!order) return;
+            let t = (el.innerText || '').replace(/\u00a0/g, ' ');
+            t = el.dataset.multi === '1' ? t.replace(/\s+$/, '') : t.replace(/\s+/g, ' ').trim();
+            if (t === String(order[key] === undefined || order[key] === null ? '' : order[key])) return;
+            moEdField(oi, key, t);
+        }
+        function moEdSpec(oi, g, k, on) {
+            const order = productionOrders[oi]; if (!order) return;
+            if (g === 'market') { moEdField(oi, 'market', on ? k : ''); return; }
+            if (!order.specs) order.specs = {}; if (!order.specs[g]) order.specs[g] = {};
+            moEdField(oi, `specs.${g}.${k}`, !!on);
+        }
+        function renderMoFormPreview(order, orderIndex) {
+            const isSo = (order.orderType || detectOrderTypeFromMoSo(order.moSo)) === 'SO';
+            return `
+                <details id="moFormPreview" class="bg-white border border-slate-200 rounded-2xl p-4 mt-3" ${moPrevOpen ? 'open' : ''} ontoggle="moPrevToggle(this, ${orderIndex})">
+                    <summary class="cursor-pointer text-sm font-bold text-slate-700"><i class="fa-solid fa-file-lines text-indigo-500 mr-1.5"></i>แบบฟอร์ม ${isSo ? 'S/O' : 'M/O'} หน้า 1-2 (แสดงตามฟอร์มจริง — คลิกช่องสีฟ้าเพื่อแก้ไขได้)</summary>
+                    <p class="text-[11px] text-slate-400 mt-2">ช่องข้อความ/วันที่/ติ๊กเลือกแก้ได้ทันทีและบันทึกลงใบนี้ · ช่อง "ใช้จริง" และ "เวลาที่ใช้" หน้า 2 ผูกกับหัวข้อสรุปผลิตจริงด้านล่าง · ตารางสี/ขนาด/พื้นที่ดึงจากใบสั่งย้อมและรายการขนาด (แก้ที่หัวข้อต้นทาง) · ปุ่มพิมพ์ใบ ${isSo ? 'S/O' : 'M/O'} ด้านบนพิมพ์ตามฟอร์มเดิม</p>
+                    <div id="moFormPreviewHost" class="mt-3"></div>
+                </details>`;
+        }
+        function moPrevToggle(el, orderIndex) { moPrevOpen = el.open; if (el.open) moPrevBuild(orderIndex); }
+        function moPrevBuild(orderIndex) {
+            const host = document.getElementById('moFormPreviewHost'); const order = productionOrders[orderIndex];
+            if (!host || !order) return;
+            const isSo = (order.orderType || detectOrderTypeFromMoSo(order.moSo)) === 'SO';
+            const html = isSo ? buildSampleOrderPrintHTML(order, { edit: true }) : buildManufacturingOrderPrintHTML(order, { edit: true });
+            host.innerHTML = `<div class="mo-prev-wrap"><div class="mo-prev-inner ${isSo ? 'so-prev' : 'mo-prev'}">${html}</div></div>`;
+            if (!isSo) { try { moFitDetails(host.querySelector('.mo-prev-inner')); } catch (e) {} }
+            moPrevFit();
+        }
+        function moPrevFit() {
+            const host = document.getElementById('moFormPreviewHost'); if (!host) return;
+            const wrap = host.querySelector('.mo-prev-wrap'), inner = host.querySelector('.mo-prev-inner'); if (!wrap || !inner) return;
+            const isSo = inner.classList.contains('so-prev');
+            const baseW = isSo ? 794 : 1480;
+            inner.style.width = baseW + 'px'; inner.style.transform = 'none';
+            const k = Math.min(isSo ? 1.25 : 1, Math.max(0.2, (wrap.clientWidth || baseW) / baseW));
+            inner.style.transformOrigin = '0 0'; inner.style.transform = `scale(${k})`;
+            wrap.style.height = Math.ceil(inner.scrollHeight * k) + 'px';
+        }
+        function moPrevRefresh(orderIndex) { if (moPrevOpen && document.getElementById('moFormPreviewHost')) moScrollKeep(() => moPrevBuild(orderIndex)); }
+        window.addEventListener('resize', () => { try { moPrevFit(); } catch (e) {} });
 
         function printManufacturingOrderForm(orderIndex) {
             const order = productionOrders[orderIndex];
@@ -24440,7 +24568,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             document.getElementById('orderDetailBody').innerHTML =
                 planningControlHtml +
                 `<div id="orderDetailMasterFieldsBlock" class="space-y-3">${orderSizeItemsHtml}${orderDesignImageHtml}${orderExtraInfoHtml}${orderSpecificationsHtml}</div>` +
-                stageTabsHtml + stageSectionsHtml + renderActualUseSection(order, orderIndex) + qcHistoryHtml;
+                stageTabsHtml + stageSectionsHtml + renderMoFormPreview(order, orderIndex) + renderActualUseSection(order, orderIndex) + qcHistoryHtml;
+            if (moPrevOpen) { try { moPrevBuild(orderIndex); } catch (err) { console.error(err); } }
             applyDeptPermissionGating();
         }
 
