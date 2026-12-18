@@ -2096,6 +2096,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <div class="p-4 bg-indigo-50/50 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                             <h3 id="dyeingKpiSectionTitle" class="font-bold text-indigo-900 text-sm"><i class="fa-solid fa-droplet mr-2 text-indigo-600"></i> บันทึกสั่งย้อม</h3>
                             <div class="flex flex-wrap items-center gap-1.5">
+                                <div class="relative"><input type="text" id="dyeingKpiSearch" oninput="renderDyeOrderLogTable()" placeholder="ค้นหา M/O, S/O, ลูกค้า, Code สี..." title="พิมพ์เลข M/O, S/O (เช่น 208/26) — ค้นหาข้ามทุกเดือน" class="text-xs pl-7 pr-2 py-1.5 bg-white border border-indigo-300 rounded-lg w-56 focus:outline-none focus:ring-2 focus:ring-indigo-200"><i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-indigo-400"></i></div>
                                 <select id="dyeingKpiMoSoSelect" class="text-xs px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"></select>
                                 <button id="dyeingKpiAddBtn" onclick="addDyeOrderLogFromSelect()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1.5 rounded-lg shadow transition text-xs flex items-center gap-1.5">
                                     <i class="fa-solid fa-plus-circle"></i> เพิ่มรายการ
@@ -2149,6 +2150,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             </div>
                             <div id="dyeingExternalPlanBody"></div>
                         </div>
+                        <div id="dyeingKpiSearchNote" class="hidden"></div>
                         <div class="p-3 flex flex-wrap items-center gap-2 border-b border-slate-100">
                             <span class="text-[11px] text-slate-500 font-medium">สรุปยอดรวมตามช่วงเวลา:</span>
                             <div id="dyeingKpiPeriodSelectWrap"></div>
@@ -5041,7 +5043,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-200';
+        const APP_BUILD = 'QCDashboard-201';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -28217,6 +28219,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <th class="px-2 py-2 text-center">ลบ</th>
         `;
 
+        // แจ้งใต้ช่องค้นหา: ค้นหาข้ามทุกเดือน + M/O ที่ค้นเจอแต่ยังไม่มีแถวในบันทึกสั่งย้อม → ปุ่มส่งรายการสีจากใบสั่งย้อมของแผนกวางแผนเข้าบันทึก
+        function renderDyeSearchNote(raw, orderMatch, flatRows, wantExtra, wantExternal) {
+            const box = document.getElementById('dyeingKpiSearchNote'); if (!box) return;
+            if (!raw) { box.className = 'hidden'; box.innerHTML = ''; return; }
+            const e = escapeHtml; const parts = [];
+            const have = new Set(flatRows.map(r => r.orderIndex));
+            const missing = [];
+            productionOrders.forEach((o, i) => { if (orderMatch(o) && !have.has(i)) missing.push(i); });
+            parts.push(`<span class="text-slate-600">ค้นหา "<b>${e(raw)}</b>" — แสดงทุกเดือน · พบ ${have.size} M/O, S/O (${flatRows.length} แถว)</span> <button type="button" onclick="document.getElementById('dyeingKpiSearch').value='';renderDyeOrderLogTable()" class="ml-2 text-[10px] text-slate-500 hover:text-slate-700 underline">ล้างการค้นหา</button>`);
+            if (!wantExtra && !wantExternal) {
+                missing.slice(0, 8).forEach(i => {
+                    const o = productionOrders[i];
+                    let cols = []; try { cols = getDyeingColorsForOrder(o).filter(c => (Number(c.dyeKg) || 0) > 0); } catch (err) {}
+                    const anyLog = Array.isArray((o.dyeing || {}).dyeOrderLog) && o.dyeing.dyeOrderLog.length > 0;
+                    parts.push(cols.length
+                        ? `<div class="mt-1.5 flex flex-wrap items-center gap-2"><i class="fa-solid fa-circle-info text-amber-500"></i><span><b>${e(o.moSo)}</b> ยังไม่มีรายการในบันทึกสั่งย้อม${anyLog ? ' (มีเฉพาะรายการย้อมเพิ่ม/จ้างย้อม)' : ''} · แผนกวางแผนสั่งย้อมไว้ ${cols.length} สี (${cols.reduce((s, c) => s + (Number(c.dyeKg) || 0), 0).toFixed(2)} กก.)</span><button type="button" onclick="sendDyeingColorListToKpiLog(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700"><i class="fa-solid fa-paper-plane mr-1"></i>ส่งรายการสีเข้าบันทึกสั่งย้อม</button></div>`
+                        : `<div class="mt-1.5"><i class="fa-solid fa-circle-info text-amber-500 mr-1"></i><b>${e(o.moSo)}</b> ยังไม่มีรายการในบันทึกสั่งย้อม และยังไม่มีใบสั่งย้อมจากแผนกวางแผน — ให้แผนกวางแผนนำเข้า/กรอกใบสั่งย้อมก่อน หรือเลือก M/O แล้วกด "เพิ่มรายการ"</div>`);
+                });
+            }
+            box.className = 'px-4 py-2.5 border-b border-slate-100 bg-amber-50/60 text-[11px]';
+            box.innerHTML = parts.join('');
+        }
+
         function renderDyeOrderLogTable() {
             const selectWrap = document.getElementById('dyeingKpiPeriodSelectWrap');
             if (selectWrap) selectWrap.innerHTML = periodDropdownHtml('dyeingKpiPeriodSelect', 'setDyeingKpiPeriod', dyeingKpiPeriodGranularity);
@@ -28237,10 +28262,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     if (wantExternal ? isOutsourcedDyeRow(item) : (!isOutsourcedDyeRow(item) && !!item.isExtra === wantExtra)) flatRows.push({ order, orderIndex, item, itemIndex });
                 });
             });
-            const sortFlat = (arr) => arr.filter(r => reportMonthMatchDate(r.item.orderDate, r.order)).sort((a, b) => String(b.item.orderDate || '').localeCompare(String(a.item.orderDate || ''))
+            // 2026-12-18 (-201): ช่องค้นหา M/O, S/O (+ลูกค้า/Code สี) ในบันทึกสั่งย้อม — ค้นข้ามทุกเดือน (ไม่ติดตัวกรองเดือนรายงาน) · เลข 208/26 = 0208/26
+            const dyeSearchRaw = ((document.getElementById('dyeingKpiSearch') || {}).value || '').trim();
+            const dsKey = (v) => String(v || '').toUpperCase().replace(/\s+/g, '').replace(/^([A-Z]*)0+(?=\d)/, '$1');
+            const dsNeedle = dsKey(dyeSearchRaw), dsText = dyeSearchRaw.toLowerCase();
+            const dsOrderMatch = (o) => !dyeSearchRaw || dsKey(o.moSo).includes(dsNeedle) || String(o.moSo || '').toLowerCase().includes(dsText) || String(o.customerName || '').toLowerCase().includes(dsText);
+            const dsRowMatch = (r) => dsOrderMatch(r.order) || String((r.item || {}).colorCode || '').toLowerCase().includes(dsText);
+            const sortFlat = (arr) => arr.filter(r => dyeSearchRaw ? dsRowMatch(r) : reportMonthMatchDate(r.item.orderDate, r.order)).sort((a, b) => String(b.item.orderDate || '').localeCompare(String(a.item.orderDate || ''))
                 || compareMoSoRun(a.order.moSo, b.order.moSo)
                 || String(a.item.colorCode || '').localeCompare(String(b.item.colorCode || '')));
             flatRows = sortFlat(flatRows);
+            try { renderDyeSearchNote(dyeSearchRaw, dsOrderMatch, flatRows, wantExtra, wantExternal); } catch (e) { console.error('renderDyeSearchNote failed:', e); }
             // 2026-10-21: แท็บ "บันทึกสั่งย้อม" แสดงเฉพาะย้อมภายในบริษัท — ไหมจ้างย้อมอยู่แท็บ "ไหมจ้างย้อม" ของตัวเอง (ยกเลิกส่วนที่ 2 ที่เพิ่มใน -84)
             try { renderDyeExternalPlanSection(); } catch (e) { console.error('renderDyeExternalPlanSection failed:', e); }
             try { renderDyeInternalPlanSection(); } catch (e) { console.error('renderDyeInternalPlanSection failed:', e); }
