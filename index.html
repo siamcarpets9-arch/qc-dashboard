@@ -5007,7 +5007,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-195';
+        const APP_BUILD = 'QCDashboard-196';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -7769,8 +7769,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             return Array.from(map.values()).map(c => {
                 const o = (au.yarnOver || {})[c.code] || {};
                 const inKg = !auBlank(o.inKg) && auNum(o.inKg) !== null ? auNum(o.inKg) : c.inKg;
-                const remKg = !auBlank(o.remKg) && auNum(o.remKg) !== null ? auNum(o.remKg) : c.remKg;
-                const usedKg = !auBlank(o.usedKg) && auNum(o.usedKg) !== null ? auNum(o.usedKg) : Math.round((inKg - remKg) * 100) / 100;
+                const hasUsed = !auBlank(o.usedKg) && auNum(o.usedKg) !== null, hasRem = !auBlank(o.remKg) && auNum(o.remKg) !== null;
+                // แก้ "ใช้จริง" → คงเหลือ = เข้าจอ − ใช้จริง · แก้ "คงเหลือ" → ใช้จริง = เข้าจอ − คงเหลือ (แก้ได้ทุกช่อง ตามจริง)
+                const remKg = hasRem ? auNum(o.remKg) : (hasUsed ? Math.round((inKg - auNum(o.usedKg)) * 100) / 100 : c.remKg);
+                const usedKg = hasUsed ? auNum(o.usedKg) : Math.round((inKg - remKg) * 100) / 100;
                 return { code: c.code, inKg, usedKg, remKg, auto: c.auto, over: !!(o.inKg !== undefined || o.remKg !== undefined || o.usedKg !== undefined) };
             }).sort((a, b) => a.code.localeCompare(b.code));
         }
@@ -7959,7 +7961,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <tfoot><tr class="border-t-2 border-slate-200 bg-slate-50"><td class="px-2 py-1 text-xs font-bold text-slate-700">รวม</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.inKg)}</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.usedKg)}</td><td class="px-2 py-1 text-right text-xs font-bold">${auF(d.yTot.remKg)}</td><td></td></tr></tfoot></table>
                             <div class="mt-2 flex flex-wrap items-center gap-2">
                                 <button onclick="auSendSurplus(${oi})" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold"><i class="fa-solid fa-box-archive mr-1"></i>ส่งยอดเหลือเข้าไหม Surplus</button>
-                                <span class="text-[10px] text-slate-400">${au.surplusSent ? `ส่งล่าสุด ${auF(au.surplusSent.kg)} กก. (${e(au.surplusSent.at)}) · ` : ''}ระบบจะเพิ่มเฉพาะส่วนต่างที่ยังไม่อยู่ในสมุด Surplus ของ M/O + สีนั้น (บันทึกการทอที่ส่งเข้าไปแล้วจะไม่ซ้ำ)</span>
+                                <span class="text-[10px] text-slate-400">${au.surplusSent ? `ส่งล่าสุด ${auF(au.surplusSent.kg)} กก. (${e(au.surplusSent.at)}) · ` : ''}แก้ตัวเลขไหมได้ทุกช่อง (แก้ "ใช้จริง" → คงเหลือคำนวณให้, แก้ "คงเหลือ" → ใช้จริงคำนวณให้) · ระบบจะเพิ่มเฉพาะส่วนต่างที่ยังไม่อยู่ในสมุด Surplus ของ M/O + สีนั้น (บันทึกการทอที่ส่งเข้าไปแล้วจะไม่ซ้ำ)</span>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -8016,7 +8018,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function auYarnSet(orderIndex, code, field, value) {
             const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
             if (!au.yarnOver[code]) au.yarnOver[code] = {};
-            au.yarnOver[code][field] = String(value).trim(); auCommit(orderIndex);
+            const o = au.yarnOver[code];
+            if (field === 'usedKg') delete o.remKg; else if (field === 'remKg') delete o.usedKg;
+            const v = String(value).trim();
+            if (v === '') delete o[field]; else o[field] = v;
+            if (!Object.keys(o).length && !((order.weaving && order.weaving.dailyLog) || []).some(l => (l.yarnColors || []).some(y => String(y.colorCode || '').trim() === code))) o.inKg = '0';
+            else if (!Object.keys(o).length) delete au.yarnOver[code];
+            auCommit(orderIndex);
         }
         function auYarnReset(orderIndex, code) {
             const order = productionOrders[orderIndex]; if (!order) return; const au = auGet(order);
