@@ -589,6 +589,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <button onclick="switchView('analytics')" id="tabAnalyticsBtn" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-700 transition">
                     <i class="fa-solid fa-chart-column mr-1.5"></i> วิเคราะห์ข้อมูล
                 </button>
+                <!-- NEW (2026-12-18, -197): แท็บ "เก็บข้อมูล M/O, S/O" — ตารางรวมสรุปผลิตจริงทุก M/O, S/O (ข้อมูลที่คีย์เพิ่ม/แก้ไข) -->
+                <button onclick="switchView('archive')" id="tabArchiveBtn" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-700 transition">
+                    <i class="fa-solid fa-database mr-1.5"></i> เก็บข้อมูล M/O, S/O
+                </button>
                 <!-- 2026-11-28: เอาแท็บ "Dashboard กลาง" ออกตามคำขอ (ทำแท็บ "แผน AI (เปรียบเทียบ)" ในภาพรวมการผลิตแทน) -->
                 <!-- NEW (2026-09-29): SC-FOS Planning V1 — Delivery Control (Original vs Revised Due
                      Date), Planning Baseline (Plan-vs-Actual), Delay Log, OTD/Schedule-Adherence KPI,
@@ -2957,6 +2961,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         <!-- Analytics View: a cross-cutting dashboard over QC records, issue reports, and live order
              deadlines together — see renderAnalyticsDashboard() for how each figure is computed. -->
+        <!-- NEW (2026-12-18, -197): แท็บ "เก็บข้อมูล M/O, S/O" — ดู auArchiveRender() -->
+        <div id="archiveViewContainer" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                <div class="flex flex-wrap items-center gap-2 justify-between">
+                    <div><h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-database text-indigo-500 mr-1.5"></i>เก็บข้อมูล M/O, S/O — สรุปผลิตจริงทุกใบ</h3>
+                    <p class="text-[11px] text-slate-400">ข้อมูลที่ระบบดึงมา + ที่คีย์เพิ่ม/แก้ไขในหัวข้อ "สรุปผลิตจริง" ของแต่ละ M/O, S/O — กด "แก้ไข" เพื่อเปิดแก้ที่ใบนั้น</p></div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="auArchiveSearch" oninput="auArchiveRender()" placeholder="ค้นหา M/O, ลูกค้า, คุณภาพ..." class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs w-52">
+                        <select id="auArchiveStatus" onchange="auArchiveRender()" class="border border-slate-200 rounded-lg px-2 py-1.5 text-xs">
+                            <option value="all">ทั้งหมด</option><option value="done">ผลิตเสร็จแล้ว</option><option value="notdone">ยังไม่เสร็จ</option><option value="keyed">มีข้อมูลที่คีย์เพิ่ม</option>
+                        </select>
+                        <button onclick="auArchiveExport()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold"><i class="fa-solid fa-file-excel mr-1"></i>ส่งออก Excel</button>
+                    </div>
+                </div>
+                <div id="auArchiveCards" class="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto"><div id="auArchiveTable"></div></div>
+        </div>
+
         <div id="analyticsViewContainer" class="hidden space-y-4">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
@@ -5007,7 +5030,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         // ถ้าไม่ตรงจะขึ้นแถบ "มีเวอร์ชันใหม่ — แตะเพื่ออัปเดต" (แตะแล้วโหลดหน้าใหม่ข้ามแคช ข้อมูลที่ซิงก์ไว้ไม่หาย)
         // ต้องแก้ APP_BUILD ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (ขึ้นต้นด้วย QCDashboard-)
         // =========================================================================================
-        const APP_BUILD = 'QCDashboard-196';
+        const APP_BUILD = 'QCDashboard-197';
         let appUpdateLastCheck = 0;
         function showAppUpdateBanner(newBuild) {
             if (document.getElementById('appUpdateBanner')) return;
@@ -5230,6 +5253,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 shipped: { btn: 'tabShippedBtn', container: 'shippedViewContainer' },
                 issues: { btn: 'tabIssuesBtn', container: 'issuesViewContainer' },
                 analytics: { btn: 'tabAnalyticsBtn', container: 'analyticsViewContainer' },
+                archive: { btn: 'tabArchiveBtn', container: 'archiveViewContainer' },
                 // NEW (2026-09-29): SC-FOS Planning V1 — see renderPlanningDashboard().
                 planning: { btn: 'tabPlanningBtn', container: 'planningViewContainer' }
             };
@@ -5254,6 +5278,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (view === 'shipped') renderQcShippedArchive();
             if (view === 'issues') renderIssuesTable();
             if (view === 'analytics') renderAnalyticsDashboard();
+            if (view === 'archive') auArchiveRender();
             if (view === 'planning') renderPlanningDashboard();
         }
 
@@ -8082,6 +8107,85 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const au = auGet(order); au.surplusSent = { kg: Math.round(added * 100) / 100, at: new Date().toLocaleDateString('th-TH') };
             auCommit(orderIndex);
             showToast(`ส่งไหมเหลือเข้า Surplus แล้ว ${cnt} สี รวม ${auF(added)} กก.`, 'fa-box-archive', 'text-amber-400');
+        }
+
+        // ---------- แท็บ "เก็บข้อมูล M/O, S/O" (build 197) ----------
+        function auArchiveRows() {
+            const q = ((document.getElementById('auArchiveSearch') || {}).value || '').trim().toLowerCase();
+            const st = (document.getElementById('auArchiveStatus') || {}).value || 'all';
+            const rows = [];
+            productionOrders.forEach((order, idx) => {
+                if (orderTypeFilter !== 'all' && (order.orderType || detectOrderTypeFromMoSo(order.moSo)) !== orderTypeFilter) return;
+                if (typeof matchesMarketFilter === 'function' && !matchesMarketFilter(order)) return;
+                const au = auGet(order);
+                const keyed = !!(au.done || au.note || au.glues.length || au.mesh.length || au.canvas.length || au.edge || au.canvasSpliced || Object.keys(au.yarnOver).length
+                    || ['count', 'hours', 'names'].some(k => !auBlank(au.weaveStaff[k]) || !auBlank(au.glueStaff[k])) || ['w', 'l', 'area'].some(k => !auBlank(au.glueSize[k])));
+                if (st === 'done' && !au.done) return; if (st === 'notdone' && au.done) return; if (st === 'keyed' && !keyed) return;
+                if (q && ![order.moSo, order.customerName, order.quality, order.designRef].map(v => String(v || '').toLowerCase()).some(v => v.includes(q))) return;
+                const d = auCompute(order);
+                rows.push({ idx, order, au, d, keyed });
+            });
+            return rows;
+        }
+        function auArchiveRender() {
+            const box = document.getElementById('auArchiveTable'); if (!box) return;
+            const rows = auArchiveRows(), e = escapeHtml;
+            const sum = (f) => Math.round(rows.reduce((t, r) => t + (Number(f(r)) || 0), 0) * 100) / 100;
+            const card = (t, v, c) => `<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[10px] text-slate-500">${t}</div><div class="text-base font-bold ${c || 'text-slate-800'}">${v}</div></div>`;
+            document.getElementById('auArchiveCards').innerHTML = card('จำนวน M/O, S/O', rows.length) + card('ผลิตเสร็จแล้ว', rows.filter(r => r.au.done).length, 'text-emerald-600')
+                + card('พื้นที่รวม (ตร.ม.)', auF(sum(r => r.d.totalSqm))) + card('ไหมใช้จริง (กก.)', auF(sum(r => r.d.yTot.usedKg))) + card('ไหมคงเหลือ (กก.)', auF(sum(r => r.d.yTot.remKg)), 'text-amber-600');
+            const th = (t, c) => `<th class="px-2 py-2 text-[10px] font-semibold text-slate-500 whitespace-nowrap ${c || 'text-right'}">${t}</th>`;
+            const body = rows.map((r, n) => {
+                const d = r.d, o = r.order;
+                const qcPass = d.qc.filter(x => x.status === 'PASS').length, qcFail = d.qc.filter(x => x.status === 'FAIL').length;
+                const staff = (s) => s.count ? `${s.count} คน · ${auF(s.hours, 1)} ชม. · ${auF(s.perPerson, 1)}/คน` : '-';
+                return `<tr class="border-t border-slate-100 hover:bg-slate-50 text-xs">
+                    <td class="px-2 py-1.5 text-slate-400">${n + 1}</td>
+                    <td class="px-2 py-1.5 font-semibold text-indigo-700 whitespace-nowrap">${e(o.moSo)}${r.keyed ? ' <i class="fa-solid fa-pen text-[9px] text-amber-500" title="มีข้อมูลที่คีย์เพิ่ม/แก้ไข"></i>' : ''}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">${e(o.customerName || '')}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">${e(o.quality || '')}</td>
+                    <td class="px-2 py-1.5 text-center"><input type="checkbox" ${r.au.done ? 'checked' : ''} onchange="auArchiveToggleDone(${r.idx},this.checked)" title="ผลิตเสร็จแล้ว"></td>
+                    <td class="px-2 py-1.5 text-right">${auF(d.totalSqm)}</td>
+                    <td class="px-2 py-1.5 text-right">${auF(d.yTot.inKg)}</td><td class="px-2 py-1.5 text-right">${auF(d.yTot.usedKg)}</td><td class="px-2 py-1.5 text-right font-semibold text-amber-600">${auF(d.yTot.remKg)}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">${staff(d.weave)}</td><td class="px-2 py-1.5 whitespace-nowrap">${staff(d.glue)}</td>
+                    <td class="px-2 py-1.5 text-right">${auF(d.glueKgTotal)}</td>
+                    <td class="px-2 py-1.5 text-right">${auF(d.meshTotal)}</td>
+                    <td class="px-2 py-1.5 text-right">${auF(d.canvasTotal)}${r.au.canvasSpliced ? ' <span class="text-[9px] text-sky-600">เย็บต่อ</span>' : ''}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">${e(auEdgeLabel(d.edge)) || '-'}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">${d.qc.length ? `<span class="text-emerald-600 font-semibold">${qcPass}</span>/${d.qc.length}${qcFail ? ` <span class="text-rose-600 font-semibold">(FAIL ${qcFail})</span>` : ''}` : '-'}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap text-center">
+                        <button onclick="auArchiveEdit(${r.idx})" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[11px] font-semibold"><i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไข</button>
+                        <button onclick="printActualUse(${r.idx})" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 text-[11px]" title="พิมพ์สรุปผลิตจริง"><i class="fa-solid fa-print"></i></button>
+                    </td></tr>`;
+            }).join('') || `<tr><td colspan="17" class="px-3 py-8 text-center text-xs text-slate-400">ไม่พบข้อมูล</td></tr>`;
+            box.innerHTML = `<table class="w-full"><thead class="bg-slate-50"><tr>${th('#', 'text-left')}${th('M/O, S/O', 'text-left')}${th('ลูกค้า', 'text-left')}${th('คุณภาพ', 'text-left')}${th('เสร็จ', 'text-center')}${th('พื้นที่ ตร.ม.')}${th('ไหมเข้า กก.')}${th('ใช้จริง กก.')}${th('เหลือ กก.')}${th('คนทอ', 'text-left')}${th('คนทากาว', 'text-left')}${th('กาว กก.')}${th('ตาข่าย ตร.ม.')}${th('ผ้าใบ ตร.ม.')}${th('ขอบ', 'text-left')}${th('QC ผ่าน/ทั้งหมด', 'text-left')}${th('', 'text-center')}</tr></thead><tbody>${body}</tbody></table>`;
+        }
+        function auArchiveToggleDone(orderIndex, on) {
+            const order = productionOrders[orderIndex]; if (!order) return;
+            auGet(order).done = !!on; persistOrderChange(order); auArchiveRender();
+        }
+        function auArchiveEdit(orderIndex) {
+            openOrderDetailModal(orderIndex);
+            setTimeout(() => { const el = document.getElementById('auSection'); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); } }, 80);
+        }
+        function auArchiveExport() {
+            const rows = auArchiveRows();
+            if (!rows.length) { showToast('ไม่มีข้อมูลให้ส่งออก', 'fa-circle-info', 'text-sky-400'); return; }
+            const main = rows.map(r => { const d = r.d, o = r.order; return {
+                'M/O, S/O': o.moSo, 'ลูกค้า': o.customerName || '', 'คุณภาพ': o.quality || '', 'ผลิตเสร็จแล้ว': r.au.done ? 'เสร็จ' : '', 'พื้นที่รวม (ตร.ม.)': d.totalSqm,
+                'ไหมเข้าจอ (กก.)': d.yTot.inKg, 'ไหมใช้จริง (กก.)': d.yTot.usedKg, 'ไหมคงเหลือ (กก.)': d.yTot.remKg,
+                'คนทอ (คน)': d.weave.count, 'คนทอ ชม.รวม': d.weave.hours, 'คนทอ ชม./คน': d.weave.perPerson, 'รายชื่อคนทอ': d.weave.names.join(', '),
+                'คนทากาว (คน)': d.glue.count, 'ทากาว ชม.รวม': d.glue.hours, 'ทากาว ชม./คน': d.glue.perPerson, 'รายชื่อคนทากาว': d.glue.names.join(', '),
+                'กาว (กก.)': d.glueKgTotal, 'กาวแยกชนิด': d.glues.map(g => `${g.name} ${g.kg}`).join(' | '),
+                'ขนาดทากาว (ตร.ม.)': d.glueArea === null ? '' : d.glueArea, 'ผ้าตาข่าย (ตร.ม.)': d.meshTotal, 'ผ้าใบ (ตร.ม.)': d.canvasTotal, 'ผ้าใบเย็บต่อ': r.au.canvasSpliced ? 'ใช่' : '',
+                'ขอบพรม': auEdgeLabel(d.edge), 'QC ผ่าน': d.qc.filter(x => x.status === 'PASS').length, 'QC ทั้งหมด': d.qc.length, 'QC FAIL': d.qc.filter(x => x.status === 'FAIL').length, 'หมายเหตุ': r.au.note }; });
+            const yarn = []; rows.forEach(r => r.d.yarn.forEach(y => yarn.push({ 'M/O, S/O': r.order.moSo, 'Code สี': y.code, 'ไหมเข้าจอ (กก.)': y.inKg, 'ใช้จริง (กก.)': y.usedKg, 'คงเหลือ (กก.)': y.remKg })));
+            const qc = []; rows.forEach(r => r.d.qc.forEach(x => qc.push({ 'M/O, S/O': r.order.moSo, 'วันที่': x.date, 'แผนก': x.department, 'สรุปผลตรวจ': buildQcSummaryText(x), 'ผล': x.status, 'ผู้ตรวจ': x.inspector })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(main), 'สรุปผลิตจริง');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(yarn), 'ไหมรายสี');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(qc), 'ผล QC');
+            XLSX.writeFile(wb, 'เก็บข้อมูล M-O S-O.xlsx');
         }
 
         function printManufacturingOrderForm(orderIndex) {
